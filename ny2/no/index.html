@@ -46,8 +46,9 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;-
 /* the grid: 4 columns, 12 from 768 px, gutter and margin one step */
 .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--s2);padding-inline:var(--s2)}
 @media(min-width:48rem){.g{grid-template-columns:repeat(12,minmax(0,1fr))}}
-/* text arrives line by line from behind its own baseline, once. K.rise() splits the words */
-.js [data-r]{visibility:hidden}.js [data-r].rs{visibility:visible}
+/* text arrives line by line from behind its own baseline, once. K.rise() splits the words.
+   Until then it is see-through, never visibility:hidden: a screen reader must find every heading from the start */
+.js [data-r]{opacity:0}.js [data-r].rs{opacity:1}
 .w{display:inline-block;vertical-align:top;overflow:hidden;padding:.22em .08em .26em;margin:-.22em -.08em -.26em}
 .w>i{display:inline-block;font-style:normal;transform:translateY(135%)}
 .in .w>i{transform:none;transition:transform var(--t3) var(--ease);transition-delay:calc(var(--l,0)*90ms + var(--wait,0ms))}
@@ -81,7 +82,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;-
 .sheet{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh;background:var(--bg)}
 /* the dragger: a range input lies over the window, so it works with a thumb, a mouse and the arrow keys */
 .wipe{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:4}
-@media(prefers-reduced-motion:reduce){.js [data-r]{visibility:visible}.js .rule::before{transform:none}.b,.b::before,.b .ar,.a{transition:none}}
+@media(prefers-reduced-motion:reduce){.js [data-r]{opacity:1}.js .rule::before{transform:none}.b,.b::before,.b .ar,.a{transition:none}}
 
 /* header: scrolls away with the page */
 .top{position:absolute;inset:0 0 auto;z-index:5;padding-block:var(--s3);align-items:center}
@@ -186,7 +187,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;-
 .fix.on{visibility:visible;transform:none;transition-delay:0s}.fix::before{background:var(--ground)}
 @media(hover:hover) and (pointer:fine){.fix:hover{color:var(--ink);border-color:var(--ink)}}.fix:active{color:var(--ink);border-color:var(--ink)}
 @media(min-width:48rem){.fix{top:var(--s2);bottom:auto;transform:translateY(calc(-100% - 3rem))}}
-@media(prefers-reduced-motion:reduce){.fix,.knob i,.lab b,.pane span,.card .tag,.how .w>i{transition:none}.word:not(.in){visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.fix,.knob i,.lab b,.pane span,.card .tag,.how .w>i{transition:none}.js .word:not(.in){opacity:0}}
 </style>
 
 </head>
@@ -222,9 +223,11 @@ function split(el){if(el.classList.contains('rs'))return;const chars=el.dataset.
 function lines(el){const ws=[...el.querySelectorAll('.w')],ts=ws.map(w=>w.getBoundingClientRect().top);let top=null,l=-1;ws.forEach((w,i)=>{if(top===null||Math.abs(ts[i]-top)>4){top=ts[i];l++}w.firstChild.style.setProperty('--l',l)});return l+1}   /* read every top first, then write: one layout, not one per word */
 function show(el){if(el.classList.contains('in'))return;el.dataset.r==='c'||lines(el);el.classList.add('in')}
 let waiting=[];const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);show(e.target)}},{rootMargin:'0px 0px -12% 0px'});
+/* text is cut into words only when it is one screen away, so the start of the page has almost nothing to do */
+const pre=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){const e=x.target;pre.unobserve(e);split(e);if(!e.hasAttribute('data-hold')){io.observe(e);waiting.push(e)}}},{rootMargin:'100% 0px'});
 function rise(root=document){const els=[...root.querySelectorAll('[data-r],.rule')];
  if(calm){els.forEach(e=>{e.classList.add('rs');e.hasAttribute('data-hold')||e.classList.add('in')});return}
- els.forEach(e=>{e.hasAttribute('data-r')&&split(e);if(!e.hasAttribute('data-hold')){io.observe(e);waiting.push(e)}})}
+ els.forEach(e=>{if(e.hasAttribute('data-r'))pre.observe(e);else{io.observe(e);waiting.push(e)}})}
 /* the last lines of a page can never get 12% inside the screen: at the very end, let everything left come up */
 addEventListener('scroll',()=>{if(waiting.length&&scrollY+innerHeight>=document.documentElement.scrollHeight-4){waiting.forEach(e=>e.getBoundingClientRect().top<innerHeight&&show(e));waiting=waiting.filter(e=>!e.classList.contains('in'))}},{passive:true});
 /* scenes: fn(0..1) while a sticky stage is held (cover = screens at the end that the next sheet needs to slide over it), or pass:1 while an element crosses the screen */
@@ -261,7 +264,8 @@ function glide(){if(calm||!fine)return;let lastT=0,wheel=0;
  for(const t of['keydown','pointerdown','touchstart'])addEventListener(t,stop,{passive:true})}
 return{calm,fine,c01,map,ease,out,lerp,rise,show,split,lines,scene,wipe,glide,go,again}})();
 
-{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],T={"ph": "dinbedrift.no", "t1": "Farge", "t2": "Tekst", "t3": "Oppsett", "subj": "Nettsiden min", "body": "Hei Martin,\n\nHer er nettsiden min: {x}\n\nJeg vil gjerne se et nytt design.", "hint": "Gratis. Klart på to til tre dager.", "err": "Skriv inn nettadressen din først, for eksempel dinbedrift.no.", "ok": "E-postprogrammet ditt skal åpne seg nå. Skjer det ingenting, skriv til hei@folkestad.design."},{map,ease,out,lerp,c01}=K,small=matchMedia('(max-width:47.99rem)');
+/* everything below waits until the first screen has been painted: the headline never waits for script */
+requestAnimationFrame(()=>setTimeout(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],T={"ph": "dinbedrift.no", "t1": "Farge", "t2": "Tekst", "t3": "Oppsett", "subj": "Nettsiden min", "body": "Hei Martin,\n\nHer er nettsiden min: {x}\n\nJeg vil gjerne se et nytt design.", "hint": "Gratis. Klart på to til tre dager.", "err": "Skriv inn nettadressen din først, for eksempel dinbedrift.no.", "ok": "E-postprogrammet ditt skal åpne seg nå. Skjer det ingenting, skriv til hei@folkestad.design."},{map,ease,out,lerp,c01}=K,small=matchMedia('(max-width:47.99rem)');
 const words=$$('.word'),step=$('[data-step]'),rail=$('.rail i');let site='',cur=-1,typed=null;
 /* 1. the sheets in the air are copies of the window's own layers, made before the dragger starts to move them */
 const win=$('#win'),rig=$('#rig'),src=n=>$('.lay.'+n+'>.m',win);
@@ -300,5 +304,5 @@ addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)retu
  K.go(send?document.documentElement.scrollHeight:t.getBoundingClientRect().top+scrollY,900,()=>{i?i.focus({preventScroll:true}):(t.tabIndex=-1,t.focus({preventScroll:true}))})});
 /* 7. the button that follows: on when the first form has left and the last one has not arrived */
 const fix=$('.fix'),seen=new Set,fo=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));fix.classList.toggle('on',!seen.size&&scrollY>innerHeight*.5)});[...forms,$('.bar')].forEach(f=>fo.observe(f));   /* it also waits while the top bar of the window is on the screen */
-}</script>
+}))</script>
 </body></html>
