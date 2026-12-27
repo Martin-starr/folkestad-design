@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Ny nettside til bedriften, betalt én gang | Folkestad</title>
+<meta name="description" content="Ny nettside til bedriften din fra 12 000 kr, betalt én gang. Du ser designet før du betaler, siden er på nett på 7 til 14 dager, og du eier alt.">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:url" content="https://folkestad.design/ny2/no/">
+<meta property="og:title" content="Ny nettside til bedriften, betalt én gang | Folkestad"><meta property="og:description" content="Ny nettside til bedriften din fra 12 000 kr, betalt én gang. Du ser designet før du betaler, siden er på nett på 7 til 14 dager, og du eier alt."><meta property="og:type" content="website"><meta property="og:site_name" content="Folkestad Designs"><meta property="og:locale" content="nb_NO"><meta property="og:image" content="https://folkestad.design/assets/home/share-2-no.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ny nettside. Betal én gang. Den er din. Folkestad Designs."><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbf8f3">
+<link rel="icon" href="/images/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/MartianMono-Label.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className='js'</script>
+<style>
+@font-face{font-family:Switzer;src:url(/assets/fonts/Switzer-Variable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(/assets/fonts/MartianMono-Label.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Switzer fallback";src:local("Arial"),local("Helvetica Neue"),local("Helvetica"),local("Liberation Sans");size-adjust:104%;ascent-override:94.2%;descent-override:24%;line-gap-override:8.7%}
+/* the design system: references/folkestad-brand.md. The page uses these and nothing else */
+:root{--ground:#fbf8f3;--ink:#2d2a23;--quiet:#645f57;--line:#e6e2da;--accent:#2439d6;--quiet-i:#aca59a;--line-i:#45413a;
+--sans:Switzer,"Switzer fallback",system-ui,sans-serif;--mono:"Martian Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--display:clamp(2.75rem,1.512rem + 7.054vw,8.125rem);--title:clamp(1.75rem,1.417rem + 1.422vw,2.75rem);--text:clamp(1.125rem,1.078rem + .2vw,1.25rem);--note:1rem;--label:.75rem;
+--s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:2.5rem;--s5:4rem;--s6:5rem;--s7:7.5rem;--s8:10rem;--gap:var(--s7);--head:var(--s5);
+--ease:cubic-bezier(.16,1,.3,1);--t1:.15s;--t2:.45s;--t3:.9s}
+@media(min-width:48rem){:root{--gap:var(--s8);--head:var(--s6)}}
+/* Crisp kit. Paper and ink, square, hard edges. Sizes, colours and times come from the page's variables (see references/folkestad-brand.md). No library. */
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:only light;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:auto;overflow-x:clip;font-size:clamp(100%,1.0667vw,20.48px)}
+body{margin:0;background:var(--ground);color:var(--ink);font:450 var(--text)/1.4 var(--sans);letter-spacing:-.02em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+h1,h2,h3,p,dl,dt,dd,ol,ul,figure{margin:0;padding:0;font:inherit}ol,ul{list-style:none}img,svg{display:block}a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;-webkit-appearance:none;appearance:none}
+:root{--bg:var(--ground);--fg:var(--ink);--mute:var(--quiet);--rule:var(--line)}
+.ink{--bg:var(--ink);--fg:var(--ground);--mute:var(--quiet-i);--rule:var(--line-i);background:var(--bg);color:var(--fg)}
+::selection{background:var(--accent);color:var(--ground)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ink :focus-visible{outline-color:var(--ground)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the five sizes */
+.d{font:500 var(--display)/.9 var(--sans);letter-spacing:-.04em}
+.t{font:500 var(--title)/1 var(--sans);letter-spacing:-.04em;text-wrap:balance}
+.x{font:450 var(--text)/1.4 var(--sans);letter-spacing:-.02em;text-wrap:pretty}
+.n{font:450 var(--note)/1.4 var(--sans);letter-spacing:-.02em}
+.l{font:400 var(--label)/1.4 var(--mono);letter-spacing:0;text-transform:uppercase}
+.q{color:var(--mute)}.m5{font-weight:500}
+/* the grid: 4 columns, 12 from 768 px, gutter and margin one step */
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--s2);padding-inline:var(--s2)}
+@media(min-width:48rem){.g{grid-template-columns:repeat(12,minmax(0,1fr))}}
+/* text arrives line by line from behind its own baseline, once. K.rise() splits the words */
+.js [data-r]{visibility:hidden}.js [data-r].rs{visibility:visible}
+.w{display:inline-block;vertical-align:top;overflow:hidden;padding:.22em .08em .26em;margin:-.22em -.08em -.26em}
+.w>i{display:inline-block;font-style:normal;transform:translateY(135%)}
+.in .w>i{transform:none;transition:transform var(--t3) var(--ease);transition-delay:calc(var(--l,0)*90ms + var(--wait,0ms))}
+.up .w>i{transform:translateY(-135%);transition:transform var(--t3) var(--ease)}
+/* a row with a 1 px rule on top that draws from the left */
+.rule{position:relative}.rule::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--rule)}
+.js .rule::before{transform:scaleX(0);transform-origin:0 50%}.js .rule.in::before{transform:none;transition:transform var(--t3) var(--ease)}
+/* button: label left, arrow right, a fill that rises */
+.b{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:3rem;padding:0 var(--s2);border:0;background:var(--accent);color:var(--ground);font:400 var(--label)/1.4 var(--mono);letter-spacing:0;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:color var(--t2) var(--ease)}
+.b::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--fg);transform:scaleY(0);transform-origin:50% 100%;transition:transform var(--t2) var(--ease)}
+.b .ar{transition:transform var(--t2) var(--ease)}
+.ink .b{color:var(--ground)}.ink .b::before{background:var(--ground)}
+.b.quiet{background:var(--rule);color:var(--fg)}
+@media(hover:hover) and (pointer:fine){.b:hover::before{transform:none}.b:hover .ar{transform:translateX(.25rem)}.b.quiet:hover{color:var(--bg)}.ink .b:hover{color:var(--ink)}}
+.b:active::before{transform:none;transition-duration:var(--t1)}.ink .b:active{color:var(--ink)}.b.quiet:active{color:var(--bg)}
+.b[disabled]{background:var(--rule);color:var(--mute);cursor:default}.b[disabled]::before{display:none}
+/* text link: its underline rises to fill the word */
+.a{padding:0 .12em;margin:0 -.12em;background:linear-gradient(var(--fg),var(--fg)) 0 100%/100% 1px no-repeat;transition:background-size var(--t2) var(--ease),color var(--t2) var(--ease)}
+.a.bare{background-size:100% 0}
+@media(hover:hover) and (pointer:fine){.a:hover{background-size:100% 100%;color:var(--bg)}}
+.a:active{background-size:100% 100%;color:var(--bg);transition-duration:var(--t1)}
+/* field: quiet fill, ink underline, label above */
+.fld{display:block;width:100%;min-height:3rem;padding:0 var(--s2);border:0;border-bottom:1px solid var(--fg);background:var(--rule);color:var(--fg);font:450 var(--note)/1.4 var(--sans);letter-spacing:-.02em;outline-offset:2px}
+.fld::placeholder{color:var(--mute);opacity:1}
+.fld[aria-invalid=true]{border-bottom:2px solid var(--accent)}.ink .fld[aria-invalid=true]{border-bottom-color:var(--ground)}
+/* tag on a picture */
+.tag{display:inline-block;padding:.25rem .5rem;background:var(--ground);color:var(--ink)}
+/* scroll scenes: the page scrolls natively, the stage holds still, the next section slides over it like a sheet */
+.scene{position:relative;height:calc(var(--n,4)*100vh);height:calc(var(--n,4)*100svh)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.sheet{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh;background:var(--bg)}
+/* the dragger: a range input lies over the window, so it works with a thumb, a mouse and the arrow keys */
+.wipe{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:4}
+@media(prefers-reduced-motion:reduce){.js [data-r]{visibility:visible}.js .rule::before{transform:none}.b,.b::before,.b .ar,.a{transition:none}}
+
+/* header: scrolls away with the page */
+.top{position:absolute;inset:0 0 auto;z-index:5;padding-block:var(--s3);align-items:center}
+.mark{grid-column:1/span 2;justify-self:start;display:flex;align-items:center;min-height:2.75rem;margin-block:-.625rem;font:500 var(--text)/1.4 var(--sans);letter-spacing:-.04em}
+.nav{grid-column:3/-1;justify-self:end;display:flex;gap:var(--s3)}
+.nav a{display:flex;align-items:center;min-height:2.75rem;margin-block:-.625rem;font-weight:500}.nav a:not([hreflang]){display:none}
+@media(min-width:48rem){.nav a:not([hreflang]){display:flex}}
+@media(hover:hover) and (pointer:fine){a:hover>.a{background-size:100% 100%;color:var(--bg)}}
+/* first screen: type sits on the bottom edge, the form in the thumb's reach, and the window below shows its top bar */
+.hero{position:relative;min-height:calc(100vh - 3.5rem);min-height:calc(100svh - 3.5rem);align-content:end;padding-top:5.75rem;padding-bottom:var(--s3)}
+.hero .eye{grid-column:1/-1;margin-bottom:var(--s3);color:var(--mute)}
+.hero h1,.end h2{grid-column:1/-1}.hero h1>span,.end h2>span{display:block;white-space:nowrap}
+.sub{grid-column:1/-1;margin-top:var(--s2);color:var(--mute)}
+.ask{grid-column:1/-1;margin-top:var(--s4)}.ask label{display:block;margin-bottom:var(--s1);color:var(--mute)}
+.ask .row{display:grid;gap:var(--s1)}.ask .say{margin-top:var(--s1);min-height:1.4em;color:var(--mute)}.ask .say.bad{color:var(--fg)}.ask .say.bad::before{content:"! ";font-weight:500}
+@media(min-width:48rem){.hero h1>.j,.end h2>.j{display:inline}.sub{grid-column:1/span 6;margin-top:var(--s3);align-self:end}.ask{grid-column:8/-1;align-self:end;margin-top:var(--s3)}.ask .row{grid-template-columns:minmax(0,1fr) auto;gap:0}.ask .b{min-width:14rem}}
+@media(min-width:48rem) and (max-width:68.75rem){.ask{grid-column:7/-1}.ask .row{grid-template-columns:minmax(0,1fr);gap:var(--s1)}}
+/* the window: old site under, new site over, three sheets that trail the handle */
+.show{padding-inline:var(--s2);padding-bottom:var(--gap)}
+.frame{border:1px solid var(--ink)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);height:2.75rem;padding:0 var(--s2);border-bottom:1px solid var(--ink)}
+.bar b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar span{color:var(--mute);white-space:nowrap}
+.win{position:relative;width:100%;container-type:inline-size;aspect-ratio:4/5;overflow:hidden;touch-action:pan-y}
+@media(min-width:48rem){.win{aspect-ratio:16/9;max-height:calc(100vh - 7rem);max-height:calc(100svh - 7rem)}}
+.lay{position:absolute;inset:0;overflow:hidden}.lay>.m{position:absolute;inset:0;overflow:hidden}
+.knob{position:absolute;top:0;bottom:0;left:0;width:1px;margin-left:-.5px;background:var(--ink);z-index:3;pointer-events:none}
+.knob i{position:absolute;top:50%;left:50%;width:3rem;height:3rem;margin:-1.5rem 0 0 -1.5rem;display:grid;place-items:center;background:var(--ink);color:var(--ground);font-style:normal;transition:background-color var(--t2) var(--ease)}
+.wipe:active~.knob i{background:var(--accent)}.wipe:focus-visible~.knob i{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.wipe:hover~.knob i{background:var(--accent)}}
+.cap{display:flex;justify-content:space-between;gap:var(--s2);padding-top:var(--s2);color:var(--mute)}
+[data-t]::before{content:attr(data-t)}
+/* the example site in the window. Sizes follow the window (cqw), so the same markup also makes the sheets in the scene */
+.m{background:var(--ground);color:var(--ink);font-family:var(--sans)}
+.mt{position:absolute;inset:4cqw 4cqw auto;display:flex;justify-content:space-between;align-items:baseline}
+.mt b{font:500 5cqw/1.2 var(--sans);letter-spacing:-.04em}.mt span{display:none}
+.mi,.mx{position:absolute;right:-4cqw;top:10cqw;width:76cqw;aspect-ratio:1120/1038}.mi{height:auto}
+.mx{display:none;border:1px solid var(--ink);background:linear-gradient(to top right,transparent calc(50% - .5px),var(--ink) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(to bottom right,transparent calc(50% - .5px),var(--ink) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px))}
+.mh{position:absolute;left:4cqw;right:4cqw;bottom:5cqw}
+.mh strong{display:block;font:500 13.4cqw/.9 var(--sans);letter-spacing:-.04em}.mh strong i{display:block;font-style:normal;width:fit-content}
+.mh u{display:block;width:fit-content;max-width:78cqw;margin-top:3.4cqw;text-decoration:none;font:450 4.3cqw/1.4 var(--sans);letter-spacing:-.02em;color:var(--quiet)}
+.mh em{display:inline-flex;gap:8cqw;margin-top:4.4cqw;padding:3.4cqw 4cqw;background:var(--accent);color:var(--ground);font:400 3.4cqw/1.4 var(--mono);letter-spacing:0;text-transform:uppercase}
+@container (min-width:600px){.mt{inset:1.4cqw 1.2cqw auto}.mt b{font-size:1.8cqw}.mt span{display:inline;margin-left:2cqw;font:500 1.2cqw/1.4 var(--sans)}
+.mi,.mx{right:2.5cqw;top:5.4cqw;width:45cqw}.mh{left:1.2cqw;right:auto;bottom:1.6cqw}.mh strong{font-size:8.9cqw}.mh u{max-width:29cqw;margin-top:1.7cqw;font-size:1.42cqw}.mh em{gap:3.4cqw;margin-top:1.9cqw;padding:1.15cqw 1.2cqw;font-size:.86cqw}}
+.wire .mi,.type .mi{display:none}.wire .mx{display:block}
+.wire :is(.mt b,.mt span,.mh strong i,.mh u,.mh em){color:transparent;background:none;outline:1px solid var(--ink);outline-offset:-1px}
+.type .mh em{background:none;color:var(--ink);outline:1px solid var(--ink);outline-offset:-1px}
+/* the old site: a picture of somebody else's page, so it may quote one system serif */
+.old .m{--u:2.4cqw;background:#fffbe6;color:#16130f;font-family:"Times New Roman",Times,serif;letter-spacing:0}
+.oh{padding:calc(1.3*var(--u)) calc(1*var(--u)) calc(1*var(--u));background:#1c2a66;color:#f2dc5d;text-align:center;font:italic 700 calc(3.2*var(--u))/1.1 "Times New Roman",Times,serif}.oh small{display:block;margin-top:calc(.3*var(--u));color:#fff;font:700 calc(1.05*var(--u))/1.5 "Times New Roman",Times,serif}
+.onv{padding:calc(.45*var(--u));background:#c9d4ee;border-block:calc(.2*var(--u)) solid #1c2a66;text-align:center;font:700 calc(1.1*var(--u))/1.5 "Times New Roman",Times,serif}.onv span{margin:0 calc(.7*var(--u));color:#1a2fd0;text-decoration:underline}
+.oc{display:grid;grid-template-columns:calc(19*var(--u)) minmax(0,1fr)}.os{padding:calc(1*var(--u));background:#dfe6f6;border-right:calc(.15*var(--u)) solid #1c2a66;font-size:calc(1*var(--u));line-height:1.5;min-height:calc(60*var(--u))}
+.os b{display:block;margin-bottom:calc(.6*var(--u));padding:calc(.25*var(--u)) calc(.5*var(--u));background:#1c2a66;color:#fff}.os s{display:block;margin-bottom:calc(.35*var(--u));color:#1a2fd0;text-decoration:underline}
+.ob{padding:calc(1.3*var(--u)) calc(1.7*var(--u))}.o4{margin:0 0 calc(.8*var(--u));color:#9b1c1c;font:700 calc(2*var(--u))/1.1 "Times New Roman",Times,serif}
+.oi{float:right;width:calc(27*var(--u));margin:0 0 calc(1*var(--u)) calc(1.5*var(--u));border:calc(.25*var(--u)) ridge #8a8a8a;background:#e9e2cf}.oi img{width:100%;height:auto}
+.ob p{margin:0 0 calc(.8*var(--u));font-size:calc(1.42*var(--u));line-height:1.35;text-align:justify}
+.of{position:absolute;inset:auto 0 0;padding:calc(.3*var(--u));background:#dfe6f6;border-top:calc(.15*var(--u)) solid #1c2a66;text-align:center;color:#444;font-size:calc(.9*var(--u));line-height:1.7}.of kbd{padding:0 calc(.4*var(--u));background:#000;color:#3f3;font:700 1em "Times New Roman",Times,serif;letter-spacing:.15em}
+@container (min-width:600px){.old .m{--u:1cqw}}
+/* how it works: an ink stage, the same four sheets taken apart in the air */
+.how .stage{align-content:space-between;padding-block:var(--s3)}
+.how .idx{grid-column:1/-1;display:flex;gap:var(--s3);color:var(--mute);position:relative;z-index:2}.how .idx b{font-weight:400;color:var(--fg)}
+.air{position:absolute;inset:0;pointer-events:none}
+.rig{position:absolute;left:50%;top:10svh;width:min(70vw,36svh);aspect-ratio:4/5;margin-left:calc(min(70vw,36svh)/-2 + .75rem)}
+.plate{position:absolute;inset:0;visibility:hidden;backface-visibility:hidden}
+.face{position:absolute;inset:0;overflow:hidden;container-type:inline-size;background:var(--ground)}.face>.m{position:absolute;inset:0}
+.lab{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.5rem;white-space:nowrap}.lab i{display:block;overflow:hidden;font-style:normal}.lab b{display:block;font-weight:400;transform:translateY(135%);transition:transform var(--t2) var(--ease)}.lab.on b{transform:none}
+.lab u{display:block;width:1px;height:1px;background:var(--mute);transform-origin:0 50%;opacity:0}.lab.on u{opacity:1}
+.phone{inset:auto -9% -7% auto;width:31%;height:auto;aspect-ratio:9/19;padding:.25rem;background:var(--ink);border:1px solid var(--ground)}.phone .face{position:relative;inset:auto;width:100%;height:100%}
+.words{grid-column:1/-1;position:relative;z-index:2;align-self:end;min-height:13rem}
+.word{position:absolute;inset:auto 0 var(--s6) 0}.word p{margin-top:var(--s2);max-width:30rem}
+.how .w>i{transition:transform var(--t3) var(--ease)}
+.rail{position:absolute;inset:auto var(--s2) 0;height:1px;background:var(--rule)}.rail i{display:block;height:1px;background:var(--fg);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+@media(min-width:48rem){.rig{left:auto;right:9vw;top:50%;width:min(43vw,82svh);aspect-ratio:16/9;margin:calc(min(43vw,82svh)*-.28) 0 0}.words{grid-column:1/span 5;min-height:20rem}.word{bottom:var(--s3)}.phone{inset:auto -7% -12% auto;width:17%}}
+/* price: the figure stays while the sheet of facts goes by */
+.price{padding-top:var(--gap)}
+.pl{grid-column:1/-1}.pl .l{margin-bottom:var(--s3);color:var(--mute)}.pl .t{margin-top:var(--s2);color:var(--mute)}
+.fig .w>i{transition-delay:calc(var(--l,0)*40ms)!important}
+.spec{grid-column:1/-1;margin-top:var(--head)}
+.spec>div,.qa>div{padding-block:var(--s3)}
+.spec dt{color:var(--mute);margin-bottom:var(--s1)}
+@media(min-width:48rem){.pl{grid-column:1/span 6;position:sticky;top:var(--s5);align-self:start}.spec{grid-column:7/-1;margin-top:0}.spec>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:var(--s2);align-items:baseline}.spec dt{grid-column:1/span 2;margin:0}.spec dd{grid-column:3/-1}}
+/* work: each picture is a whole page that scrolls inside its frame as you pass */
+.work,.know{padding-top:var(--gap)}
+.hd{grid-column:1/-1;margin-bottom:var(--head)}.hd .l{margin-bottom:var(--s3);color:var(--mute)}
+.card{grid-column:1/-1;display:block;margin-bottom:var(--s5)}.card:last-child{margin-bottom:0}
+.pane{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--rule);border:1px solid var(--rule)}.pane span{display:block;transition:transform var(--t3) var(--ease)}.pane img{width:100%;height:auto}
+.card .tag{position:absolute;left:var(--s2);top:var(--s2);z-index:1;transition:background-color var(--t2) var(--ease),color var(--t2) var(--ease)}
+.card h3{margin-top:var(--s2)}.card p{color:var(--mute)}
+@media(hover:hover) and (pointer:fine){.card:hover .pane span{transform:scale(1.04)}.card:hover .tag{background:var(--ink);color:var(--ground)}}
+@media(min-width:48rem){.card:nth-of-type(4n+1){grid-column:1/span 7}.card:nth-of-type(4n+2){grid-column:8/-1}.card:nth-of-type(4n+3){grid-column:1/span 5}.card:nth-of-type(4n){grid-column:6/-1}.card{margin-bottom:var(--s6)}.card:nth-last-of-type(-n+2){margin-bottom:0}}
+/* questions */
+.qa{grid-column:1/-1}.qa dt{font-weight:500}.qa dd{margin-top:var(--s1);color:var(--mute)}
+@media(min-width:48rem){.know .hd{grid-column:1/span 5;margin-bottom:0}.qa{grid-column:7/-1}}
+/* the last screen mirrors the first, in ink */
+.end{margin-top:var(--gap);min-height:100vh;min-height:100svh;display:grid;grid-template-rows:1fr auto}
+.end .g{align-content:end;padding-top:var(--gap);padding-bottom:var(--s5)}
+.mail{grid-column:1/-1;margin-top:var(--s3)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s1) var(--s3);margin-inline:var(--s2);padding-block:var(--s3) calc(var(--s3) + env(safe-area-inset-bottom));border-top:1px solid var(--rule);color:var(--mute)}
+.foot a{display:inline-flex;align-items:center;min-height:2.75rem;margin-block:-.7rem}.foot div{display:flex;gap:var(--s3)}
+@media(min-width:48rem){.mail{grid-column:1/span 6;align-self:end}}
+/* one button that follows, only while no form is on the screen */
+.fix{position:fixed;z-index:20;right:var(--s2);bottom:calc(var(--s2) + env(safe-area-inset-bottom));border:1px solid var(--accent);visibility:hidden;transform:translateY(calc(100% + 3rem));transition:transform var(--t2) var(--ease),color var(--t2) var(--ease),border-color var(--t2) var(--ease),visibility 0s var(--t2)}
+.fix.on{visibility:visible;transform:none;transition-delay:0s}.fix::before{background:var(--ground)}
+@media(hover:hover) and (pointer:fine){.fix:hover{color:var(--ink);border-color:var(--ink)}}.fix:active{color:var(--ink);border-color:var(--ink)}
+@media(min-width:48rem){.fix{top:var(--s2);bottom:auto;transform:translateY(calc(-100% - 3rem))}}
+@media(prefers-reduced-motion:reduce){.fix,.knob i,.lab b,.pane span,.card .tag,.how .w>i{transition:none}.word:not(.in){visibility:hidden}}
+</style>
+
+</head>
+<body>
+<header class="top g"><a class="mark" href="/ny2/no/">Folkestad</a><nav class="nav n" aria-label="Deler av siden"><a href="#price"><span class="a bare">Pris</span></a><a href="#work"><span class="a bare">Arbeid</span></a><a href="#know"><span class="a bare">Spørsmål</span></a><a href="/ny2/" hreflang="en" lang="en"><span class="a bare">English</span></a></nav></header>
+<main>
+<section class="hero g"><p class="eye l">Nettsider for små bedrifter</p><h1 class="d"><span>Ny nettside.</span> <span>Betal én gang.</span> <span>Den er din.</span></h1><p class="sub t" data-r>Fra 12 000 kr. Du ser designet før du betaler.</p><form class="ask" id="f1" novalidate><label class="l" for="u1">Adressen til nettsiden din</label><div class="row"><input class="fld" id="u1" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="dinbedrift.no" aria-describedby="s1"><button class="b" type="submit"><span>Få et gratis utkast</span><span class="ar" aria-hidden="true">&rarr;</span></button></div><p class="say n" id="s1" role="status">Gratis. Klart på to til tre dager.</p></form></section>
+<section class="show" aria-label="Dra for å gjøre den gamle nettsiden ny"><div class="frame"><div class="bar l" aria-hidden="true"><b data-url>dinbedrift.no</b><span>Eksempelfirma</span></div><div class="win" id="win">
+<div class="lay old" aria-hidden="true"><div class="m"><div class="oh"><span data-t="~ Velkommen til vår hjemmeside!! ~"></span><small data-t="Kvalitet * Service * Erfaring siden 1998"></small></div><div class="onv"><span data-t="Hjem"></span><span data-t="Om oss"></span><span data-t="Tjenester"></span><span data-t="Galleri"></span><span data-t="Linker"></span><span data-t="Gjestebok"></span><span data-t="Kontakt"></span></div><div class="oc"><div class="os"><b data-t="SISTE NYTT"></b><s data-t="Ny hjemmeside! (2009)"></s><s data-t="Åpningstider i julen"></s><s data-t="Last ned brosjyre (14 MB)"></s><s data-t="Prisliste (Word)"></s></div><div class="ob"><div class="o4" data-t="Om Vår Bedrift"></div><div class="oi"><img src="/assets/home/beam-rust-560.webp" width="560" height="519" alt="" loading="lazy" decoding="async"></div><p data-t="Vi er en ledende leverandør av løsninger for alle dine behov. Med mange års erfaring i bransjen setter vi vår ære i kvalitet, service og kundetilfredshet, og vi streber etter å være best i alt vi gjør."></p><p data-t="Ta deg gjerne en tur rundt på vår hjemmeside. For mer informasjon om våre mange produkter og tjenester, ikke nøl med å kontakte oss på telefon, faks eller post i vanlig kontortid."></p><p data-t="Vi er en ledende leverandør av løsninger for alle dine behov. Med mange års erfaring i bransjen setter vi vår ære i kvalitet, service og kundetilfredshet, og vi streber etter å være best i alt vi gjør."></p></div></div><div class="of"><span data-t="Du er besøkende nummer "></span><kbd data-t="004127"></kbd><br><span data-t="Best i Internet Explorer 6, 1024 x 768"></span></div></div></div>
+<div class="lay cut wire" aria-hidden="true"><div class="m"><div class="mt"><b data-brand data-t="Skerrow"></b><div><span data-t="Tjenester"></span><span data-t="Får det plass?"></span><span data-t="Kontakt"></span></div></div><img class="mi" src="/assets/home/beam-ultra-560.webp" srcset="/assets/home/beam-ultra-560.webp 560w,/assets/home/beam-ultra-1120.webp 1120w" sizes="(min-width:48rem) 45vw,76vw" width="1120" height="1038" alt="" loading="lazy" decoding="async"><div class="mx"></div><div class="mh"><strong><i data-t="Rust inn."></i><i data-t="Farge ut."></i></strong><u data-t="Sandblåsing og industrimaling for tungt stål."></u><em><span data-t="Få en pris"></span><span data-t="→"></span></em></div></div></div><div class="lay cut type" aria-hidden="true"><div class="m"><div class="mt"><b data-brand data-t="Skerrow"></b><div><span data-t="Tjenester"></span><span data-t="Får det plass?"></span><span data-t="Kontakt"></span></div></div><img class="mi" src="/assets/home/beam-ultra-560.webp" srcset="/assets/home/beam-ultra-560.webp 560w,/assets/home/beam-ultra-1120.webp 1120w" sizes="(min-width:48rem) 45vw,76vw" width="1120" height="1038" alt="" loading="lazy" decoding="async"><div class="mx"></div><div class="mh"><strong><i data-t="Rust inn."></i><i data-t="Farge ut."></i></strong><u data-t="Sandblåsing og industrimaling for tungt stål."></u><em><span data-t="Få en pris"></span><span data-t="→"></span></em></div></div></div><div class="lay cut done" aria-hidden="true"><div class="m"><div class="mt"><b data-brand data-t="Skerrow"></b><div><span data-t="Tjenester"></span><span data-t="Får det plass?"></span><span data-t="Kontakt"></span></div></div><img class="mi" src="/assets/home/beam-ultra-560.webp" srcset="/assets/home/beam-ultra-560.webp 560w,/assets/home/beam-ultra-1120.webp 1120w" sizes="(min-width:48rem) 45vw,76vw" width="1120" height="1038" alt="" loading="lazy" decoding="async"><div class="mx"></div><div class="mh"><strong><i data-t="Rust inn."></i><i data-t="Farge ut."></i></strong><u data-t="Sandblåsing og industrimaling for tungt stål."></u><em><span data-t="Få en pris"></span><span data-t="→"></span></em></div></div></div>
+<input class="wipe" type="range" min="0" max="100" step=".1" value="62" aria-label="Dra for å gjøre den gamle nettsiden ny"><div class="knob"><i class="l" aria-hidden="true">&larr;&rarr;</i></div></div></div>
+<div class="cap l"><span>&larr; Ny side</span><span>Gammel side &rarr;</span></div></section>
+<section class="scene how ink" id="how" style="--n:4.4" aria-label="Slik går det til"><div class="stage g"><p class="idx l"><span>Slik går det til</span><span><b data-step>01</b> / 03</span></p><div class="air" aria-hidden="true"><div class="rig" id="rig"></div></div><div class="words"><div class="word" data-r data-hold><h2 class="d">Send.</h2><p class="x">Lenken til nettsiden din. Det er alt jeg trenger.</p></div><div class="word" data-r data-hold><h2 class="d">Se.</h2><p class="x">Et nytt design på to til tre dager. Åpne det på din egen telefon. Det koster ingenting.</p></div><div class="word" data-r data-hold><h2 class="d">Behold.</h2><p class="x">Liker du det, betaler du én gang, og siden går på nett i ditt navn. Hvis ikke, skylder du ingenting.</p></div></div><div class="rail"><i></i></div></div></section>
+<div class="sheet">
+<section class="price g" id="price"><div class="pl"><p class="l" data-r>Pris fra</p><h2 class="fig d" data-r="c">12 000 kr</h2><p class="t" data-r>Én gang. Ingen månedspris.</p></div><dl class="spec"><div class="rule"><dt class="l" data-r>Pris</dt><dd data-r>Fra 12 000 kr. Du får prisen før vi begynner.</dd></div><div class="rule"><dt class="l" data-r>Første utkast</dt><dd data-r>Gratis, på to til tre dager</dd></div><div class="rule"><dt class="l" data-r>På nett</dt><dd data-r>Etter 7 til 14 dager</dd></div><div class="rule"><dt class="l" data-r>Inkludert</dt><dd data-r>Design, tekst og kode. Virker på alle telefoner. Satt opp så Google finner deg.</dd></div><div class="rule"><dt class="l" data-r>Endringer</dt><dd data-r>To runder</dd></div><div class="rule"><dt class="l" data-r>Hjelp</dt><dd data-r>30 dager gratis etter lansering</dd></div><div class="rule"><dt class="l" data-r>Etterpå</dt><dd data-r>Ingenting å betale til meg. Alle filene er dine.</dd></div></dl></section>
+<section class="work g" id="work"><div class="hd"><p class="l" data-r>Arbeid</p><h2 class="t" data-r>Ingen er like.</h2></div><a class="card" href="/skerrow/"><div class="pane"><span><img src="/assets/home/w-steel-720.webp" srcset="/assets/home/w-steel-720.webp 720w,/assets/home/w-steel.webp 1440w" sizes="(min-width:48rem) 58vw,100vw" width="1440" height="3600" loading="lazy" decoding="async" alt="Konseptside for et blåsefirma"></span><b class="tag l">Konsept</b></div><h3 class="x m5"><span class="a bare">Stål</span></h3><p class="n">Et blåsefirma. Dra i bjelken, og scroll videre.</p></a><a class="card" href="/brackling/"><div class="pane"><span><img src="/assets/home/w-line-720.webp" srcset="/assets/home/w-line-720.webp 720w,/assets/home/w-line.webp 900w" sizes="(min-width:48rem) 41vw,100vw" width="900" height="3600" loading="lazy" decoding="async" alt="Konseptside med størrelsessjekk"></span><b class="tag l">Konsept</b></div><h3 class="x m5"><span class="a bare">Størrelse</span></h3><p class="n">Skriv inn delen din og se om den får plass.</p></a><a class="card" href="/pellaby/"><div class="pane"><span><img src="/assets/home/w-colour-720.webp" srcset="/assets/home/w-colour-720.webp 720w,/assets/home/w-colour.webp 1100w" sizes="(min-width:48rem) 41vw,100vw" width="1100" height="3600" loading="lazy" decoding="async" alt="Konseptside for et pulverlakkeringsfirma"></span><b class="tag l">Konsept</b></div><h3 class="x m5"><span class="a bare">Farge</span></h3><p class="n">Hele siden tar fargen du velger.</p></a><a class="card" href="https://verminord.no/"><div class="pane"><span><img src="/assets/home/w-verminord-720.webp" srcset="/assets/home/w-verminord-720.webp 720w,/assets/home/w-verminord.webp 1440w" sizes="(min-width:48rem) 58vw,100vw" width="1440" height="3600" loading="lazy" decoding="async" alt="Forsiden på verminord.no"></span><b class="tag l">På nett</b></div><h3 class="x m5"><span class="a bare">Verminord</span></h3><p class="n">Kompost fra Jæren, mitt eget selskap.</p></a></section>
+<section class="know g" id="know"><div class="hd"><p class="l" data-r>Spørsmål</p><h2 class="t" data-r>Greit å vite.</h2></div><dl class="qa"><div class="rule"><dt data-r>Eier jeg den virkelig?</dt><dd data-r>Ja. Design, tekst og kode. Du kan flytte den når du vil.</dd></div><div class="rule"><dt data-r>Hva betaler jeg senere?</dt><dd data-r>Ingenting til meg. Domenet og webhotellet står i ditt navn, og du betaler for dem direkte.</dd></div><div class="rule"><dt data-r>Hva om jeg vil endre noe?</dt><dd data-r>De første 30 dagene er gratis. Etter det får du alltid en pris først.</dd></div><div class="rule"><dt data-r>Hvem er du?</dt><dd data-r>Martin Folkestad, på Klepp. Nesten femten år med overflatebehandling offshore. Nå driver jeg eget selskap og lager nettsider.</dd></div></dl></section>
+</div>
+</main>
+<section class="end ink" id="send"><span id="kontakt"></span><div class="g"><h2 class="d" data-r><span>Send meg</span> <span>nettsiden din.</span></h2><p class="mail x" data-r><a class="a" href="mailto:hei@folkestad.design">hei@folkestad.design</a></p><form class="ask" id="f2" novalidate><label class="l" for="u2">Adressen til nettsiden din</label><div class="row"><input class="fld" id="u2" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="dinbedrift.no" aria-describedby="s2"><button class="b" type="submit"><span>Få et gratis utkast</span><span class="ar" aria-hidden="true">&rarr;</span></button></div><p class="say n" id="s2" role="status">Gratis. Klart på to til tre dager.</p></form></div>
+<footer class="foot n"><span>Folkestad Designs, Klepp, Jæren</span><div><a href="/blogg/"><span class="a">Blogg</span></a><a href="/personvern/"><span class="a">Personvern</span></a></div></footer></section>
+<a class="b fix" href="#send"><span>Gratis utkast</span><span class="ar" aria-hidden="true">&rarr;</span></a>
+<script>
+/* Crisp kit. No libraries. The visitor's own scroll drives everything; nothing hijacks it. */
+const K=(()=>{
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches,
+ c01=v=>v<0?0:v>1?1:v,map=(p,a,b)=>c01((p-a)/(b-a)),ease=t=>t*t*(3-2*t),out=t=>t>=1?1:1-2**(-10*t),lerp=(a,b,t)=>a+(b-a)*t;
+/* rise: every [data-r] is cut into words. Each word sits in its own slot and comes up from behind the baseline, a line at a time, once */
+function split(el){if(el.classList.contains('rs'))return;const chars=el.dataset.r==='c';let k=0;
+ const walk=n=>{for(const c of[...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();for(const p of chars?[...c.textContent]:c.textContent.split(/(\s+)/)){if(!p)continue;if(!p.trim()){f.append(' ');continue}
+   const w=document.createElement('span'),i=document.createElement('i');w.className='w';i.textContent=p;chars&&i.style.setProperty('--l',k++);w.append(i);f.append(w)}c.replaceWith(f)}else if(c.nodeType===1&&c.className!=='w')walk(c)}};
+ walk(el);el.classList.add('rs')}
+function lines(el){const ws=[...el.querySelectorAll('.w')],ts=ws.map(w=>w.getBoundingClientRect().top);let top=null,l=-1;ws.forEach((w,i)=>{if(top===null||Math.abs(ts[i]-top)>4){top=ts[i];l++}w.firstChild.style.setProperty('--l',l)});return l+1}   /* read every top first, then write: one layout, not one per word */
+function show(el){if(el.classList.contains('in'))return;el.dataset.r==='c'||lines(el);el.classList.add('in')}
+let waiting=[];const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);show(e.target)}},{rootMargin:'0px 0px -12% 0px'});
+function rise(root=document){const els=[...root.querySelectorAll('[data-r],.rule')];
+ if(calm){els.forEach(e=>{e.classList.add('rs');e.hasAttribute('data-hold')||e.classList.add('in')});return}
+ els.forEach(e=>{e.hasAttribute('data-r')&&split(e);if(!e.hasAttribute('data-hold')){io.observe(e);waiting.push(e)}})}
+/* the last lines of a page can never get 12% inside the screen: at the very end, let everything left come up */
+addEventListener('scroll',()=>{if(waiting.length&&scrollY+innerHeight>=document.documentElement.scrollHeight-4){waiting.forEach(e=>e.getBoundingClientRect().top<innerHeight&&show(e));waiting=waiting.filter(e=>!e.classList.contains('in'))}},{passive:true});
+/* scenes: fn(0..1) while a sticky stage is held (cover = screens at the end that the next sheet needs to slide over it), or pass:1 while an element crosses the screen */
+const S=[];let raf=0,last=0;
+function measure(){for(const s of S){const r=s.el.getBoundingClientRect(),y=r.top+scrollY,h=s.el.querySelector('.stage')?.offsetHeight||innerHeight;if(s.pass){s.top=y-innerHeight;s.len=Math.max(1,r.height+innerHeight)}else{s.top=y;s.len=Math.max(1,r.height-h*(1+(s.cover||0)))}}}
+function frame(now){const dt=Math.max(4,Math.min(50,now-last));last=now;let live=0;
+ for(const s of S){s.t=c01((scrollY-s.top)/s.len);const d=s.t-s.p;if(s.p<0||calm||!s.lag||Math.abs(d)<.0004)s.p=s.t;else{s.p+=d*(1-Math.exp(-dt/s.lag));live=1}
+  const v=calm&&s.steps?s.steps.reduce((a,b)=>Math.abs(b-s.p)<Math.abs(a-s.p)?b:a):s.p;if(v!==s.q){s.q=v;s.fn(v)}}
+ raf=live?requestAnimationFrame(frame):0}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+function again(){measure();for(const s of S)s.q=null;kick()}
+addEventListener('scroll',kick,{passive:true});addEventListener('resize',again);new ResizeObserver(again).observe(document.body);document.fonts?.ready.then(again);
+function scene(el,fn,o={}){const s=Object.assign({el,fn,p:-1,t:0,lag:fine?0:70},o);S.push(s);measure();kick();return s}
+/* wipe: the dragger. layers[0] follows the handle at once, the others trail behind it and catch up: sheets that come apart while you drag.
+   Each layer is a clipping box that slides, with its content sliding back by the same amount, so only transforms change */
+function wipe(box,{layers,start=.6,from=.06,lag=[0,150,300],on}){const r=box.querySelector('.wipe'),k=box.querySelector('.knob');let p=start,e=layers.map(()=>start),auto=!calm,seen=0,id=0,t1=0,W=box.clientWidth;
+ function draw(){layers.forEach((l,i)=>{const x=Math.round(W*(e[i]-1));l.style.transform=`translate3d(${x}px,0,0)`;l.firstElementChild.style.transform=`translate3d(${-x}px,0,0)`});k.style.transform=`translate3d(${Math.round(W*p)}px,0,0)`;on&&on(p,e)}
+ function tick(n){const dt=Math.min(50,n-(t1||n-16));t1=n;let live=0;layers.forEach((l,i)=>{const d=p-e[i];if(!lag[i]||Math.abs(d)<.0006)e[i]=p;else{e[i]+=d*(1-Math.exp(-dt/lag[i]));live=1}});draw();id=live?requestAnimationFrame(tick):0;if(!live)t1=0}
+ const go=()=>{id||(id=requestAnimationFrame(tick))},mine=()=>{auto=false};
+ r.addEventListener('input',()=>{mine();p=r.value/100;calm?(e=e.map(()=>p),draw()):go()});r.addEventListener('pointerdown',mine);r.addEventListener('keydown',k=>{const d={ArrowLeft:-4,ArrowDown:-4,ArrowRight:4,ArrowUp:4,PageDown:-20,PageUp:20,Home:-100,End:100}[k.key];if(!d)return;k.preventDefault();mine();r.value=+r.value+d;p=r.value/100;calm?(e=e.map(()=>p),draw()):go()});   /* an arrow key moves it a real step, not a tenth of a percent */new ResizeObserver(()=>{W=box.clientWidth;draw()}).observe(box);r.value=p*100;   /* the width is read here only, never while drawing */
+ if(auto){p=from;e=e.map(()=>from);r.value=p*100;new IntersectionObserver((x,o)=>{if(!x[0].isIntersecting||seen)return;seen=1;o.disconnect();let t0=0;const f=t=>{if(!auto)return;t0||=t+300;const u=c01((t-t0)/1700);p=lerp(from,start,ease(u));r.value=p*100;go();u<1?requestAnimationFrame(f):auto=false};requestAnimationFrame(f)},{threshold:.45}).observe(box)}
+ draw();return{draw,get p(){return p}}}
+/* glide: a notched mouse wheel gets a soft landing (750 ms, expo out) over exactly the distance the browser would have gone. Trackpads, touch, keys and the scroll bar stay native */
+let run=0,to=0,from=0,t0=0,ms=750,after=0;
+const end=()=>document.documentElement.scrollHeight-innerHeight,stop=()=>{if(run){cancelAnimationFrame(run);run=0}};
+function step(n){const u=Math.min(1,(n-t0)/ms);scrollTo(0,from+(to-from)*out(u));if(u<1)run=requestAnimationFrame(step);else{run=0;scrollTo(0,to);after&&after();after=0}}
+function go(y,t=900,then){after=then||0;if(calm){scrollTo(0,y);after&&after();after=0;return}from=scrollY;to=Math.max(0,Math.min(end(),y));t0=performance.now();ms=t;run||(run=requestAnimationFrame(step))}
+function glide(){if(calm||!fine)return;let lastT=0,wheel=0;
+ addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.deltaX||e.defaultPrevented)return;
+  const n=performance.now(),d=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?innerHeight:1);if(n-lastT>160)wheel=Math.abs(d)>=50;lastT=n;   /* a new gesture: a wheel starts with a full notch, a trackpad with a few pixels */
+  if(!wheel){stop();return}
+  for(let t=e.target;t&&t!==document.body;t=t.parentElement)if(t.scrollHeight>t.clientHeight+1&&/auto|scroll/.test(getComputedStyle(t).overflowY))return;
+  e.preventDefault();after=0;from=scrollY;to=Math.max(0,Math.min(end(),(run?to:from)+d));t0=n;ms=750;run||(run=requestAnimationFrame(step))},{passive:false});
+ for(const t of['keydown','pointerdown','touchstart'])addEventListener(t,stop,{passive:true})}
+return{calm,fine,c01,map,ease,out,lerp,rise,show,split,lines,scene,wipe,glide,go,again}})();
+
+{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],T={"ph": "dinbedrift.no", "t1": "Farge", "t2": "Tekst", "t3": "Oppsett", "subj": "Nettsiden min", "body": "Hei Martin,\n\nHer er nettsiden min: {x}\n\nJeg vil gjerne se et nytt design.", "hint": "Gratis. Klart på to til tre dager.", "err": "Skriv inn nettadressen din først, for eksempel dinbedrift.no.", "ok": "E-postprogrammet ditt skal åpne seg nå. Skjer det ingenting, skriv til hei@folkestad.design."},{map,ease,out,lerp,c01}=K,small=matchMedia('(max-width:47.99rem)');
+const words=$$('.word'),step=$('[data-step]'),rail=$('.rail i');let site='',cur=-1,typed=null;
+/* 1. the sheets in the air are copies of the window's own layers, made before the dragger starts to move them */
+const win=$('#win'),rig=$('#rig'),src=n=>$('.lay.'+n+'>.m',win);
+const air=rig.parentNode,mk=(n,tab,c='')=>{const p=document.createElement('div');p.className='plate '+c;p.innerHTML='<div class="face '+n+'"></div>';$('.face',p).append(src(n).cloneNode(true));rig.append(p);
+ if(tab!==null){p.lab=document.createElement('span');p.lab.className='lab l';p.lab.innerHTML='<i><b>'+tab+'</b></i><u></u>';air.append(p.lab)}return p};
+let P,ph,url;const build=()=>{P=[mk('old',''),mk('wire',T.t3),mk('type',T.t2),mk('done',T.t1)];ph=mk('done',null,'phone');url=$('b',P[0].lab);rig.querySelectorAll('.m').forEach(e=>e.style.transform='');typed=null;size();K.again()};addEventListener('resize',size);
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();build()}},{rootMargin:'50% 0px'}).observe($('#how'));   /* made when the scene is half a screen away: less to do at the start */
+/* 2. drag the old site away. The wireframe follows the handle, the words and the colour catch up */
+K.wipe(win,{layers:$$(':scope>.cut',win),start:.62});
+/* 3. send, see, own: tied to the scroll, no fades. Sheets slide in on their own level, close into one page, the phone comes last */
+
+const geo={};function size(){geo.w=rig.offsetWidth;geo.h=rig.offsetHeight;geo.l=rig.offsetLeft;geo.t=rig.offsetTop;geo.a=air.clientWidth;P&&P.forEach(e=>{e.lw=e.lab.firstChild.offsetWidth;e.lh=e.lab.offsetHeight})}
+function pose(q){if(!P)return;const s=small.matches,w=geo.w,lift=ease(map(q,.12,.3)),shut=ease(map(q,.64,.82)),iso=lift*(1-shut),G=(s?84:128)*iso,
+  rx=lerp(lerp(8,57,lift),0,shut),rz=lerp(lerp(0,-36,lift),0,shut),ry=lerp(-16,0,Math.max(lift,shut)),sc=lerp(lerp(1,s?.6:.74,lift),1,shut),
+  at=(x,z)=>`perspective(${s?1400:2600}px) scale(${sc.toFixed(4)}) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px)`,
+  inn=[1,out(map(q,.24,.4)),out(map(q,.31,.47)),out(map(q,.38,.54))];
+ const h=geo.h,x0=s?16:geo.l-geo.a*.07,ox=geo.l+w/2,oy=geo.t+h/2;
+ P.forEach((e,i)=>{const a=inn[i],tf=at((1-a)*w*1.3,(i-1.5)*G);e.style.visibility=a>.001?'visible':'hidden';e.style.transform=tf;
+  const on=i?a>.55&&q<.66:q<.2,l=e.lab;l.classList.toggle('on',on);if(on||l.was){const c=new DOMMatrixReadOnly(tf).transformPoint(new DOMPoint(-w/2,i?-h/2:h/2,0,1)),cx=ox+c.x/c.w,cy=oy+c.y/c.w,lw=e.lw;
+   l.style.transform=`translate3d(${x0.toFixed(1)}px,${(cy-e.lh/2+(i?0:14)).toFixed(1)}px,0)`;l.lastChild.style.transform=`scaleX(${Math.max(0,i?cx-x0-lw-14:0).toFixed(1)})`}l.was=on});
+ const k=out(map(q,.84,.98));ph.style.visibility=k>.001?'visible':'hidden';ph.style.transform=`translate3d(${((1-k)*innerWidth).toFixed(1)}px,0,0)`;
+ const now=q<.24?0:q<.64?1:2;if(now!==cur){cur=now;words.forEach((e,i)=>{if(i===now)K.lines(e);e.classList.toggle('in',i===now);e.classList.toggle('up',i<now)});step.textContent='0'+(now+1)}
+ rail.style.setProperty('--p',q.toFixed(4));const full=site||T.ph,v=full.slice(0,Math.round(map(q,.01,.11)*full.length));if(v!==typed){typed=v;url.textContent=v||'\u00a0'}}
+K.scene($('#how'),pose,{cover:1,steps:[.12,.56,1]});
+/* 4. the visitor's own address, in the window and on the sheets, as it is typed */
+const nice=d=>{const n=d.split('.')[0].replace(/[^a-z0-9æøå-]/gi,'');return n.length<4?n.toUpperCase():n.split('-').map(x=>x?x[0].toUpperCase()+x.slice(1):'').join(' ')};
+function name(v){site=v.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#\s]/)[0].slice(0,38);$$('[data-url]').forEach(e=>e.textContent=site||T.ph);$$('[data-brand]').forEach(e=>e.dataset.t=site&&nice(site)||'Skerrow');typed=null}
+const forms=$$('form');forms.forEach(f=>{const n=$('input',f),say=$('.say',f),tell=(t,bad)=>{say.textContent=t;say.classList.toggle('bad',!!bad);n.setAttribute('aria-invalid',!!bad)};
+ n.addEventListener('input',()=>{name(n.value);forms.forEach(o=>o!==f&&($('input',o).value=n.value));say.classList.contains('bad')&&tell(T.hint)});
+ f.addEventListener('submit',e=>{e.preventDefault();const v=n.value.trim();if(v.length<3){tell(T.err,1);n.focus();return}tell(T.ok);location.href='mailto:hei@folkestad.design?subject='+encodeURIComponent(T.subj)+'&body='+encodeURIComponent(T.body.replace('{x}',v))})});
+/* 5. work: each picture scrolls through its page while it crosses the screen */
+$$('.pane').forEach(e=>{const i=$('img',e);K.scene(e,p=>{const d=i.offsetHeight-e.clientHeight;i.style.transform=d>0?`translate3d(0,${(-d*ease(map(p,.18,.86))).toFixed(1)}px,0)`:''},{pass:1})});
+/* 6. text and rules come in, a wheel lands softly, links inside the page travel instead of jumping */
+Promise.race([Promise.all([document.fonts.load('500 16px Switzer'),document.fonts.load('400 12px "Martian Mono"')]),new Promise(r=>setTimeout(r,900))]).then(()=>K.rise(),()=>K.rise());K.glide();
+addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));const send=t.id==='send',i=send&&$('input',t);
+ K.go(send?document.documentElement.scrollHeight:t.getBoundingClientRect().top+scrollY,900,()=>{i?i.focus({preventScroll:true}):(t.tabIndex=-1,t.focus({preventScroll:true}))})});
+/* 7. the button that follows: on when the first form has left and the last one has not arrived */
+const fix=$('.fix'),seen=new Set,fo=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));fix.classList.toggle('on',!seen.size&&scrollY>innerHeight*.5)});[...forms,$('.bar')].forEach(f=>fo.observe(f));   /* it also waits while the top bar of the window is on the screen */
+}</script>
+</body></html>
