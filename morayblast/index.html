@@ -1,114 +1,124 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Moray Blast, design proposal</title>
-<meta name="claude:search" content="Design proposal">
 <meta name="description" content="Design proposal for Moray Blast.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<script>document.documentElement.className='js'</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14181b);--ink:light-dark(#14181b,#f1f3f2);--mute:light-dark(#4d565b,#aab4b8);--floor:light-dark(#e4e7e5,#1f262a);--line:light-dark(#c9cfcc,#38434a);--coat:#2a78b8;--coat-d:#1f4f86;--link:light-dark(#1f4f86,#8fc0ee);--oxide:light-dark(#8f3a27,#e08a70);--h:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--h);font-weight:800;line-height:.98;margin:0;text-wrap:balance}h2{font-size:clamp(38px,5vw,56px)}p{margin:0;max-width:62ch}a{color:var(--link)}
-.w{max-width:1240px;margin:auto;padding-inline:max(20px,4vw)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:4px;background:var(--coat-d);color:#fff;font:700 18px/1 "Sofia Sans",sans-serif;text-decoration:none;cursor:pointer}.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(1px)}
-:focus-visible{outline:3px solid var(--oxide);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* Studio kit: calm page, one big line at a time, one object, native scroll. Colours and type come from each template. */
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light dark;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 18px/1.5 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0;padding:0}ol,ul{list-style:none}img,canvas,svg{display:block}a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance;font-family:var(--disp)}p{text-wrap:pretty}
+::selection{background:var(--acc);color:var(--on)}
+:focus-visible{outline:3px solid var(--focus,var(--acc));outline-offset:4px;border-radius:4px}
+.pad{padding-inline:var(--gut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:0;border-radius:var(--rad,999px);background:var(--ink);color:var(--bg);font:600 18px/1 var(--body);letter-spacing:-.01em;text-decoration:none;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .2s ease}
+.btn:active{transform:scale(.97)}@media(hover:hover) and (pointer:fine){.btn:hover{background:var(--acc);color:var(--on)}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main{overflow-x:clip}
+@media(max-width:860px),(pointer:coarse){.quote :is(.tel,.mail),.ct :is(.tel,.mail){display:flex;align-items:center;min-height:48px}}
+/* focus-in: things arrive out of focus and settle, once */
+.js .f{opacity:0;filter:blur(16px);transform:translateY(.14em)}
+.js .f.in{opacity:1;filter:blur(0);transform:none;transition:opacity .9s cubic-bezier(.16,1,.3,1),filter 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0)*95ms)}
+/* scroll scenes: the page scrolls natively, the stage holds still */
+.scene{position:relative;height:calc(var(--n,4)*100vh);height:calc(var(--n,4)*100svh)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.wipe{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:4}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .f,.js .f.in{opacity:1;filter:none;transform:none;transition:none}.btn{transition:none}}
+
+:root{--bg:light-dark(#e6edf1,#0b1318);--ink:light-dark(#0f1f29,#e8f0f4);--mute:light-dark(#4d606b,#93a5af);--line:light-dark(#c3d0d7,#24323a);--acc:#1c6c9c;--on:#fff;--focus:light-dark(#14587f,#7cc3ea);--disp:Archivo,"Arial Narrow",sans-serif;--body:Archivo,system-ui,sans-serif;--gut:clamp(20px,2.8vw,52px);--rad:4px}
+h1,h2,.big{font-weight:700;letter-spacing:-.018em;font-stretch:64%;font-family:var(--disp)}
+.note{background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:9px var(--gut)}.note a{text-underline-offset:3px}
+/* one held stage: the title, the bridge and the four steps share it */
+.scene{margin-top:0}.stage{background:var(--bg)}
+.top{position:absolute;inset:0 0 auto;z-index:6;display:flex;align-items:center;gap:30px;height:80px}.top a{text-decoration:none;white-space:nowrap;font-weight:600;padding:14px 0;font-size:17px}.top>a:first-child{margin-right:auto;font-size:22px;font-family:var(--disp);font-weight:700;font-stretch:64%;letter-spacing:-.01em}.top .btn{min-height:46px;padding:0 20px}
+.br{position:absolute;left:50%;bottom:1vh;width:max(100vw,0px);transform:translateX(-50%)}.br canvas{width:100%;height:auto}
+.water{position:absolute;left:-60vw;right:-60vw;top:78%;height:70vh;background:linear-gradient(light-dark(#cfdde5,#12222b),var(--bg) 62%);overflow:hidden}.water canvas{position:absolute;left:60vw;top:0;width:calc(100% - 120vw)!important;height:auto!important;opacity:.26;transform:scaleY(-1);filter:blur(5px);-webkit-mask:linear-gradient(#0000 30%,#000);mask:linear-gradient(#0000 30%,#000)}
+.lead{position:absolute;inset:80px 0 0;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:calc(clamp(24px,4.4vh,46px) + var(--nh,38px));pointer-events:none}.lead>*{pointer-events:auto}
+h1{font-size:clamp(72px,min(12.6vw,21.5vh),250px);line-height:.86;margin-left:-.03em;padding-top:clamp(4px,1.6vh,22px)}h1 span{display:block}
+.foot2{display:flex;justify-content:space-between;align-items:flex-end;gap:28px}.foot2 p{font-size:clamp(18px,1.5vw,23px);line-height:1.36;max-width:none}
+.step{position:absolute;left:var(--gut);right:var(--gut);top:clamp(88px,11vh,120px);display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;align-items:end}.step h2{font-size:clamp(90px,min(17vw,30vh),330px);line-height:.84;margin-left:-.03em;white-space:nowrap}.step p{font-size:clamp(20px,1.6vw,25px);line-height:1.38;max-width:24ch;padding-bottom:.5em}
+.rail{position:absolute;left:var(--gut);right:var(--gut);bottom:28px;height:2px;background:var(--line)}.rail i{position:absolute;inset:0;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+/* 1978 */
+.year{padding-block:clamp(96px,18vh,210px) clamp(72px,12vh,140px);overflow:clip}.year .big{display:block;font-size:52vw;line-height:.74;margin-left:-.045em;white-space:nowrap}.year p{font-size:clamp(28px,3.5vw,66px);line-height:1.08;letter-spacing:-.025em;font-weight:500;max-width:22ch;margin:clamp(36px,7vh,80px) 0 0 auto;text-wrap:balance}
+.list{padding-bottom:clamp(96px,18vh,200px)}.list h2{font-size:clamp(56px,8.6vw,170px);line-height:.88;margin-bottom:clamp(36px,7vh,80px);margin-left:-.03em}.it{border-top:2px solid var(--ink)}.it summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:20px;padding:clamp(18px,2.8vh,30px) 0;font-family:var(--disp);font-weight:700;font-stretch:64%;letter-spacing:-.012em;font-size:clamp(38px,5.4vw,104px);line-height:.92}.it summary::-webkit-details-marker{display:none}.it summary i{width:44px;height:44px;position:relative}.it summary i::before,.it summary i::after{content:"";position:absolute;left:6px;right:6px;top:21px;height:3px;background:currentColor;transition:transform .3s cubic-bezier(.77,0,.175,1)}.it summary i::after{transform:rotate(90deg)}.it[open] summary i::after{transform:none}.it p{font-size:clamp(19px,1.5vw,23px);line-height:1.45;max-width:44ch;padding:0 60px clamp(26px,4vh,42px) 0;margin-left:auto;width:min(100%,50%)}@media(hover:hover){.it summary:hover{color:var(--focus)}}
+.quote{background:#0f5a85;color:#fff;--focus:#fff;padding-block:clamp(88px,16vh,180px)}.quote h2{font-size:clamp(72px,min(12.6vw,21.5vh),250px);line-height:.86;margin-left:-.03em}.qg{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px 28px;margin-top:clamp(44px,8vh,96px)}.qg>div p{font-size:clamp(19px,1.5vw,23px);line-height:1.4;max-width:28ch}.tel{display:block;font-family:var(--disp);font-weight:700;font-stretch:64%;font-size:clamp(48px,7vw,136px);line-height:.9;text-decoration:none;letter-spacing:-.012em;margin:clamp(28px,5vh,56px) 0 16px;white-space:nowrap}.mail{font-size:clamp(17px,1.4vw,21px);text-underline-offset:5px}
+form{display:grid;gap:0}label{display:grid;gap:4px;font-weight:600;font-size:16px;border-bottom:2px solid #ffffff59;padding:14px 0 6px}label:focus-within{border-color:#fff}label :is(input,textarea){width:100%;border:0;background:none;color:#fff;padding:6px 0 10px;font-size:21px;font-weight:450;min-height:46px;outline:0;border-radius:0}textarea{resize:vertical;min-height:92px;line-height:1.35}::placeholder{color:#ffffffb8;opacity:1}.pic{position:relative;display:flex;align-items:center;gap:14px;min-height:78px;cursor:pointer}.pic input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.pic img{width:58px;height:58px;object-fit:cover;border-radius:4px}form .btn{background:#fff;color:#0d1a22;margin-top:28px;justify-self:start}form .btn:hover{background:#0d1a22;color:#fff}output{font-weight:600;min-height:27px;padding-top:14px}
+footer{padding-block:32px;font-size:16px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 40px;justify-content:space-between}
+@media(max-width:860px){.top{height:66px;gap:14px}.top .x{display:none}.top>a:first-child{font-size:21px}.lead{inset:66px 0 0}h1,.quote h2{font-size:19.6vw}.br{width:auto;height:40svh;left:0;bottom:27svh;transform:none}.br canvas{height:100%;width:auto;max-width:none}.foot2{display:block}.foot2 p{font-size:18px;margin-bottom:16px;max-width:32ch}.foot2 .btn{width:100%}
+.step{grid-template-columns:minmax(0,1fr);gap:12px;top:84px}.step h2{font-size:25vw}.step p{font-size:19px;max-width:30ch}.year .big{font-size:51vw}.year p{font-size:27px;margin-top:34px}.list h2{font-size:16vw}.it p{width:auto;padding-right:0;margin:0}.qg{grid-template-columns:minmax(0,1fr)}form .btn{width:100%}footer{display:block}footer p+p{margin-top:8px}}
 </style>
 </head>
 <body>
-<style>
-.note{background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:8px 0}.note a{color:inherit}.note p{max-width:none}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}.top .w{display:flex;align-items:center;gap:28px;min-height:68px}
-.logo{font:800 30px/1 var(--h);color:var(--ink);text-decoration:none;margin-right:auto}.top nav{display:flex;gap:24px}.top nav a{color:var(--ink);text-decoration:none;font-weight:500;padding:12px 0}.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.tel{font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap;padding:12px 0}
-@media(max-width:900px){.top nav{display:none}.top .w{min-height:60px;gap:12px}.logo{font-size:25px}}
-</style>
-<div class="note"><div class="w"><p>Design proposal by Martin Folkestad, <a href="https://www.folkestad.design">folkestad.design</a>. Not the official Moray Blast website. That is <a href="https://www.morayblast.co.uk">morayblast.co.uk</a>.</p></div></div>
-<header class="top"><div class="w"><a class="logo" href="#top">Moray Blast</a><nav aria-label="Main"><a href="#services">Services</a><a href="#how">How it works</a><a href="#quote">Get a price</a></nav><a class="tel" href="tel:01343820923">01343 820 923</a></div></header>
-<main id="top">
-<style>
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(680px,calc(100vh - 110px))}
-.say{padding:48px 40px 48px max(20px,4vw,calc((100vw - 1240px)/2 + 4vw));display:flex;flex-direction:column;justify-content:center;gap:24px;align-items:flex-start}
-.say h1{font-size:clamp(54px,6vw,86px);line-height:.92}.say h1 span{display:block}.say p{font-size:20px;line-height:1.5;color:var(--mute);max-width:34ch}
-.act{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}.act a:last-child{font-weight:700;padding:12px 0}
-.scene{position:relative;background:var(--floor);min-height:420px;overflow:hidden}.scene canvas{position:absolute;inset:0;width:100%;height:100%}
-.scene input{position:absolute;inset:0;width:100%;height:calc(100% - 76px);margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.knob{position:absolute;top:0;bottom:76px;width:3px;margin-left:-1px;background:#fff;pointer-events:none;box-shadow:0 0 0 1px #0003}.knob::after{content:"";position:absolute;top:46%;left:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%2314181b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 17l-7 7 7 7M29 17l7 7-7 7'/%3E%3C/svg%3E");box-shadow:0 2px 10px #0004}
-.scene input:focus-visible+.knob::after{outline:3px solid var(--oxide);outline-offset:3px}
-.tag{position:absolute;top:18px;transform:translateX(-50%);font-weight:700;font-size:15px;padding:4px 10px;border-radius:3px;background:var(--bg);color:var(--ink);pointer-events:none;white-space:nowrap}
-.sw{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:10px;padding-inline:20px;background:var(--bg);border-top:1px solid var(--line)}.sw span{font-weight:500;margin-right:auto;font-size:16px;line-height:1.25}
-.sw button{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid var(--bg);outline:1px solid var(--line);cursor:pointer;padding:0}.sw button[aria-pressed=true]{outline:3px solid var(--ink)}
-@media(max-width:900px){.hero{display:block;min-height:0}.say{padding:32px 20px 28px;gap:18px}.say h1{font-size:clamp(50px,15.5vw,84px)}.say p{font-size:18px}.scene{height:400px;min-height:0}.sw button:nth-of-type(n+5){display:none}}
-</style>
-<section class="hero">
- <div class="say"><h1><span>Bridges, hulls, piers.</span> <span>Blasted and coated.</span> </h1><p>Shotblasting and specialist coatings across Scotland, on your site or in Moray. Established 1978.</p><div class="act"><a class="btn" href="#quote">Get a price</a><a href="tel:01343820923">Call 01343 820 923</a></div></div>
- <div class="scene" id="scene"><canvas aria-hidden="true"></canvas>
-  <input type="range" id="wipe" min="0" max="100" value="66" aria-label="Drag to see each stage of the coating: Rust, Blasted, Primed, Coated"><div class="knob"></div>
-  <i class="tag" style="font-style:normal">Rust</i><i class="tag" style="font-style:normal">Blasted</i><i class="tag" style="font-style:normal">Primed</i><i class="tag" style="font-style:normal">Coated</i>
-  <div class="sw"><span id="ral">Drag the beam. Pick a colour.</span></div></div>
-</section>
-<style>
-.do{padding-block:88px}.do .w{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 48px}.do ul{list-style:none;margin:0;padding:0}
-.do li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 32px;padding:24px 0;border-top:1px solid var(--line)}.do li:first-child{border-top:4px solid var(--ink)}.do h3{font-size:34px}.do li p{color:var(--mute)}
-@media(max-width:900px){.do{padding-block:56px}.do .w,.do li{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="do" id="services"><div class="w"><h2>Corrosion is the job</h2><ul><li><h3>Bridges and structures</h3><p>Steel, stone and concrete cleaned back and protected, for councils and civil engineering companies.</p></li><li><h3>Marine steelwork</h3><p>Hulls, piers, jetties, pontoons and piling. Anti-foul removed and applied.</p></li><li><h3>Protective coatings</h3><p>Epoxy, chemical resistant, intumescent and anti-slip systems, sprayed, rolled or brushed.</p></li><li><h3>Building restoration</h3><p>Stone and brick cleaned with care. Wet, dry and soda blasting to suit the surface.</p></li><li><h3>Power washing</h3><p>Up to ultra high pressure jetting, for rust, oil, moss and old paint.</p></li></ul></div></section>
-
-<style>
-.run{background:var(--floor);padding-block:80px}.run h2{margin-bottom:40px}.run ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.run li{padding:20px 28px 0 0;border-top:12px solid}.run li:nth-child(1){border-color:#a9552a}.run li:nth-child(2){border-color:#9aa3a6}.run li:nth-child(3){border-color:#8f3a27}.run li:nth-child(4){border-color:var(--coat)}.run h3{font-size:30px;margin-bottom:8px}.run li p{color:var(--mute)}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-block:72px}.nums b{display:block;font:800 clamp(56px,8vw,104px)/.9 var(--h);color:var(--link)}.nums p{margin-top:8px;max-width:26ch}
-@media(max-width:900px){.run{padding-block:56px}.run ol{grid-template-columns:minmax(0,1fr)}.run li{border-top:0;border-left:12px solid;padding:4px 0 28px 20px}.nums{grid-template-columns:minmax(0,1fr);padding-block:56px;gap:24px}.nums div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:center}.nums b{font-size:60px}}
-</style>
-<section class="run" id="how"><div class="w"><h2>We come to the job</h2><ol><li><h3>Tell us about it</h3><p>What it is, where it stands and what shape it is in. Quotes are free.</p></li><li><h3>We pick the method</h3><p>Wet, dry or soda. High pressure or low. The surface decides.</p></li><li><h3>We blast it</h3><p>Back to a clean surface, whatever the size of the job.</p></li><li><h3>We coat it</h3><p>With systems from leading manufacturers, made for the conditions.</p></li></ol></div></section>
-<section class="w nums"><div><b>1978</b><p>the year we started</p></div><div><b>45+ years</b><p>of blasting and coating experience</p></div><div><b>All Scotland</b><p>and the north of England</p></div></section>
-<style>
-.q{background:var(--coat-d);color:#fff;padding-block:80px}.q .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 72px}.q h2{margin-bottom:16px}.q .big{display:block;font:800 clamp(44px,5.4vw,68px)/1 var(--h);color:#fff;text-decoration:none;margin:24px 0 8px}.q a{color:#fff}
-.q form{display:grid;gap:18px}.q label{font-weight:700;display:grid;gap:6px}.q input,.q textarea{font:17px/1.4 "Sofia Sans",sans-serif;color:#14181b;background:#fff;border:0;border-radius:4px;padding:14px;width:100%;min-height:52px;color-scheme:light}.q .btn{background:#14181b;justify-self:start}.q output{font-weight:700;min-height:26px}.q input::file-selector-button{font:700 15px "Sofia Sans",sans-serif;border:0;border-radius:3px;background:#e4e7e5;color:#14181b;padding:8px 14px;margin-right:12px}.q small{font-size:15px;font-weight:400}
-footer{padding-block:40px;font-size:16px;color:var(--mute)}footer .w{display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between}
-@media(max-width:900px){.q{padding-block:56px}.q .w{grid-template-columns:minmax(0,1fr)}.q .btn{justify-self:stretch}}
-</style>
-<section class="q" id="quote"><div class="w"><div><h2>Show us the rust</h2><p>Send a photo and a location. The quote is free.</p><a class="big" href="tel:01343820923">01343 820 923</a><p>morayblast@aol.com</p></div>
-<form id="f"><label for="who">Your name and company<input id="who" autocomplete="organization" required></label><label for="reach">Phone or email<input id="reach" required></label><label for="job">What needs doing?<textarea id="job" rows="3" placeholder="Footbridge near Elgin, about 20 m, paint flaking at the joints."></textarea></label><label for="pic">Photo or drawing <small>Optional. A phone photo is fine.</small><input id="pic" type="file" accept="image/*,.pdf,.dwg,.dxf"></label><button class="btn">Get a price</button><output id="ok" aria-live="polite"></output></form></div></section>
+<p class="note">Design proposal by Martin Folkestad, <a href="https://folkestad.design">folkestad.design</a>. Not the official Moray Blast website. That is <a href="https://www.morayblast.co.uk">morayblast.co.uk</a>.</p>
+<main>
+<section class="scene" id="top" style="--n:6"><div class="stage">
+<header class="top pad"><a href="#top">Moray Blast</a><a class="x" href="tel:01343820923">01343 820 923</a><a class="btn" href="#quote">Get a quote</a></header>
+<div class="br"><canvas id="cv" aria-hidden="true"></canvas><div class="water" aria-hidden="true"><canvas id="rf" width="500" height="156"></canvas></div></div>
+<div class="lead pad" id="lead"><h1><span class="f" style="--i:0">Bridges, hulls, piers.</span><span class="f" style="--i:1">Blasted and coated.</span></h1><div class="foot2"><p class="f" style="--i:3">Shotblasting and specialist coatings across Scotland, on your site or in Moray.</p><a class="btn" href="#quote">Get a quote</a></div></div>
+<div class="step"><h2>Tell us.</h2><p>What it is, where it stands and what shape it is in. Quotes are free.</p></div><div class="step"><h2>We pick.</h2><p>Wet, dry or soda. High pressure or low. The surface decides.</p></div><div class="step"><h2>We blast.</h2><p>Back to a clean surface, whatever the size of the job.</p></div><div class="step"><h2>We coat.</h2><p>With systems from leading manufacturers, made for the conditions.</p></div><div class="rail"><i></i></div></div></section>
+<section class="year pad"><b class="big f">1978</b><p class="f">The year we started. That is 45+ years of blasting and coating, across all of Scotland and the north of England.</p></section>
+<section class="list pad" id="services"><h2 class="f">Corrosion is the job.</h2><details class="it" name="s" open><summary>Bridges and structures<i></i></summary><p>Steel, stone and concrete cleaned back and protected, for councils and civil engineering companies.</p></details><details class="it" name="s"><summary>Marine steelwork<i></i></summary><p>Hulls, piers, jetties, pontoons and piling. Anti-foul removed and applied.</p></details><details class="it" name="s"><summary>Protective coatings<i></i></summary><p>Epoxy, chemical resistant, intumescent and anti-slip systems, sprayed, rolled or brushed.</p></details><details class="it" name="s"><summary>Building restoration<i></i></summary><p>Stone and brick cleaned with care. Wet, dry and soda blasting to suit the surface.</p></details><details class="it" name="s"><summary>Power washing<i></i></summary><p>Up to ultra high pressure jetting, for rust, oil, moss and old paint.</p></details></section>
+<section class="quote pad" id="quote"><h2 class="f">Show us the rust.</h2><div class="qg"><div><p>Send a photo and a location. The quote is free.</p><a class="tel" href="tel:01343820923">01343 820 923</a><a class="mail" href="mailto:morayblast@aol.com">morayblast@aol.com</a></div>
+<form id="q" novalidate><label class="pic"><input type="file" accept="image/*"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h6l3-4h8l3 4h6v16H4z"/><circle cx="17" cy="18.5" r="5.2"/></svg><span>Add a photo</span></label><label>What is it, and how big?<textarea placeholder="Footbridge near Elgin, about 20 m, paint flaking at the joints."></textarea></label><label>Phone or email<input autocomplete="tel"></label><button class="btn">Get a quote</button><output aria-live="polite"></output></form></div></section>
 </main>
-<footer><div class="w"><p>Moray Blast Ltd, Garmouth Industrial Estate, Mosstodloch, Fochabers, IV32 7LH</p><p>Company no. SC438662</p></div></footer>
-<script>{
-const $=s=>document.querySelector(s),box=$('#scene'),cv=$('#scene canvas'),g=cv.getContext('2d'),R=$('#wipe'),knob=$('.knob'),tags=[...document.querySelectorAll('.tag')],sw=$('.sw');
-const COL=[["RAL 5015 Sky blue", "#2a78b8"], ["RAL 3020 Traffic red", "#c1121c"], ["RAL 1003 Signal yellow", "#f3a505"], ["RAL 2004 Pure orange", "#e75b12"], ["RAL 7016 Anthracite grey", "#383e42"], ["RAL 6024 Traffic green", "#2f8351"]];let coat=COL[0][1],W=0,H=0,D=1,L=[],faces=[],p=.66;
-const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
-/* value noise, for rust and blast profile */
-const P=new Float32Array(65536);{let s=7;for(let i=0;i<65536;i++){s=(s*16807)%2147483647;P[i]=s/2147483647}}
-const at=(x,y)=>P[((y&255)<<8)|(x&255)],n2=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,f=u*u*(3-2*u),h=v*v*(3-2*v);return(at(a,b)*(1-f)+at(a+1,b)*f)*(1-h)+(at(a,b+1)*(1-f)+at(a+1,b+1)*f)*h};
-const tex=fn=>{const c=document.createElement('canvas'),w=c.width=Math.ceil(W/1.5),h=c.height=Math.ceil(H/1.5),x=c.getContext('2d'),d=x.createImageData(w,h);for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){const q=fn(i*1.5,j*1.5);d.data[k]=q[0];d.data[k+1]=q[1];d.data[k+2]=q[2];d.data[k+3]=255}x.putImageData(d,0,0);return c};
-const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const T={rust:(x,y)=>{const n=n2(x/46,y/60)*.5+n2(x/17,y/19)*.3+n2(x/5,y/5)*.2,s=n2(x/2.2,y/2.2);let c=n<.42?mix([74,34,20],[132,60,28],n/.42):mix([132,60,28],[214,128,62],(n-.42)/.42);return s>.82?mix(c,[52,24,16],.6):c},
- steel:(x,y)=>{const v=186+(n2(x/1.6,y/1.6)-.5)*44+(n2(x/60,y/60)-.5)*16;return[v,v+4,v+6]},prime:(x,y)=>{const v=(n2(x/2,y/2)-.5)*12;return[158+v,66+v*.6,44+v*.5]},coat:()=>hex(coat)};
-if(false){T.rust=(x,y)=>{const v=128+(n2(x/90,y/3)-.5)*34+(n2(x/40,y/40)-.5)*46;return[v,v+3,v+4]};T.prime=(x,y)=>{const c=hex(coat),v=(n2(x/1.5,y/1.5)-.5)*46;return c.map(a=>a*.72+62+v)}}
-/* the beam: boxes in a dimetric view, long axis x */
-function build(){const m=W<560,s=H*(m?.33:.35),c=.93,k=.36,Lx=7,ex=W*(m?.70:.68),ey=H*(m?.50:.50),pt=(x,y,z)=>[(x-y)*c*s,(x+y)*k*s-z*s],e=pt(Lx,.45,.62),q=(x,y,z)=>{const a=pt(x,y,z);return[a[0]-e[0]+ex,a[1]-e[1]+ey]};faces=[];
- const b=(x,y,z,a,d,h)=>{faces.push([[q(x,y,z+h),q(x+a,y,z+h),q(x+a,y+d,z+h),q(x,y+d,z+h)],1.0]);faces.push([[q(x,y+d,z+h),q(x+a,y+d,z+h),q(x+a,y+d,z),q(x,y+d,z)],.74]);faces.push([[q(x+a,y,z+h),q(x+a,y+d,z+h),q(x+a,y+d,z),q(x+a,y,z)],.55])};
- b(0,0,0,Lx,.9,.09);b(0,.42,.09,Lx,.06,1.06);for(const x of[1.6,3.2,4.8,6.2])b(x,.48,.09,.07,.40,1.06);b(0,0,1.15,Lx,.9,.09);b(Lx,-.1,-.12,.1,1.1,1.5);
- for(const[y,z]of[[.12,.06],[.78,.06],[.12,.42],[.78,.42],[.12,.82],[.78,.82],[.12,1.2],[.78,1.2]]){const o=[];for(let i=0;i<20;i++){const t=i/10*Math.PI;o.push(q(Lx+.1,y+Math.cos(t)*.065,z+Math.sin(t)*.065))}faces.push([o,0])}
- build.sh=[q(-1,.2,-.42),q(Lx+.5,.2,-.42),q(Lx+.5,1.7,-.42),q(-1,1.7,-.42)];build.legs=[4.1,6.55].map(x=>{const f=[];const bb=(x,y,z,a,d,h)=>{f.push([[q(x,y,z+h),q(x+a,y,z+h),q(x+a,y+d,z+h),q(x,y+d,z+h)],'#6d6a60']);f.push([[q(x,y+d,z+h),q(x+a,y+d,z+h),q(x+a,y+d,z),q(x,y+d,z)],'#4f4c45']);f.push([[q(x+a,y,z+h),q(x+a,y+d,z+h),q(x+a,y+d,z),q(x+a,y,z)],'#3a3833'])};bb(x,-.25,-.42,.26,1.5,.41);return f})}
-const poly=(x,o)=>{x.beginPath();o.forEach((a,i)=>i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1]));x.closePath()};
-function layer(kind){const c=document.createElement('canvas');c.width=W*D;c.height=H*D;const x=c.getContext('2d');x.scale(D,D);const t=tex(T[kind]);
- for(const[o,sh]of faces){if(!sh){poly(x,o);x.fillStyle='#101416d0';x.fill();continue}x.save();poly(x,o);x.clip();x.drawImage(t,0,0,W,H);if(sh<1){x.fillStyle=`rgba(8,14,20,${1-sh})`;x.fillRect(0,0,W,H)}else if(kind=='coat'){const l=x.createLinearGradient(0,0,W,H*.5);l.addColorStop(0,'#fff0');l.addColorStop(.45,'#ffffff66');l.addColorStop(.6,'#ffffff1a');l.addColorStop(1,'#ffffff40');x.fillStyle=l;x.fillRect(0,0,W,H)}else{x.fillStyle='#ffffff26';x.fillRect(0,0,W,H)}x.restore();if(kind=='coat'||kind=='steel'){poly(x,o);x.strokeStyle=kind=='coat'?'#ffffff55':'#ffffff66';x.lineWidth=1;x.stroke()}}return c}
-function draw(){if(!L.length)return;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);g.save();g.filter='blur(14px)';poly(g,build.sh);g.fillStyle='#0b10143d';g.fill();g.restore();for(const f of build.legs)for(const[o,c]of f){poly(g,o);g.fillStyle=c;g.fill()}
- const b=Math.min(.15,110/W),e=[0,p-2*b,p-b,p,1].map(v=>Math.max(0,Math.min(1,v))),ord=[3,2,1,0];for(let i=0;i<4;i++){const a=e[i]*W,z=e[i+1]*W;if(z-a<.5)continue;g.save();g.beginPath();g.rect(a,0,z-a,H);g.clip();g.drawImage(L[ord[i]],0,0,W,H);g.restore();}
- for(let i=0;i<4;i++){const a=e[i]*W,z=e[i+1]*W,t=tags[ord[i]];t.style.left=(a+z)/2+'px';t.style.visibility=z-a>66?'visible':'hidden'}knob.style.left=p*W+'px'}
-function size(){const r=box.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height-76);if(!w||(w==W&&h==H))return;W=w;H=h;D=Math.min(2,devicePixelRatio||1);cv.style.height=h+'px';cv.width=W*D;cv.height=H*D;build();L=['rust','steel','prime','coat'].map(layer);draw()}
-const ro=new ResizeObserver(size);ro.observe(box);size();
-let still=matchMedia('(prefers-reduced-motion:reduce)').matches,run=!still;R.addEventListener('input',()=>{run=false;p=R.value/100;draw()});
-if(run){const t0=performance.now(),go=t=>{if(!run)return;const k=Math.min(1,(t-t0)/1900),q=1-(1-k)**3;p=.08+q*.58;R.value=p*100;draw();k<1?requestAnimationFrame(go):run=false};requestAnimationFrame(go)}
-COL.forEach(([n,h],i)=>{const b=document.createElement('button');b.type='button';b.style.background=h;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',i==0);b.onclick=()=>{coat=h;L[3]=layer('coat');if(false)L[2]=layer('prime');run=false;draw();$('#ral').textContent=n;for(const x of sw.querySelectorAll('button'))x.setAttribute('aria-pressed',x==b)};sw.append(b)});
-$('#f').addEventListener('submit',e=>{e.preventDefault();$('#ok').textContent='This is a design preview, so nothing was sent. On the live site this goes straight to your inbox.'});
+<footer class="pad"><p>Moray Blast Ltd, Garmouth Industrial Estate, Mosstodloch, Fochabers, IV32 7LH</p><p>Company no. SC438662</p></footer>
+<script>
+/* Studio kit. No libraries. The visitor's own scroll drives everything; nothing hijacks it. */
+const K=(()=>{
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,c01=v=>v<0?0:v>1?1:v,map=(p,a,b)=>c01((p-a)/(b-a)),ease=t=>t*t*(3-2*t),out=t=>1-(1-t)**4,lerp=(a,b,t)=>a+(b-a)*t;
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.12,rootMargin:'0px 0px -7% 0px'});
+/* the first screen comes in by itself, all of it. Below that, each thing waits until it is seen */
+setTimeout(()=>document.querySelectorAll('.f').forEach(e=>e.getBoundingClientRect().top<innerHeight?e.classList.add('in'):io.observe(e)),60);
+const S=[];let raf=0,last=0;
+function measure(){for(const s of S){const r=s.el.getBoundingClientRect(),y=r.top+scrollY;if(s.pass){s.top=y-innerHeight;s.len=Math.max(1,r.height+innerHeight)}else{s.top=y;s.len=Math.max(1,r.height-innerHeight)}}}
+function frame(now){const dt=Math.max(4,Math.min(50,now-last));last=now;let live=false;
+ for(const s of S){s.t=c01((scrollY-s.top)/s.len);const d=s.t-s.p;if(s.p<0||calm||Math.abs(d)<.0003)s.p=s.t;else{s.p+=d*(1-Math.exp(-dt/s.lag));live=true}
+  const v=calm&&s.steps?s.steps.reduce((a,b)=>Math.abs(b-s.p)<Math.abs(a-s.p)?b:a):s.p;if(v!==s.q){s.q=v;s.fn(v)}}
+ raf=live?requestAnimationFrame(frame):0}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+function again(){measure();for(const s of S)s.q=null;kick()}
+addEventListener('scroll',kick,{passive:true});addEventListener('resize',again);new ResizeObserver(again).observe(document.body);document.fonts?.ready.then(again);
+/* scene(el,fn): fn(0..1) while the stage is held. pass:true = while the element crosses the screen */
+function scene(el,fn,o={}){const s=Object.assign({el,fn,p:-1,t:0,lag:110},o);S.push(s);measure();kick();return s}
+/* film(canvas,opts): a rendered object that turns with the scroll. Loads coarse to fine, so it works before it is complete */
+/* k: share of full size to paint at. Phones get the small frames, so they paint small too */
+function film(cv,{src,n,w,h,k=1,tint,after}){const g=cv.getContext('2d'),im=[];w=cv.width=Math.round(w*k);h=cv.height=Math.round(h*k);let x=0,t=tint||null,ok=0,mk,id=0,still=0,was='';
+ const near=i=>{for(let d=0;d<n;d++){if(im[i-d]?.ok)return i-d;if(im[i+d]?.ok)return i+d}return -1};
+ /* between two frames: a true cross-fade, kept short. At rest it settles on one whole frame, so thin parts never look doubled */
+ function paint(){const i=Math.floor(x),a=near(i);if(a<0)return;const b=a===i&&im[i+1]?.ok?im[i+1]:0,f=b?ease(map(x-i,.3,.7)):0,now=f===1?i+1+'|0|'+t:a+'|'+f.toFixed(2)+'|'+t;if(now===was)return;was=now;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);
+  if(f<1){g.globalAlpha=1-f;g.drawImage(im[a],0,0,w,h)}if(f){g.globalCompositeOperation='lighter';g.globalAlpha=f;g.drawImage(b,0,0,w,h)}g.globalAlpha=1;
+  if(t){let m=f===0?im[a]:f===1?b:0;if(!m){m=mk||=Object.assign(document.createElement('canvas'),{width:w,height:h});const c=m.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(cv,0,0)}g.globalCompositeOperation='multiply';g.fillStyle=t;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';g.drawImage(m,0,0,w,h)}
+  g.globalCompositeOperation='source-over';after&&after(cv)}
+ function settle(){const me=++id,from=x,to=Math.round(x);let t0=0;if(Math.abs(to-from)<.01)return;const s=n=>{if(me!==id)return;t0||=n;const u=c01((n-t0)/200);x=lerp(from,to,ease(u));paint();u<1&&requestAnimationFrame(s)};requestAnimationFrame(s)}
+ function load(i){return new Promise(r=>{if(im[i])return r();const a=new Image;im[i]=a;a.decoding='async';a.onload=()=>{a.ok=1;ok++;cv.dataset.ready=ok;if(Math.abs(i-x)<9)paint();r()};a.onerror=r;a.src=src(i)})}
+ async function all(){const o=[];for(const s of[8,4,2,1])for(let i=0;i<n;i+=s)if(!o.includes(i))o.push(i);if(!o.includes(n-1))o.splice(1,0,n-1);let k=0;await Promise.all([0,1,2,3].map(async()=>{while(k<o.length)await load(o[k++])}))}
+ load(0).then(paint);const near_=new IntersectionObserver(e=>{if(e[0].isIntersecting){near_.disconnect();all()}},{rootMargin:'160% 0px'});near_.observe(cv);
+ return{to(p){id++;x=c01(p)*(n-1);paint();clearTimeout(still);still=setTimeout(settle,90)},tint(c){t=c}}}
+/* wipe(box,opts): the dragger. Layers are stacked images; the handle uncovers them left to right */
+function wipe(box,{layers,bands=[],start=.6,from=.04,on}){const r=box.querySelector('.wipe'),k=box.querySelector('.knob'),tags=[...box.querySelectorAll('.tag')];let p=start,run=!calm,go=0;
+ function draw(){const w=box.clientWidth,m=layers.length,e=[0];for(let i=0;i<m-1;i++)e.push(c01(p-(bands[i]||0)));e.push(1);for(let i=1;i<=m;i++)e[i]=Math.max(e[i],e[i-1]);
+  layers.forEach((l,i)=>l.style.clipPath=`inset(0 ${((1-e[i+1])*100).toFixed(3)}% 0 ${(e[i]*100).toFixed(3)}%)`);if(k)k.style.left=p*100+'%';
+  const x0=box.getBoundingClientRect().left,lo=Math.max(0,-x0),hi=Math.min(w,document.documentElement.clientWidth-x0);   /* an object may run off the screen, its labels may not */
+  tags.forEach((t,i)=>{const a=Math.max(lo,e[i]*w),z=Math.min(hi,e[i+1]*w),q=t.offsetWidth/2+10;t.style.left=Math.max(lo+q,Math.min(hi-q,(a+z)/2))+'px';t.style.opacity=z-a>q*2-10?1:0});on&&on(p)}
+ const stop=()=>{run=false};r.addEventListener('input',()=>{stop();p=r.value/100;draw()});r.addEventListener('pointerdown',stop);new ResizeObserver(draw).observe(box);document.fonts?.ready.then(draw);r.value=p*100;
+ if(run){p=from;new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting||go)return;go=1;o.disconnect();let t0=0;const f=t=>{if(!run)return;t0||=t+350;const u=c01((t-t0)/2300);p=lerp(from,start,ease(u));r.value=p*100;draw();u<1?requestAnimationFrame(f):run=false};requestAnimationFrame(f)},{threshold:.35}).observe(box)}
+ draw();return{draw,set(v){stop();p=v;r.value=v*100;draw()}}}
+return{calm,c01,map,ease,out,lerp,scene,film,wipe,again}})();
 
+{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],{map,ease,lerp}=K,small=matchMedia('(max-width:860px)');
+const nh=$('.note');document.documentElement.style.setProperty('--nh',nh.offsetHeight+'px');const F={"o": "bridge", "n": 46, "w": 2000, "h": 800, "dir": "/assets/3d/bridge", "s": 1},cv=$('#cv'),rf=$('#rf'),f=K.film(cv,{src:i=>`${F.dir}/${small.matches&&F.s?'s/':''}${String(i).padStart(3,'0')}.webp`,n:F.n,w:F.w,h:F.h,k:small.matches&&F.s?.75:1,after:c=>{const g=rf.getContext('2d');g.clearRect(0,0,500,156);g.drawImage(c,0,0,c.width,c.height*.78,0,0,500,156)}}),W=$$('.step'),lead=$('#lead'),rail=$('.rail i'),br=$('.br'),cut=[0.11, 0.32, 0.54, 0.77];
+const show=(e,a)=>{e.style.opacity=a;e.style.filter=a>.99?'none':`blur(${(1-a)*16}px)`;e.style.visibility=a<.01?'hidden':'visible'};
+K.scene($('.scene'),p=>{f.to(map(p,.06,1));rail.style.setProperty('--p',p);show(lead,1-ease(map(p,.03,.11)));W.forEach((e,i)=>{const a=cut[i],b=cut[i+1]??2;show(e,Math.min(ease(map(p,a,a+.045)),1-ease(map(p,b-.045,b))))});
+ if(small.matches){const over=cv.offsetWidth-innerWidth;br.style.transform=`translateX(${-over*lerp(.02,.98,ease(map(p,.05,.95)))}px)`}else br.style.transform='translateX(-50%)'},{steps:[0,.24,.45,.67,.94]});
+const q=$('#q');$('input[type=file]',q).onchange=e=>{const x=e.target.files[0];if(!x)return;const l=$('.pic',q),im=$('img',l)||new Image;im.src=URL.createObjectURL(x);im.alt='';l.insertBefore(im,$('span',l));$('svg',l)?.remove();$('span',l).textContent=x.name.slice(0,34)};q.onsubmit=e=>{e.preventDefault();$('output',q).textContent='This is a design proposal, so nothing was sent.'};
 }</script>
-
 </body></html>
