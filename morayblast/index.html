@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moray Blast, design proposal</title>
+<meta name="claude:search" content="Design proposal">
+<meta name="description" content="Design proposal for Moray Blast.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181b);--ink:light-dark(#14181b,#f1f3f2);--mute:light-dark(#4d565b,#aab4b8);--floor:light-dark(#e4e7e5,#1f262a);--line:light-dark(#c9cfcc,#38434a);--coat:#2a78b8;--coat-d:#1f4f86;--link:light-dark(#1f4f86,#8fc0ee);--oxide:light-dark(#8f3a27,#e08a70);--h:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--h);font-weight:800;line-height:.98;margin:0;text-wrap:balance}h2{font-size:clamp(38px,5vw,56px)}p{margin:0;max-width:62ch}a{color:var(--link)}
+.w{max-width:1240px;margin:auto;padding-inline:max(20px,4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:4px;background:var(--coat-d);color:#fff;font:700 18px/1 "Sofia Sans",sans-serif;text-decoration:none;cursor:pointer}.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--oxide);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.note{background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:8px 0}.note a{color:inherit}.note p{max-width:none}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}.top .w{display:flex;align-items:center;gap:28px;min-height:68px}
+.logo{font:800 30px/1 var(--h);color:var(--ink);text-decoration:none;margin-right:auto}.top nav{display:flex;gap:24px}.top nav a{color:var(--ink);text-decoration:none;font-weight:500;padding:12px 0}.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.tel{font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap;padding:12px 0}
+@media(max-width:900px){.top nav{display:none}.top .w{min-height:60px;gap:12px}.logo{font-size:25px}}
+</style>
+<div class="note"><div class="w"><p>Design proposal by Martin Folkestad, <a href="https://www.folkestad.design">folkestad.design</a>. Not the official Moray Blast website. That is <a href="https://www.morayblast.co.uk">morayblast.co.uk</a>.</p></div></div>
+<header class="top"><div class="w"><a class="logo" href="#top">Moray Blast</a><nav aria-label="Main"><a href="#services">Services</a><a href="#how">How it works</a><a href="#quote">Get a price</a></nav><a class="tel" href="tel:01343820923">01343 820 923</a></div></header>
+<main id="top">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(680px,calc(100vh - 110px))}
+.say{padding:48px 40px 48px max(20px,4vw,calc((100vw - 1240px)/2 + 4vw));display:flex;flex-direction:column;justify-content:center;gap:24px;align-items:flex-start}
+.say h1{font-size:clamp(54px,6vw,86px);line-height:.92}.say h1 span{display:block}.say p{font-size:20px;line-height:1.5;color:var(--mute);max-width:34ch}
+.act{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}.act a:last-child{font-weight:700;padding:12px 0}
+.scene{position:relative;background:var(--floor);min-height:420px;overflow:hidden}.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.scene input{position:absolute;inset:0;width:100%;height:calc(100% - 76px);margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.knob{position:absolute;top:0;bottom:76px;width:3px;margin-left:-1px;background:#fff;pointer-events:none;box-shadow:0 0 0 1px #0003}.knob::after{content:"";position:absolute;top:46%;left:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%2314181b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 17l-7 7 7 7M29 17l7 7-7 7'/%3E%3C/svg%3E");box-shadow:0 2px 10px #0004}
+.scene input:focus-visible+.knob::after{outline:3px solid var(--oxide);outline-offset:3px}
+.tag{position:absolute;top:18px;transform:translateX(-50%);font-weight:700;font-size:15px;padding:4px 10px;border-radius:3px;background:var(--bg);color:var(--ink);pointer-events:none;white-space:nowrap}
+.sw{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:10px;padding-inline:20px;background:var(--bg);border-top:1px solid var(--line)}.sw span{font-weight:500;margin-right:auto;font-size:16px;line-height:1.25}
+.sw button{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid var(--bg);outline:1px solid var(--line);cursor:pointer;padding:0}.sw button[aria-pressed=true]{outline:3px solid var(--ink)}
+@media(max-width:900px){.hero{display:block;min-height:0}.say{padding:32px 20px 28px;gap:18px}.say h1{font-size:clamp(50px,15.5vw,84px)}.say p{font-size:18px}.scene{height:400px;min-height:0}.sw button:nth-of-type(n+5){display:none}}
+</style>
+<section class="hero">
+ <div class="say"><h1><span>Bridges, hulls, piers.</span> <span>Blasted and coated.</span> </h1><p>Shotblasting and specialist coatings across Scotland, on your site or in Moray. Established 1978.</p><div class="act"><a class="btn" href="#quote">Get a price</a><a href="tel:01343820923">Call 01343 820 923</a></div></div>
+ <div class="scene" id="scene"><canvas aria-hidden="true"></canvas>
+  <input type="range" id="wipe" min="0" max="100" value="66" aria-label="Drag to see each stage of the coating: Rust, Blasted, Primed, Coated"><div class="knob"></div>
+  <i class="tag" style="font-style:normal">Rust</i><i class="tag" style="font-style:normal">Blasted</i><i class="tag" style="font-style:normal">Primed</i><i class="tag" style="font-style:normal">Coated</i>
+  <div class="sw"><span id="ral">Drag the beam. Pick a colour.</span></div></div>
+</section>
+<style>
+.do{padding-block:88px}.do .w{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 48px}.do ul{list-style:none;margin:0;padding:0}
+.do li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 32px;padding:24px 0;border-top:1px solid var(--line)}.do li:first-child{border-top:4px solid var(--ink)}.do h3{font-size:34px}.do li p{color:var(--mute)}
+@media(max-width:900px){.do{padding-block:56px}.do .w,.do li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="do" id="services"><div class="w"><h2>Corrosion is the job</h2><ul><li><h3>Bridges and structures</h3><p>Steel, stone and concrete cleaned back and protected, for councils and civil engineering companies.</p></li><li><h3>Marine steelwork</h3><p>Hulls, piers, jetties, pontoons and piling. Anti-foul removed and applied.</p></li><li><h3>Protective coatings</h3><p>Epoxy, chemical resistant, intumescent and anti-slip systems, sprayed, rolled or brushed.</p></li><li><h3>Building restoration</h3><p>Stone and brick cleaned with care. Wet, dry and soda blasting to suit the surface.</p></li><li><h3>Power washing</h3><p>Up to ultra high pressure jetting, for rust, oil, moss and old paint.</p></li></ul></div></section>
+
+<style>
+.run{background:var(--floor);padding-block:80px}.run h2{margin-bottom:40px}.run ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.run li{padding:20px 28px 0 0;border-top:12px solid}.run li:nth-child(1){border-color:#a9552a}.run li:nth-child(2){border-color:#9aa3a6}.run li:nth-child(3){border-color:#8f3a27}.run li:nth-child(4){border-color:var(--coat)}.run h3{font-size:30px;margin-bottom:8px}.run li p{color:var(--mute)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-block:72px}.nums b{display:block;font:800 clamp(56px,8vw,104px)/.9 var(--h);color:var(--link)}.nums p{margin-top:8px;max-width:26ch}
+@media(max-width:900px){.run{padding-block:56px}.run ol{grid-template-columns:minmax(0,1fr)}.run li{border-top:0;border-left:12px solid;padding:4px 0 28px 20px}.nums{grid-template-columns:minmax(0,1fr);padding-block:56px;gap:24px}.nums div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:center}.nums b{font-size:60px}}
+</style>
+<section class="run" id="how"><div class="w"><h2>We come to the job</h2><ol><li><h3>Tell us about it</h3><p>What it is, where it stands and what shape it is in. Quotes are free.</p></li><li><h3>We pick the method</h3><p>Wet, dry or soda. High pressure or low. The surface decides.</p></li><li><h3>We blast it</h3><p>Back to a clean surface, whatever the size of the job.</p></li><li><h3>We coat it</h3><p>With systems from leading manufacturers, made for the conditions.</p></li></ol></div></section>
+<section class="w nums"><div><b>1978</b><p>the year we started</p></div><div><b>45+ years</b><p>of blasting and coating experience</p></div><div><b>All Scotland</b><p>and the north of England</p></div></section>
+<style>
+.q{background:var(--coat-d);color:#fff;padding-block:80px}.q .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 72px}.q h2{margin-bottom:16px}.q .big{display:block;font:800 clamp(44px,5.4vw,68px)/1 var(--h);color:#fff;text-decoration:none;margin:24px 0 8px}.q a{color:#fff}
+.q form{display:grid;gap:18px}.q label{font-weight:700;display:grid;gap:6px}.q input,.q textarea{font:17px/1.4 "Sofia Sans",sans-serif;color:#14181b;background:#fff;border:0;border-radius:4px;padding:14px;width:100%;min-height:52px;color-scheme:light}.q .btn{background:#14181b;justify-self:start}.q output{font-weight:700;min-height:26px}.q input::file-selector-button{font:700 15px "Sofia Sans",sans-serif;border:0;border-radius:3px;background:#e4e7e5;color:#14181b;padding:8px 14px;margin-right:12px}.q small{font-size:15px;font-weight:400}
+footer{padding-block:40px;font-size:16px;color:var(--mute)}footer .w{display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between}
+@media(max-width:900px){.q{padding-block:56px}.q .w{grid-template-columns:minmax(0,1fr)}.q .btn{justify-self:stretch}}
+</style>
+<section class="q" id="quote"><div class="w"><div><h2>Show us the rust</h2><p>Send a photo and a location. The quote is free.</p><a class="big" href="tel:01343820923">01343 820 923</a><p>morayblast@aol.com</p></div>
+<form id="f"><label for="who">Your name and company<input id="who" autocomplete="organization" required></label><label for="reach">Phone or email<input id="reach" required></label><label for="job">What needs doing?<textarea id="job" rows="3" placeholder="Footbridge near Elgin, about 20 m, paint flaking at the joints."></textarea></label><label for="pic">Photo or drawing <small>Optional. A phone photo is fine.</small><input id="pic" type="file" accept="image/*,.pdf,.dwg,.dxf"></label><button class="btn">Get a price</button><output id="ok" aria-live="polite"></output></form></div></section>
+</main>
+<footer><div class="w"><p>Moray Blast Ltd, Garmouth Industrial Estate, Mosstodloch, Fochabers, IV32 7LH</p><p>Company no. SC438662</p></div></footer>
+<script>{
+const $=s=>document.querySelector(s),box=$('#scene'),cv=$('#scene canvas'),g=cv.getContext('2d'),R=$('#wipe'),knob=$('.knob'),tags=[...document.querySelectorAll('.tag')],sw=$('.sw');
+const COL=[["RAL 5015 Sky blue", "#2a78b8"], ["RAL 3020 Traffic red", "#c1121c"], ["RAL 1003 Signal yellow", "#f3a505"], ["RAL 2004 Pure orange", "#e75b12"], ["RAL 7016 Anthracite grey", "#383e42"], ["RAL 6024 Traffic green", "#2f8351"]];let coat=COL[0][1],W=0,H=0,D=1,L=[],faces=[],p=.66;
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+/* value noise, for rust and blast profile */
+const P=new Float32Array(65536);{let s=7;for(let i=0;i<65536;i++){s=(s*16807)%2147483647;P[i]=s/2147483647}}
+const at=(x,y)=>P[((y&255)<<8)|(x&255)],n2=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,f=u*u*(3-2*u),h=v*v*(3-2*v);return(at(a,b)*(1-f)+at(a+1,b)*f)*(1-h)+(at(a,b+1)*(1-f)+at(a+1,b+1)*f)*h};
+const tex=fn=>{const c=document.createElement('canvas'),w=c.width=Math.ceil(W/1.5),h=c.height=Math.ceil(H/1.5),x=c.getContext('2d'),d=x.createImageData(w,h);for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){const q=fn(i*1.5,j*1.5);d.data[k]=q[0];d.data[k+1]=q[1];d.data[k+2]=q[2];d.data[k+3]=255}x.putImageData(d,0,0);return c};
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const T={rust:(x,y)=>{const n=n2(x/46,y/60)*.5+n2(x/17,y/19)*.3+n2(x/5,y/5)*.2,s=n2(x/2.2,y/2.2);let c=n<.42?mix([74,34,20],[132,60,28],n/.42):mix([132,60,28],[214,128,62],(n-.42)/.42);return s>.82?mix(c,[52,24,16],.6):c},
+ steel:(x,y)=>{const v=186+(n2(x/1.6,y/1.6)-.5)*44+(n2(x/60,y/60)-.5)*16;return[v,v+4,v+6]},prime:(x,y)=>{const v=(n2(x/2,y/2)-.5)*12;return[158+v,66+v*.6,44+v*.5]},coat:()=>hex(coat)};
+if(false){T.rust=(x,y)=>{const v=128+(n2(x/90,y/3)-.5)*34+(n2(x/40,y/40)-.5)*46;return[v,v+3,v+4]};T.prime=(x,y)=>{const c=hex(coat),v=(n2(x/1.5,y/1.5)-.5)*46;return c.map(a=>a*.72+62+v)}}
+/* the beam: boxes in a dimetric view, long axis x */
+function build(){const m=W<560,s=H*(m?.33:.35),c=.93,k=.36,Lx=7,ex=W*(m?.70:.68),ey=H*(m?.50:.50),pt=(x,y,z)=>[(x-y)*c*s,(x+y)*k*s-z*s],e=pt(Lx,.45,.62),q=(x,y,z)=>{const a=pt(x,y,z);return[a[0]-e[0]+ex,a[1]-e[1]+ey]};faces=[];
+ const b=(x,y,z,a,d,h)=>{faces.push([[q(x,y,z+h),q(x+a,y,z+h),q(x+a,y+d,z+h),q(x,y+d,z+h)],1.0]);faces.push([[q(x,y+d,z+h),q(x+a,y+d,z+h),q(x+a,y+d,z),q(x,y+d,z)],.74]);faces.push([[q(x+a,y,z+h),q(x+a,y+d,z+h),q(x+a,y+d,z),q(x+a,y,z)],.55])};
+ b(0,0,0,Lx,.9,.09);b(0,.42,.09,Lx,.06,1.06);for(const x of[1.6,3.2,4.8,6.2])b(x,.48,.09,.07,.40,1.06);b(0,0,1.15,Lx,.9,.09);b(Lx,-.1,-.12,.1,1.1,1.5);
+ for(const[y,z]of[[.12,.06],[.78,.06],[.12,.42],[.78,.42],[.12,.82],[.78,.82],[.12,1.2],[.78,1.2]]){const o=[];for(let i=0;i<20;i++){const t=i/10*Math.PI;o.push(q(Lx+.1,y+Math.cos(t)*.065,z+Math.sin(t)*.065))}faces.push([o,0])}
+ build.sh=[q(-1,.2,-.42),q(Lx+.5,.2,-.42),q(Lx+.5,1.7,-.42),q(-1,1.7,-.42)];build.legs=[4.1,6.55].map(x=>{const f=[];const bb=(x,y,z,a,d,h)=>{f.push([[q(x,y,z+h),q(x+a,y,z+h),q(x+a,y+d,z+h),q(x,y+d,z+h)],'#6d6a60']);f.push([[q(x,y+d,z+h),q(x+a,y+d,z+h),q(x+a,y+d,z),q(x,y+d,z)],'#4f4c45']);f.push([[q(x+a,y,z+h),q(x+a,y+d,z+h),q(x+a,y+d,z),q(x+a,y,z)],'#3a3833'])};bb(x,-.25,-.42,.26,1.5,.41);return f})}
+const poly=(x,o)=>{x.beginPath();o.forEach((a,i)=>i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1]));x.closePath()};
+function layer(kind){const c=document.createElement('canvas');c.width=W*D;c.height=H*D;const x=c.getContext('2d');x.scale(D,D);const t=tex(T[kind]);
+ for(const[o,sh]of faces){if(!sh){poly(x,o);x.fillStyle='#101416d0';x.fill();continue}x.save();poly(x,o);x.clip();x.drawImage(t,0,0,W,H);if(sh<1){x.fillStyle=`rgba(8,14,20,${1-sh})`;x.fillRect(0,0,W,H)}else if(kind=='coat'){const l=x.createLinearGradient(0,0,W,H*.5);l.addColorStop(0,'#fff0');l.addColorStop(.45,'#ffffff66');l.addColorStop(.6,'#ffffff1a');l.addColorStop(1,'#ffffff40');x.fillStyle=l;x.fillRect(0,0,W,H)}else{x.fillStyle='#ffffff26';x.fillRect(0,0,W,H)}x.restore();if(kind=='coat'||kind=='steel'){poly(x,o);x.strokeStyle=kind=='coat'?'#ffffff55':'#ffffff66';x.lineWidth=1;x.stroke()}}return c}
+function draw(){if(!L.length)return;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);g.save();g.filter='blur(14px)';poly(g,build.sh);g.fillStyle='#0b10143d';g.fill();g.restore();for(const f of build.legs)for(const[o,c]of f){poly(g,o);g.fillStyle=c;g.fill()}
+ const b=Math.min(.15,110/W),e=[0,p-2*b,p-b,p,1].map(v=>Math.max(0,Math.min(1,v))),ord=[3,2,1,0];for(let i=0;i<4;i++){const a=e[i]*W,z=e[i+1]*W;if(z-a<.5)continue;g.save();g.beginPath();g.rect(a,0,z-a,H);g.clip();g.drawImage(L[ord[i]],0,0,W,H);g.restore();}
+ for(let i=0;i<4;i++){const a=e[i]*W,z=e[i+1]*W,t=tags[ord[i]];t.style.left=(a+z)/2+'px';t.style.visibility=z-a>66?'visible':'hidden'}knob.style.left=p*W+'px'}
+function size(){const r=box.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height-76);if(!w||(w==W&&h==H))return;W=w;H=h;D=Math.min(2,devicePixelRatio||1);cv.style.height=h+'px';cv.width=W*D;cv.height=H*D;build();L=['rust','steel','prime','coat'].map(layer);draw()}
+const ro=new ResizeObserver(size);ro.observe(box);size();
+let still=matchMedia('(prefers-reduced-motion:reduce)').matches,run=!still;R.addEventListener('input',()=>{run=false;p=R.value/100;draw()});
+if(run){const t0=performance.now(),go=t=>{if(!run)return;const k=Math.min(1,(t-t0)/1900),q=1-(1-k)**3;p=.08+q*.58;R.value=p*100;draw();k<1?requestAnimationFrame(go):run=false};requestAnimationFrame(go)}
+COL.forEach(([n,h],i)=>{const b=document.createElement('button');b.type='button';b.style.background=h;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',i==0);b.onclick=()=>{coat=h;L[3]=layer('coat');if(false)L[2]=layer('prime');run=false;draw();$('#ral').textContent=n;for(const x of sw.querySelectorAll('button'))x.setAttribute('aria-pressed',x==b)};sw.append(b)});
+$('#f').addEventListener('submit',e=>{e.preventDefault();$('#ok').textContent='This is a design preview, so nothing was sent. On the live site this goes straight to your inbox.'});
+
+}</script>
+
+</body></html>
