@@ -1,0 +1,45 @@
+"""A real paint roller, 23 cm, loaded with wet paint. Axis along Y, lies on z=0, handle points to +X. Metres."""
+import bpy, math, numpy as np
+from studio import *
+import coat
+def grid_mesh(name,P,mat,closed_u=False,smooth=True):
+    r,c=P.shape[:2]; idx=np.arange(r*c).reshape(r,c)
+    if closed_u: a=idx[:-1,:]; b=idx[1:,:]; f=np.stack([a,np.roll(a,-1,1),np.roll(b,-1,1),b],-1).reshape(-1,4)
+    else: f=np.stack([idx[:-1,:-1],idx[:-1,1:],idx[1:,1:],idx[1:,:-1]],-1).reshape(-1,4)
+    me=bpy.data.meshes.new(name); v=P.reshape(-1,3).astype(np.float32); me.vertices.add(len(v)); me.vertices.foreach_set('co',v.ravel()); me.loops.add(f.size); me.loops.foreach_set('vertex_index',f.ravel()); me.polygons.add(len(f)); me.polygons.foreach_set('loop_start',np.arange(0,f.size,4)); me.polygons.foreach_set('loop_total',np.full(len(f),4)); me.polygons.foreach_set('use_smooth',np.full(len(f),smooth)); me.update()
+    o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o); me.materials.append(mat); return o
+def tube(pts,r,mat,res=24):
+    cu=bpy.data.curves.new('rod','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=8; cu.resolution_u=res; s=cu.splines.new('POLY'); s.points.add(len(pts)-1)
+    for q,p in zip(s.points,pts): q.co=(*p,1)
+    o=bpy.data.objects.new('rod',cu); bpy.context.collection.objects.link(o); cu.materials.append(mat); return o
+def bend(P,r,n=14):
+    """round the corners of a polyline"""
+    out=[P[0]]
+    for a,b,c in zip(P[:-2],P[1:-1],P[2:]):
+        a,b,c=map(np.array,(a,b,c)); u=(a-b)/np.linalg.norm(a-b); w=(c-b)/np.linalg.norm(c-b); p0=b+u*r; p1=b+w*r
+        for i in range(n+1): t=i/n; out.append(tuple((1-t)**2*p0+2*t*(1-t)*b+t*t*p1))
+    return out+[P[-1]]
+def make(color='#2439d6',L=.23,R=.030,q=1.0,seed=3,handle='#26241f',wet=True):
+    nz,nt=int(900*q),int(760*q); z=np.linspace(-L/2,L/2,nz); th=np.linspace(0,2*np.pi,nt,endpoint=False); ppm=nz/(L*1000); ppt=nt/(2*np.pi*R*1000)
+    w=nt; big=np.concatenate([coat.band(nz,w+80,3.6*ppm,seed),],1); blend=np.linspace(0,1,80)[None,:]; b=big[:,:w].copy(); b[:,:80]=big[:,:80]*blend+big[:,w:w+80]*(1-blend)
+    f2=coat.band(nz,w+80,1.7*ppm,seed+2); g=f2[:,:w].copy(); g[:,:80]=f2[:,:80]*blend+f2[:,w:w+80]*(1-blend)
+    n=.62*b+.38*g; edge=np.minimum(1,(L/2-np.abs(z))/.006)[:,None]**.5
+    r=R-.0035*(1-edge)+n*.0019*(.4+.6*edge); T,Zg=np.meshgrid(th,z); x=np.cos(T)*r; h=np.sin(T)*r+R*.965; h=np.maximum(h,.0006+.0004*n)
+    m=Mat('nap'); no=m.noise(420,3,.7); m.set(Base_Color=srgb(color),Roughness=.22 if wet else .8,Coat_Weight=1.0 if wet else 0,Coat_Roughness=.06); m.b.inputs['Subsurface Weight'].default_value=.0; m.bump(no,.25,.0008)
+    o=grid_mesh('nap',np.stack([x,np.broadcast_to(Zg,x.shape),h],-1),m.m,True)
+    cap=Mat('cap'); cap.set(Base_Color=srgb('#d9d6cf'),Roughness=.45); st=Mat('rod'); st.set(Base_Color=srgb('#c9ccce'),Metallic=1.0,Roughness=.22); st.bump(st.noise(300,2,.5),.05,.0005)
+    parts=[o]
+    for s in(-1,1): parts.append(cyl((0,s*(L/2-.004),R*.965),R*.80,.012,cap.m,(math.pi/2,0,0),64,.002)); parts.append(cyl((0,s*(L/2+.003),R*.965),R*.34,.010,cap.m,(math.pi/2,0,0),48,.002))
+    zc=R*.965; y1=L/2+.026; P=[(0,L/2,zc),(0,y1,zc),(.078,y1,zc+.006),(.135,0,zc+.020),(.215,0,zc+.030)]
+    P=[(0,L/2-.01,zc),(0,y1,zc),(.085,y1,zc+.008),(.085,.0,zc+.018),(.20,.0,zc+.030)]
+    parts.append(tube(bend(P,.020),.0042,st.m))
+    hm=Mat('handle'); u=np.linspace(0,1,220)
+    if handle=='wood':      # turned beech, varnished, with a little paint near the ferrule
+        import photo; sc_=photo.Scan(hm,'ph_oak_veneer_01',7.0,(0,0,0)); c=sc_.map('Color',True); hv=hm.t.nodes.new('ShaderNodeHueSaturation'); hv.inputs['Saturation'].default_value=1.12; hv.inputs['Value'].default_value=1.05; hm.t.links.new(c,hv.inputs['Color']); sx=hm.t.nodes.new('ShaderNodeSeparateXYZ'); hm.t.links.new(hm.c.outputs['Object'],sx.inputs[0]); sm=hm.math('MULTIPLY',hm.ramp(hm.math('ADD',hm.math('MULTIPLY',hm.math('SUBTRACT',.222,sx.outputs[0]),30),hm.noise(90,4,.6)),[(.50,(0,0,0)),(.56,(1,1,1))]),.92); hm.set(Base_Color=hm.mix(sm,hv.outputs[0],srgb(color)),Roughness=.30,Coat_Weight=.55,Coat_Roughness=.12); hm.bump(sc_.map('Displacement') or hm.noise(80,3,.5),.10,.0006)
+        prof=np.interp(u,[0,.03,.10,.20,.42,.66,.84,.93,.975,1],[.0095,.0118,.0122,.0118,.0150,.0158,.0134,.0150,.0128,.0002]); k=np.ones(9)/9; prof=np.convolve(np.pad(prof,4,'edge'),k,'valid'); HL=.150
+    else:
+        hm.set(Base_Color=srgb(handle),Roughness=.38,Coat_Weight=.2); prof=.0135+.0035*np.sin(np.pi*np.clip(u*1.15,0,1))-.0022*np.exp(-((u-.16)/.05)**2)+.0010*np.maximum(0,np.sin(u*64))*(u>.28)*(u<.86); prof=prof*np.clip(u/.03,0,1)**.35*np.clip((1-u)/.03,0,1)**.35; HL=.150
+    a=np.linspace(0,2*np.pi,96,endpoint=False); A,U=np.meshgrid(a,u); rr=np.broadcast_to(prof[:,None],A.shape); X=.19+U*HL; Y=np.cos(A)*rr; Z=np.sin(A)*rr*.90+zc+.030+U*.012
+    parts.append(grid_mesh('handle',np.stack([X,Y,Z],-1),hm.m,True))
+    fr=Mat('ferrule'); fr.set(Base_Color=srgb('#b9b3a5'),Metallic=.9,Roughness=.35); parts.append(cyl((.192,0,zc+.030),.0085,.022,fr.m,(0,math.pi/2,0),40,.001))
+    e=parent(parts,'roller'); return e

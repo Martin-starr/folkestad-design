@@ -19,14 +19,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: mats
-          key: mats-v1-${{ hashFiles('mats.txt', 'render/foam.py') }}
+          key: mats-v2-${{ hashFiles('mats.txt') }}
       - name: Fetch surfaces and build the sponge
         if: steps.mats.outputs.cache-hit != 'true'
         run: |
           python3 -m venv /tmp/v && . /tmp/v/bin/activate && pip install --quiet numpy scipy scikit-image
           export MATS=$PWD/mats
-          while read -r res names; do RES=$res python3 render/fetch.py $names; done < mats.txt
-          cd render && python3 foam.py 3 && mv foam.npz ../mats/ && du -sh ../mats
+          grep -v '^#' mats.txt | while read -r res names; do RES=$res python3 render/fetch.py $names; done
+          if grep -q '^# foam' mats.txt; then (cd render && python3 foam.py 3 && mv foam.npz ../mats/); fi; du -sh mats
   render:
     name: ${{ matrix.job.n }}
     needs: prep
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: mats
-          key: mats-v1-${{ hashFiles('mats.txt', 'render/foam.py') }}
+          key: mats-v2-${{ hashFiles('mats.txt') }}
           fail-on-cache-miss: true
       - uses: actions/setup-python@v5
         with:
@@ -51,6 +51,8 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: pip install --quiet -r requirements.txt
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libgl1 libegl1 libsm6 libice6 >/dev/null
+      - name: Switzer, straight from the foundry (its licence does not allow a copy in this repository)
+        run: mkdir -p ~/fonts/sw && curl -sSL -A Mozilla/5.0 -o /tmp/sw.zip https://api.fontshare.com/v2/fonts/download/switzer && unzip -q -o /tmp/sw.zip -d ~/fonts/sw && ls ~/fonts/sw/Switzer_Complete/Fonts/OTF | wc -l
       - name: Render
         working-directory: render
         run: |

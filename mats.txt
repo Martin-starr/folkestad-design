@@ -1,3 +1,4 @@
-4k acg:PaintedMetal006 acg:Metal022 acg:Metal038 ph:hangar_concrete_floor ph:concrete_slab_wall ph:rough_wood ph:concrete_floor_worn_001
-8k acg:PaintedMetal010
-2k hdri:kloofendal_misty_morning_puresky hdri:monochrome_studio_02
+8k ph:damp_beach_sand ph:aerial_beach_01
+16k hdri:ingwe_beach_morning
+4k ph:oak_veneer_01 model:wooden_ladder
+2k hdri:monochrome_studio_02

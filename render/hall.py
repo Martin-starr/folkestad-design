@@ -56,7 +56,7 @@ def build(w,h,spp,portrait=False):
     # back wall with an open gate
     box(X0,Y1,0,gx0-X0,.35,H,wl,0,'backL'); box(gx1,Y1,0,X1-gx1,.35,H,wl,0,'backR'); box(gx0,Y1,gh,gx1-gx0,.35,H-gh,wl,0,'backT')
     for x in(gx0-.16,gx1): box(x,Y1-.12,0,.16,.2,gh+.16,dk,.01)
-    box(gx0-.16,Y1-.12,gh,gx1-gx0+.32,.2,.16,dk,.01)
+    box(gx0-.164,Y1-.126,gh,gx1-gx0+.328,.212,.166,dk,.01)      # a few mm proud of the posts: two boxes in the same plane render as a black square
     # window wall on the right, bays of 5 m
     n=8; bay=(Y1-Y0)/n
     for i in range(n):
