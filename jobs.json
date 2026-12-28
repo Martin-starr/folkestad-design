@@ -1,10 +1,10 @@
 [
  {
-  "n": "tunnel-mid",
-  "c": "TUNNEL=1 ANG=-90 EXP=.6 S=1.6 SPP=40 TILE=0.275,0.2924,0.725,0.7424,2.2 WHAT=clean OUT=../out/t2 python hall.py"
+  "n": "job-p0-ship",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 PLACE=ship OUT=../out/p0 python place2.py"
  },
  {
-  "n": "tunnel-near",
-  "c": "TUNNEL=1 ANG=-90 EXP=.6 S=1.6 SPP=40 TILE=0.40,0.4174,0.60,0.6174,5 WHAT=clean OUT=../out/t3 python hall.py"
+  "n": "job-p4-facade",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 PLACE=facade OUT=../out/p4 python place2.py"
  }
 ]

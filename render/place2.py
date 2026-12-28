@@ -71,7 +71,7 @@ def ship(por):
     for q,pp in zip(sp.bezier_points,P): q.co=pp; q.handle_left_type=q.handle_right_type='AUTO'
     ho=bpy.data.objects.new('hose',cu); bpy.context.collection.objects.link(ho); cu.materials.append(dk)
     photo.hdri('kloofendal_misty_morning_puresky',float(E('SKY','1.05')),float(E('ROT','200'))); sun((.62,.66,-.44),float(E('SUNS','2.6')))
-    return (V('FROM','-15.5,-24,1.7'),V('TO','4.5,0,7.0'),float(E('LENS','30'))) if por else (V('FROM','-15.5,-20.5,1.7'),V('TO','.4,0,7.1'),float(E('LENS','28')))
+    return (V('FROM','-15.5,-24,1.7'),V('TO','4.5,0,8.4'),float(E('LENS','30'))) if por else (V('FROM','-15.5,-20.5,1.7'),V('TO','.4,0,7.1'),float(E('LENS','28')))
 # ---------------------------------------------------------------- the facade
 def facade(por):
     D,N=2.75,7; at=float(E('AT','-4.6')); c0=make_column(); parts=[]; me=c0.data
@@ -96,12 +96,12 @@ def facade(por):
         for a in((x-.80,3.98,1.9,.16,.3,3.9),(x+.64,3.98,1.9,.16,.3,3.9),(x-.95,3.90,5.8,1.9,.4,.26),(x-.95,3.86,1.70,1.9,.45,.20)): parts.append(box(*a,None,.012,'frame'))
     refresh(); o=join(parts,'facade'); m,f,pos=photo.washed(stone='ph_concrete_slab_wall',axis=(1,0,0),scale=.26,light='#ddd0b8',crust='#2f3027',depth=.008,wob=.42); paint_all([o],m); f[0].default_value=at
     gl=plain('glass','#39443f',.12); 
-    for i in range(N-1): x=-(i+.5)*D; box(x-.66,4.12,1.9,1.32,.05,3.9,gl,0,'glass'); [box(x-.66,4.08,1.9+q,1.32,.05,.05,plain('bar','#dcd6c8',.6),0) for q in(1.3,2.6)]; box(x-.025,4.08,1.9,.05,.05,3.9,plain('bar','#dcd6c8',.6),0)
+    for i in range(N-1): x=-(i+.5)*D; box(x-.66,4.12,1.9,1.32,.05,3.9,gl,0,'glass'); [box(x-.66,4.08,1.9+q,1.32,.05,.05,plain('bar','#dcd6c8',.6),0) for q in(1.3,2.6)]; box(x-.025,4.074,1.9,.05,.05,3.9,plain('bar','#dcd6c8',.6),0)      # 6 mm in front of the others: two bars in the same plane give a black square where they cross
     fl=scanned('ground','ph_concrete_floor_worn_001',.20,.55,.05,1.15,.30,.008,tint=('#cfcabd',.45)); box(-120,-80,-.3,240,200,.3,fl,0,'floor'); jt=plain('joint','#8f8b7f',.9)
     for k in range(-14,6): box(-60,-1.5+k*1.6-1.5,0,90,.012,.0015,jt,0)
     for k in range(-30,14): box(k*1.6,-26,0,.012,24.5,.0015,jt,0)
     outside(26); photo.hdri('kloofendal_misty_morning_puresky',float(E('SKY','1.0')),float(E('ROT','120'))); sun(V('SUND','.66,.62,-.42'),float(E('SUNS','4.2')),(1,.90,.76),.9)
-    return (V('FROM','4.6,-11.5,1.6'),V('TO','-3.4,0,5.6'),float(E('LENS','27'))) if por else (V('FROM','4.6,-11.2,1.6'),V('TO','-7.6,0,5.7'),float(E('LENS','25')))
+    return (V('FROM','4.6,-11.5,1.6'),V('TO','-3.4,0,7.0'),float(E('LENS','27'))) if por else (V('FROM','4.6,-11.2,1.6'),V('TO','-7.6,0,5.7'),float(E('LENS','25')))
 if __name__=='__main__':
     n=E('PLACE','ship'); S=float(E('S','.33')); SPP=int(E('SPP','40')); por=bool(E('PORTRAIT')); W,H=((1240,2100) if por else (2400,1500)); out=E('OUT','out/'+n); base(int(W*S),int(H*S),SPP,0); s=bpy.context.scene; s.render.film_transparent=False
     a,b,l=dict(ship=ship,facade=facade)[n](por); photo.look(lk=E('LOOK','AgX - Medium High Contrast'),exp=float(E('EXP','.2'))); c=camera(tuple(a),tuple(b),l,None); c.data.sensor_width=36; c.data.clip_end=900; tile(); refresh(); t=time.time(); render(f'{out}-mix.png'); print(n,'seconds',round(time.time()-t),flush=True)
