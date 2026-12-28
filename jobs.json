@@ -1,34 +1,10 @@
 [
  {
-  "n": "xx-hero-en-d",
-  "c": "python shots3.py hero-en-d 1.2 SPP=64 OUT=../out/hero-en-d LABELF=label-x STAMP=halden  && rm -f ../out/hero-en-d_*.png"
+  "n": "fix-en",
+  "c": "python shots3.py hero-en-d 2.0 SPP=96 OUT=../out/fix-en TILE=.49,.60,.80,.90 CURLS='[[-1,1,1.0],[1,1,0.4],[-1,-1,0.0],[1,-1,0.4]]' && rm -f ../out/*_?.png"
  },
  {
-  "n": "xx-hero-en-p",
-  "c": "python shots3.py hero-en-p 1.0 SPP=64 OUT=../out/hero-en-p LABELF=label-x STAMP=halden  && rm -f ../out/hero-en-p_*.png"
- },
- {
-  "n": "xx-lid-d",
-  "c": "python shots3.py lid-d 1.2 SPP=64 OUT=../out/lid-d LABELF=label-x STAMP=halden  && rm -f ../out/lid-d_*.png"
- },
- {
-  "n": "xx-lid-p",
-  "c": "python shots3.py lid-p 1.0 SPP=64 OUT=../out/lid-p LABELF=label-x STAMP=halden  && rm -f ../out/lid-p_*.png"
- },
- {
-  "n": "xx-wall-xx-d",
-  "c": "python steel3.py d && python shots3.py wall-xx-d 1.2 SPP=64 OUT=../out/wall-xx-d LABELF=label-x STAMP=halden  && rm -f ../out/wall-xx-d_*.png"
- },
- {
-  "n": "xx-wall-xx-p",
-  "c": "python steel3.py p && python shots3.py wall-xx-p 1.0 SPP=64 OUT=../out/wall-xx-p LABELF=label-x STAMP=halden  && rm -f ../out/wall-xx-p_*.png"
- },
- {
-  "n": "xx-roll-d",
-  "c": "python steel3.py d && python shots3.py roll-d 2.0 SPP=64 OUT=../out/roll-d LABELF=label-x STAMP=halden TILE=.3533,.3763,.5857,.6605 && rm -f ../out/roll-d_*.png"
- },
- {
-  "n": "xx-roll-p",
-  "c": "python steel3.py p && python shots3.py roll-p 1.0 SPP=64 OUT=../out/roll-p LABELF=label-x STAMP=halden TILE=0,.0652,1,.9674 && rm -f ../out/roll-p_*.png"
+  "n": "fix-no",
+  "c": "python shots3.py hero-no-d 2.0 SPP=96 OUT=../out/fix-no TILE=.49,.60,.80,.90 CURLS='[[-1,1,1.0],[1,1,0.4],[-1,-1,0.0],[1,-1,0.4]]' && rm -f ../out/*_?.png"
  }
 ]
