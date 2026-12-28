@@ -19,11 +19,11 @@ def bend(P,r,n=14):
         a,b,c=map(np.array,(a,b,c)); u=(a-b)/np.linalg.norm(a-b); w=(c-b)/np.linalg.norm(c-b); p0=b+u*r; p1=b+w*r
         for i in range(n+1): t=i/n; out.append(tuple((1-t)**2*p0+2*t*(1-t)*b+t*t*p1))
     return out+[P[-1]]
-def make(color='#2439d6',L=.23,R=.030,q=1.0,seed=3,handle='#26241f',wet=True,stamp=None,flip=False):
+def make(color='#2439d6',L=.23,R=.030,q=1.0,seed=3,handle='#26241f',wet=True,stamp=None,flip=False,phase=0.0):
     nz,nt=int(900*q),int(760*q); z=np.linspace(-L/2,L/2,nz); th=np.linspace(0,2*np.pi,nt,endpoint=False); ppm=nz/(L*1000); ppt=nt/(2*np.pi*R*1000)
     w=nt; big=np.concatenate([coat.band(nz,w+80,3.6*ppm,seed),],1); blend=np.linspace(0,1,80)[None,:]; b=big[:,:w].copy(); b[:,:80]=big[:,:80]*blend+big[:,w:w+80]*(1-blend)
     f2=coat.band(nz,w+80,1.7*ppm,seed+2); g=f2[:,:w].copy(); g[:,:80]=f2[:,:80]*blend+f2[:,w:w+80]*(1-blend)
-    soak=coat.fbm(nz,w+80,26*ppm,3,seed+60); sk=soak[:,:w].copy(); sk[:,:80]=soak[:,:80]*blend+soak[:,w:w+80]*(1-blend); sk=coat.smooth(.46,.66,sk); lump=coat.band(nz,w+80,8.5*ppm,seed+7); lp=lump[:,:w].copy(); lp[:,:80]=lump[:,:80]*blend+lump[:,w:w+80]*(1-blend); n=(.62*b+.38*g)*(1-.40*sk)+lp*.30*sk; edge=np.minimum(1,(L/2-np.abs(z))/.006)[:,None]**.5
+    soak=coat.fbm(nz,w+80,26*ppm,3,seed+60); sk=soak[:,:w].copy(); sk[:,:80]=soak[:,:80]*blend+soak[:,w:w+80]*(1-blend); sk=coat.smooth(.46,.66,sk); lump=coat.band(nz,w+80,8.5*ppm,seed+7); lp=lump[:,:w].copy(); lp[:,:80]=lump[:,:80]*blend+lump[:,w:w+80]*(1-blend); n=(.62*b+.38*g)*(1-.40*sk)+lp*.30*sk; n=np.roll(n,int(round(phase*nt)),1); edge=np.minimum(1,(L/2-np.abs(z))/.006)[:,None]**.5
     r=R-.0035*(1-edge)+n*.0019*(.4+.6*edge); T,Zg=np.meshgrid(th,z); x=np.cos(T)*r; r=r+(np.exp(-((L/2-np.abs(z)-.0045)/.0028)**2)*.0016*(.6+.5*np.sin(z*9000)))[:,None]; x=np.cos(T)*r; h=np.sin(T)*r+R*.965; h=np.maximum(h,.0006+.0004*n)
     m=Mat('nap'); no=m.noise(420,3,.7); m.set(Base_Color=srgb(color),Roughness=.62 if wet else .8,Coat_Weight=.22 if wet else 0,Coat_Roughness=.24); m.b.inputs['Specular IOR Level'].default_value=.28; m.b.inputs['Subsurface Weight'].default_value=.0; m.bump(no,.25,.0008)
     o=grid_mesh('nap',np.stack([x,np.broadcast_to(Zg,x.shape),h],-1),m.m,True)
@@ -43,8 +43,8 @@ def make(color='#2439d6',L=.23,R=.030,q=1.0,seed=3,handle='#26241f',wet=True,sta
         wood_=dirt.outputs[2]
         if stamp:      # burnt into the wood, reading along the handle
             from PIL import Image,ImageDraw,ImageFont
-            im=Image.new('L',(2400,400),255); d_=ImageDraw.Draw(im); f_=ImageFont.truetype(os.path.expanduser('~/fonts/sw/Switzer_Complete/Fonts/OTF/Switzer-Semibold.otf'),300); wd=sum(f_.getlength(ch)+26 for ch in stamp); x_=1200-wd/2
-            for ch in stamp: d_.text((x_,310),ch,0,font=f_,anchor='ls'); x_+=f_.getlength(ch)+26
+            im=Image.new('L',(2400,400),255); d_=ImageDraw.Draw(im); LOW=stamp.islower(); f_=ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tex','Manrope-800.ttf'),400) if LOW else ImageFont.truetype(os.path.expanduser('~/fonts/sw/Switzer_Complete/Fonts/OTF/Switzer-Semibold.otf'),300); STAMPF=-34 if LOW else 26; wd=sum(f_.getlength(ch)+STAMPF for ch in stamp); x_=1200-wd/2
+            for ch in stamp: d_.text((x_,310),ch,0,font=f_,anchor='ls'); x_+=f_.getlength(ch)+STAMPF
             fn=os.path.join(os.environ.get('TMPDIR','/tmp'),'stamp_%s.png'%stamp); im.save(fn); cs=t_.nodes.new('ShaderNodeCombineXYZ'); t_.links.new(hm.math('DIVIDE',hm.math('SUBTRACT',sx.outputs[0],float(os.environ.get('STAMPX','.234'))),float(os.environ.get('STAMPW','.080'))),cs.inputs[0]); sh_=float(os.environ.get('STAMPW','.080'))/6; vv=hm.math('DIVIDE',hm.math('ADD',sx.outputs[1],sh_/2),sh_); t_.links.new(hm.math('SUBTRACT',1.0,vv) if flip else vv,cs.inputs[1]); si=t_.nodes.new('ShaderNodeTexImage'); si.image=bpy.data.images.load(fn); si.image.colorspace_settings.name='Non-Color'; si.extension='EXTEND'; t_.links.new(cs.outputs[0],si.inputs[0]); top_=hm.ramp(hm.math('MULTIPLY',hm.math('SUBTRACT',sx.outputs[2],zc+.034),200),[(.0,(0,0,0)),(.5,(1,1,1))]); burn=hm.math('MULTIPLY',hm.math('MULTIPLY',hm.math('SUBTRACT',1.0,si.outputs[0]),top_),.86); wood_=hm.mix(burn,wood_,(.045,.028,.018))
         hm.set(Base_Color=hm.mix(k_,wood_,srgb(color)),Roughness=hm.math('ADD',.42,hm.math('MULTIPLY',wear,.16)),Coat_Weight=hm.math('MULTIPLY',k_,.35),Coat_Roughness=.22); hm.bump(hm.math('ADD',hm.math('MULTIPLY',wood('Displacement',False),.25),hm.math('MULTIPLY',k_,.45)),.6,.0009)
         prof=np.interp(u,[0,.03,.10,.20,.42,.66,.84,.93,.975,1],[.0095,.0118,.0122,.0118,.0150,.0158,.0134,.0150,.0128,.0002]); k=np.ones(9)/9; prof=np.convolve(np.pad(prof,4,'edge'),k,'valid'); HL=.150
