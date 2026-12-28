@@ -1,82 +1,14 @@
 [
  {
-  "n": "hero-en-d",
-  "c": "python shots3.py hero-en-d 2.0 SPP=96 OUT=../out/hero-en-d && rm -f ../out/hero-en-d_h.png ../out/hero-en-d_t.png ../out/hero-en-d_s.png ../out/hero-en-d_l.png ../out/hero-en-d_r.png"
- },
- {
-  "n": "hero-en-p",
-  "c": "python shots3.py hero-en-p 1.55 SPP=96 OUT=../out/hero-en-p && rm -f ../out/hero-en-p_h.png ../out/hero-en-p_t.png ../out/hero-en-p_s.png ../out/hero-en-p_l.png ../out/hero-en-p_r.png"
- },
- {
-  "n": "print-en",
-  "c": "python shots3.py print-en 2.0 SPP=128 OUT=../out/print-en && rm -f ../out/print-en_h.png ../out/print-en_t.png ../out/print-en_s.png ../out/print-en_l.png ../out/print-en_r.png"
- },
- {
-  "n": "hero-no-d",
-  "c": "python shots3.py hero-no-d 2.0 SPP=96 OUT=../out/hero-no-d && rm -f ../out/hero-no-d_h.png ../out/hero-no-d_t.png ../out/hero-no-d_s.png ../out/hero-no-d_l.png ../out/hero-no-d_r.png"
- },
- {
-  "n": "hero-no-p",
-  "c": "python shots3.py hero-no-p 1.55 SPP=96 OUT=../out/hero-no-p && rm -f ../out/hero-no-p_h.png ../out/hero-no-p_t.png ../out/hero-no-p_s.png ../out/hero-no-p_l.png ../out/hero-no-p_r.png"
- },
- {
-  "n": "print-no",
-  "c": "python shots3.py print-no 2.0 SPP=128 OUT=../out/print-no && rm -f ../out/print-no_h.png ../out/print-no_t.png ../out/print-no_s.png ../out/print-no_l.png ../out/print-no_r.png"
- },
- {
-  "n": "ring",
-  "c": "python shots3.py ring 5.2 SPP=128 OUT=../out/ring && rm -f ../out/ring_h.png ../out/ring_t.png ../out/ring_s.png ../out/ring_l.png ../out/ring_r.png"
- },
- {
-  "n": "can",
-  "c": "python shots3.py can 2.2 SPP=128 OUT=../out/can && rm -f ../out/can_h.png ../out/can_t.png ../out/can_s.png ../out/can_l.png ../out/can_r.png"
- },
- {
-  "n": "handset",
-  "c": "python shots3.py handset 1.6 SPP=160 OUT=../out/handset && rm -f ../out/handset_h.png ../out/handset_t.png ../out/handset_s.png ../out/handset_l.png ../out/handset_r.png"
- },
- {
-  "n": "wall-bare-d",
-  "c": "python steel3.py d && python shots3.py wall-bare-d 2.0 SPP=96 OUT=../out/wall-bare-d && rm -f ../out/wall-bare-d_*.png"
- },
- {
-  "n": "wall-bare-p",
-  "c": "python steel3.py p && python shots3.py wall-bare-p 1.25 SPP=96 OUT=../out/wall-bare-p && rm -f ../out/wall-bare-p_*.png"
- },
- {
-  "n": "wall-en-d",
-  "c": "python steel3.py d && python shots3.py wall-en-d 2.0 SPP=96 OUT=../out/wall-en-d && rm -f ../out/wall-en-d_*.png"
- },
- {
   "n": "wall-en-p",
   "c": "python steel3.py p && python shots3.py wall-en-p 1.25 SPP=96 OUT=../out/wall-en-p && rm -f ../out/wall-en-p_*.png"
- },
- {
-  "n": "wall-no-d",
-  "c": "python steel3.py d && python shots3.py wall-no-d 2.0 SPP=96 OUT=../out/wall-no-d && rm -f ../out/wall-no-d_*.png"
  },
  {
   "n": "wall-no-p",
   "c": "python steel3.py p && python shots3.py wall-no-p 1.25 SPP=96 OUT=../out/wall-no-p && rm -f ../out/wall-no-p_*.png"
  },
  {
-  "n": "xx-hero-en-d",
-  "c": "python shots3.py hero-en-d 1.2 SPP=64 OUT=../out/hero-en-d LABELF=label-x STAMP=halden  && rm -f ../out/hero-en-d_*.png"
- },
- {
-  "n": "xx-hero-en-p",
-  "c": "python shots3.py hero-en-p 1.0 SPP=64 OUT=../out/hero-en-p LABELF=label-x STAMP=halden  && rm -f ../out/hero-en-p_*.png"
- },
- {
-  "n": "xx-wall-xx-d",
-  "c": "python steel3.py d && python shots3.py wall-xx-d 1.2 SPP=64 OUT=../out/wall-xx-d LABELF=label-x STAMP=halden  && rm -f ../out/wall-xx-d_*.png"
- },
- {
   "n": "xx-wall-xx-p",
   "c": "python steel3.py p && python shots3.py wall-xx-p 1.0 SPP=64 OUT=../out/wall-xx-p LABELF=label-x STAMP=halden  && rm -f ../out/wall-xx-p_*.png"
- },
- {
-  "n": "xx-can",
-  "c": "python shots3.py can 1.4 SPP=64 OUT=../out/can LABELF=label-x STAMP=halden  && rm -f ../out/can_*.png"
  }
 ]
