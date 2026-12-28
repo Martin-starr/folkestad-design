@@ -1,4 +1,5 @@
 4k ph:dirty_concrete
 16k hdri:kloofendal_overcast_puresky
-4k ph:oak_veneer_01 model:wooden_ladder
+4k ph:oak_veneer_01
+4k ph:rusty_metal_02 ph:green_metal_rust
 2k hdri:monochrome_studio_02

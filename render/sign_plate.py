@@ -14,10 +14,11 @@ BOLT=[(x,y) for x in((90,PW*1000-90) if POR else (90,1890,3700,PW*1000-90)) for 
 edge=np.minimum.reduce([X,PW*1000-X,Y,PH*1000-Y]); nb=np.full((h,w),9e3,np.float32); fall=np.zeros((h,w),np.float32)
 for bx,by in BOLT:
     dd=np.hypot(X-bx,Y-by); nb=np.minimum(nb,dd); r_=coat.rng(int(bx+by)); ln=260+r_.random()*520; sp=np.exp(-((X-bx-(coat.noise(h,1,260*ppm,int(bx))-.5)*7)/(9+Y*0+np.clip((Y-by)/ln,0,1)*16))**2)*np.clip(1-(Y-by)/ln,0,1)*(Y>by); fall=np.maximum(fall,sp*(.40+1.2*np.clip(fin-.35,0,1))*(.45 if bx>PW*1000-200 else 1))
-wear=(low-.5)*.9+(coat.fbm(h,w,120*ppm,4,91)-.5)*1.1-.95+.95*np.exp(-edge/38)+.55*np.exp(-(PH*1000-Y)/120)+1.15*np.exp(-nb/46)+.30*np.exp(-(((X-PW*1000)/420)**2+((Y-PH*1000)/300)**2)); gone=coat.smooth(-.03,.03,wear-cell*.45); core=coat.smooth(.05,.22,wear-cell*.45-.02+(fin-.5)*.22)
-prim=np.array([.60,.66,.70],np.float32); rust=np.array([.13,.24,.46],np.float32)*(.55+mid[...,None]*1.0)+np.array([.02,.05,.10],np.float32)*(fin[...,None]-.5)
-o=o*(1-gone[...,None])+prim*gone[...,None]; o=o*(1-core[...,None])+rust*core[...,None]
-st=coat.fbm(h,w,26*ppm,3,140,sx=.55,sy=14); run=np.clip((st-.56)*4.2,0,1)*np.clip((low-.30)*2,0,1)*.34; o=o*(1-run[...,None])+np.array([.24,.36,.55],np.float32)*run[...,None]; o=o*(1-(fall*.72)[...,None])+np.array([.16,.29,.52],np.float32)*(.75+fin[...,None]*.5)*(fall*.72)[...,None]; ho=(1-gone)*.35+(1-core)*.12+(mic-.5)*.12
+import steelmaps as SM
+Lm,rm_,gm,dm=SM.plate(X,Y,2300 if not POR else 1500,ox=.27,oy=.18); rb,gb=SM.bloom(X,Y,1500 if not POR else 800,ox=.2,oy=.6)
+wear=(low-.5)*1.5+.80*np.exp(-edge/34)+.22*np.exp(-(PH*1000-Y)/90)+.95*np.exp(-nb/44)+.34*np.exp(-(((X-PW*1000)/460)**2+((Y-PH*1000)/330)**2))-.38; b_=np.clip(rb*coat.smooth(.02,.42,wear)*1.2,0,1); st=coat.fbm(h,w,24*ppm,3,140,sx=.5,sy=15)
+run=np.clip(SM.weep(b_,1/ppm,X,Y,620 if not POR else 300)*2.1*coat.smooth(.40,.72,st)+fall*.30,0,.6); o=o*(np.clip(Lm,.4,1.2)[...,None]**.7); o=o*(1-run[...,None])+np.array([.20,.40,.62],np.float32)*run[...,None]*np.clip(Lm,.6,1.1)[...,None]
+rr_=(rm_*.85)[...,None]; o=o*(1-rr_)+np.clip(np.clip(gm*2,0,1)*np.array([.72,.92,1.06],np.float32),0,1)*rr_; o=o*(1-b_[...,None])+gb*np.array([.80,.86,.92],np.float32)*b_[...,None]; ho=.45+(dm-cv2.GaussianBlur(dm,(0,0),90*ppm))*.9+b_*.12+(mic-.5)*.08
 # fresh paint in upright passes
 cov=np.zeros((h,w),np.float32); hp=np.zeros((h,w),np.float32); N=coat.nap(h,w,max(ppm,.5)*1.6,4,False); SV=coat.band(w,h,7*ppm,41,2.6,1.0).T; BW=450; DRY=430 if not POR else 290; WET=np.zeros((h,w),np.float32); TONE=np.zeros((h,w),np.float32); PS=coat.streaks(h,w,ppm*2.3,400,False); ALP=np.zeros((h,w),np.float32); P=json.loads(os.environ.get('PASS','null'))
 if P is None: P=([[215+420*i,-50,PH*1000+60] for i in range(8)]+[[215+420*8,-50,1500]]) if not POR else [[215,-50,2215],[635,-50,2290],[1055,-50,2180],[1475,-50,2270],[1895,-50,2250]]
@@ -34,7 +35,7 @@ if os.environ.get('WORDS','1')=='1':
     for i,s in enumerate(L):
         x=(x0-AIR.get(s[0],0)*size)*ppm
         for a,b in zip(s,s[1:]+' '): d.text((x,(y0+lh*i)*ppm),a,255,font=f,anchor='ls'); x+=f.getlength(a+b)-f.getlength(b)-.045*size*ppm+(.055*size*ppm if a==' ' else 0)
-    t=np.asarray(im,np.float32)/255; board=np.array([.860,.945,.972],np.float32)*(1+(fin[...,None]-.5)*.05+(mid[...,None]-.5)*.05-(low[...,None]-.5)*.05); rn_=np.clip((st-.60)*3.4,0,1)*np.clip((low-.34)*2,0,1)*.20; board=board*(1-rn_[...,None])+np.array([.42,.58,.76],np.float32)*rn_[...,None]; c=c*(1-t[...,None])+board*t[...,None]; H=H*(1-t)+.10*t; rough=rough*(1-t)+(.58+(mid-.5)*.2)*t; coatm=coatm*(1-t)
+    t=np.asarray(im,np.float32)/255; board=np.array([.835,.925,.957],np.float32)*(np.clip(Lm,.45,1.12)[...,None]**.55); board=board*(1-rr_*.8)+np.clip(np.clip(gm*2,0,1)*np.array([.72,.92,1.06],np.float32),0,1)*rr_*.8; c=c*(1-t[...,None])+board*t[...,None]; H=H*(1-t)+.10*t; rough=rough*(1-t)+(.58+(mid-.5)*.2)*t; coatm=coatm*(1-t)
 if os.environ.get('CTA','1')=='1':
     im=Image.new('RGBA',(w,h),(0,0,0,0)); d=ImageDraw.Draw(im); q=lambda *v:[int(a*ppm) for a in v]; f2=ImageFont.truetype(F,int(96*ppm)); f3=ImageFont.truetype(F,int(76*ppm)); cx,cy,cw,ch,cb=[float(v) for v in os.environ.get('CTABOX','300,2430,2760,276,1230').split(',')]
     P_=(251,248,243,255); K_=(45,42,35,255)

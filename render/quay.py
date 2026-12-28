@@ -90,6 +90,21 @@ def ship(css,d,L=84,haze=.60):
     for M in(hu,wh,dkm): hazed(M,haze)
     z=SEA; o=L/2; pr=[(-o,z-1),(o-5,z-1),(o+1,z+9.5),(o-20,z+9.5),(o-22,z+5.4),(-o+1,z+5.0),(-o-.5,z+3)]; v=[(x0+a_,y-8,b_) for a_,b_ in pr]+[(x0+a_,y+8,b_) for a_,b_ in pr]; n=len(pr); mesh('hull',v,[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],hu.m)
     for a_,b_,w_,h_,M in((o-13,9.5,17,4,wh),(o-13.5,13.5,15,3.6,wh),(o-13.5,17.1,12,3.4,wh),(o-13,18.6,12.4,1.5,dkm),(o-20,14,3,9,wh),(o-15,24,.5,9,wh),(o-15,22,4,.4,wh),(-o+14,6.2,20,2.4,wh),(-o+34,5.8,9,2.0,hu)): cbox(x0+a_,y,z+b_+h_/2,w_,13 if w_>1 else .5,h_,M.m,.0)
+def platform(css,d,w,haze):
+    """a jacket platform on the horizon: four legs with bracing, three decks, quarters with a helideck, a drilling tower, two cranes, a flare boom. w = width in metres"""
+    x0=CX+((css*k)-W*(.5-SHX))*d/f; y=d-DIST; st=Mat('rig'); st.set(Base_Color=srgb('#5d6668'),Roughness=.8); yl=Mat('rigy'); yl.set(Base_Color=srgb('#c9a23a'),Roughness=.7); wt=Mat('rigw'); wt.set(Base_Color=srgb('#cfd2cf'),Roughness=.7)
+    for M_ in(st,yl,wt): hazed(M_,haze)
+    u=w/70; z=SEA
+    def beam(a,b,r,M_=st): roller.tube([(x0+a[0]*u,y+a[1]*u,z+a[2]*u),(x0+b[0]*u,y+b[1]*u,z+b[2]*u)],r*u,M_.m)
+    def bx(cx,cz,w_,h_,M_=st,dp=26): cbox(x0+cx*u,y,z+(cz+h_/2)*u,w_*u,dp*u,h_*u,M_.m,.0)
+    for sx in(-1,1):
+        for sy in(-9,9): beam((sx*21,sy,-6),(sx*16,sy,26),1.5,yl)
+    for a_,b_ in(((-20.5,2),(17,20)),((20.5,2),(-17,20)),((-20.5,2),(20.5,2)),((-17.2,19),(17.2,19))): beam((a_[0],-9,a_[1]),(b_[0],-9,b_[1]),.75,yl)
+    bx(0,25,58,3.0); bx(1,32,60,1.6); bx(-1,39,56,1.6); [bx(q,28,1.2,12,st) for q in(-27,-15,-3,9,21,27)]; bx(-20,33.4,15,5.4,wt); bx(4,33.4,12,4.6,yl); bx(17,28.2,14,3.6,wt); bx(-19,40.6,18,13,wt); bx(-19,53.6,22,1.1); bx(-28,40.4,5,7,wt)
+    for q in(-1,1): beam((9+q*5.5,-6,40.6),(9+q*1.2,-6,74),.5); beam((9+q*5.5,6,40.6),(9+q*1.2,6,74),.5)
+    for i in range(6): a0=5.5-4.3*i/6; a1=5.5-4.3*(i+1)/6; z0,z1=40.6+33.4*i/6,40.6+33.4*(i+1)/6; beam((9-a0,-6,z0),(9+a1,-6,z1),.28); beam((9+a0,-6,z0),(9-a1,-6,z1),.28)
+    bx(9,40.6,16,4,st); bx(9,73.5,4,2.4,st,6); bx(23,40.6,3,9,wt,3); beam((23,-8,49),(41,-8,62),.55,yl); bx(-6,40.6,2.6,8,wt,3); beam((-6,-8,48.6),(-22,-8,66),.5,yl); beam((28,0,34),(58,0,60),.8); beam((28,0,39),(58,0,60),.45); bx(58,59.5,1.6,3,st,2)
+if E('RIG','1')=='1': platform(F('RIGX',88 if not POR else 1e4),F('RIGD',5200),F('RIGW',128),F('RIGHZ',.40))
 if E('SHIP','0')=='1': ship(F('SHIPX',70 if not POR else 60),F('SHIPD',4300 if not POR else 3300))
 # ---------------------------------------------------------------- somebody works here
 def ladder(x,y,rot,h):
@@ -107,7 +122,20 @@ def paintcan(x,y,z,R=.140,Hh=.270):
     for a0,w_,l_ in((-2.02,.050,.040),(-1.72,.040,.066),(-1.36,.062,.122),(-1.10,.030,.028),(-2.42,.046,.052),(-2.72,.055,.105),(.4,.05,.07),(1.6,.05,.09),(2.6,.05,.05)): dd=np.abs((a-a0+np.pi)%(2*np.pi)-np.pi)/w_; ln=np.maximum(ln,np.where(dd<1,.011+(l_-.011)*(1-dd**5)**.5,0)+.010*np.exp(-(dd/2.2)**2))
     u=np.linspace(0,1,40); A,U=np.meshgrid(a,u); r_=R+.0042+.0016*np.sin(np.pi*np.clip(U,0,1))**.5-.0036*U**9; roller.grid_mesh('runs',np.stack([x+np.cos(A)*r_,y+np.sin(A)*r_,z+Hh+.004-U*ln[None,:]],-1),pn.m,True); cyl((x,y,z+Hh-.003),R*1.03,.013,pn.m,(0,0,0),128,.004)
     wire=Mat('wire'); wire.set(Base_Color=srgb('#b9bcbd'),Metallic=1.0,Roughness=.3); th_=np.linspace(0,np.pi,40); roller.tube([(x+math.cos(t_)*R*1.05,y-.055*math.sin(t_),z+Hh*.86-.085*math.sin(t_)) for t_ in th_],.0024,wire.m)
-if E('LADDER','1')=='1': lx,ly,lr,lh=V('LAD','2.905,-.42,-105,1.50' if not POR else '1.12,-.45,-62,1.2'); ladder(lx,ly,lr,lh); paintcan(lx+F('CANX',-.02),ly+F('CANY',0),lh+.004)
+def drum(x,y,R=.290,Hh=.88):
+    """a 200 litre drum that has stood outside: two rolled hoops, a chime top and bottom, dents, the paint gone where it always goes"""
+    dm=Mat('drum'); t=dm.t; base=srgb(E('DRUMC','#5f7480')); n1=dm.noise(7,6,.62); n2=dm.noise(38,5,.6); sp=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(dm.c.outputs['Object'],sp.inputs[0]); lowz=dm.math('MULTIPLY',dm.math('SUBTRACT',.13,sp.outputs[2]),.75); rk=dm.ramp(dm.math('ADD',dm.math('ADD',dm.math('MULTIPLY',n1,.62),dm.math('MULTIPLY',n2,.38)),dm.math('MAXIMUM',lowz,0.0)),[(.565,(0,0,0)),(.60,(1,1,1))]); rust=dm.ramp(dm.noise(60,6,.7),[(.3,srgb('#2e170d')),(.55,srgb('#5f3118')),(.75,srgb('#8a5220'))]); fade=dm.mix(dm.math('MULTIPLY',n1,.55),base,srgb('#8fa0a8')); dm.set(Base_Color=dm.mix(rk,fade,rust),Roughness=dm.math('ADD',.42,dm.math('MULTIPLY',rk,.45)),Metallic=.0); dm.bump(dm.math('ADD',dm.math('MULTIPLY',rk,-.35),dm.math('MULTIPLY',n2,.12)),.6,.004)
+    z=[]; 
+    for a_,b_ in((0,0),(R+.006,0),(R+.010,.008),(R+.008,.018),(R,.026)): z.append((a_,b_))
+    for h0 in(Hh*.345,Hh*.655): z+=[(R,h0-.030)]+[(R+.013*math.sin(math.pi*t_)**1.3,h0-.022+.044*t_) for t_ in np.linspace(0,1,9)]+[(R,h0+.030)]
+    z+=[(R,Hh-.026),(R+.008,Hh-.018),(R+.010,Hh-.007),(R+.006,Hh),(R-.004,Hh),(R-.008,Hh-.006),(R-.010,Hh-.020),(0,Hh-.020)]; na=256; a=np.linspace(0,2*np.pi,na,endpoint=False); P_=[]; zz=np.interp(np.linspace(0,1,1),[0,1],[0,1]); pr=np.array(z); rr=np.random.default_rng(6); dents=[(rr.uniform(-2.6,-.5),rr.uniform(.12,.78)*Hh,rr.uniform(.05,.11),rr.uniform(.004,.012)) for _ in range(7)]
+    # finer rings, so that dents have something to bend
+    q=[pr[0]]; 
+    for u_,v_ in zip(pr[:-1],pr[1:]): n_=max(1,int(np.hypot(*(v_-u_))/.012)); q+=[u_+(v_-u_)*(i_+1)/n_ for i_ in range(n_)]
+    q=np.array(q); G=np.stack([np.stack([r_*np.cos(a),r_*np.sin(a),np.full(na,h_)],-1) for r_,h_ in q])
+    for a0,h0,s_,dp in dents: g=np.exp(-(((a[None,:]-a0+np.pi)%(2*np.pi)-np.pi)*R/s_)**2-((q[:,1][:,None]-h0)/s_)**2)*(q[:,0][:,None]>R*.9); G[...,0]-=g*dp*np.cos(a)[None]; G[...,1]-=g*dp*np.sin(a)[None]
+    o=roller.grid_mesh('drum',G,dm.m,True); o.location=(x,y,.006); return Hh-.020+.006
+if E('LADDER','1')=='1': lx,ly=V('LAD','2.98,-.30' if not POR else '1.12,-.45')[:2]; paintcan(lx+F('CANX',-.03),ly+F('CANY',-.06),drum(lx,ly))
 if E('POLE','1')=='1':
     a=V('POLEAT','.775,1.80,-1.15,-.40' if not POR else '.86,1.165,-.95,-.150')      # x, height on the sign, how far out the foot stands, sideways lean
     r=roller.make(E('COL','#2f45e0'),L=F('ROLLL',.445 if not POR else .30),q=.8,handle='#26241f'); top=Vector((a[0],-.031,a[1])); foot=Vector((a[0]+a[3],a[2],.004)); al=Mat('pole'); al.set(Base_Color=srgb('#c9b38c'),Roughness=.5); d=(foot-top); ln=d.length
