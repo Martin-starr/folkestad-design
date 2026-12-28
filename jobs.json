@@ -1,34 +1,34 @@
 [
  {
   "n": "hero-en-d",
-  "c": "python shots3.py hero-en-d 0.26 SPP=4 OUT=../out/hero-en-d && rm -f ../out/hero-en-d_h.png ../out/hero-en-d_t.png ../out/hero-en-d_s.png ../out/hero-en-d_l.png ../out/hero-en-d_r.png"
+  "c": "python shots3.py hero-en-d 2.0 SPP=96 OUT=../out/hero-en-d && rm -f ../out/hero-en-d_h.png ../out/hero-en-d_t.png ../out/hero-en-d_s.png ../out/hero-en-d_l.png ../out/hero-en-d_r.png"
  },
  {
   "n": "hero-en-p",
-  "c": "python shots3.py hero-en-p 0.163 SPP=4 OUT=../out/hero-en-p && rm -f ../out/hero-en-p_h.png ../out/hero-en-p_t.png ../out/hero-en-p_s.png ../out/hero-en-p_l.png ../out/hero-en-p_r.png"
+  "c": "python shots3.py hero-en-p 1.25 SPP=96 OUT=../out/hero-en-p && rm -f ../out/hero-en-p_h.png ../out/hero-en-p_t.png ../out/hero-en-p_s.png ../out/hero-en-p_l.png ../out/hero-en-p_r.png"
  },
  {
   "n": "hero-no-d",
-  "c": "python shots3.py hero-no-d 0.26 SPP=4 OUT=../out/hero-no-d && rm -f ../out/hero-no-d_h.png ../out/hero-no-d_t.png ../out/hero-no-d_s.png ../out/hero-no-d_l.png ../out/hero-no-d_r.png"
+  "c": "python shots3.py hero-no-d 2.0 SPP=96 OUT=../out/hero-no-d && rm -f ../out/hero-no-d_h.png ../out/hero-no-d_t.png ../out/hero-no-d_s.png ../out/hero-no-d_l.png ../out/hero-no-d_r.png"
  },
  {
   "n": "hero-no-p",
-  "c": "python shots3.py hero-no-p 0.163 SPP=4 OUT=../out/hero-no-p && rm -f ../out/hero-no-p_h.png ../out/hero-no-p_t.png ../out/hero-no-p_s.png ../out/hero-no-p_l.png ../out/hero-no-p_r.png"
+  "c": "python shots3.py hero-no-p 1.25 SPP=96 OUT=../out/hero-no-p && rm -f ../out/hero-no-p_h.png ../out/hero-no-p_t.png ../out/hero-no-p_s.png ../out/hero-no-p_l.png ../out/hero-no-p_r.png"
  },
  {
   "n": "ring",
-  "c": "python shots3.py ring 0.676 SPP=4 OUT=../out/ring && rm -f ../out/ring_h.png ../out/ring_t.png ../out/ring_s.png ../out/ring_l.png ../out/ring_r.png"
+  "c": "python shots3.py ring 5.2 SPP=128 OUT=../out/ring && rm -f ../out/ring_h.png ../out/ring_t.png ../out/ring_s.png ../out/ring_l.png ../out/ring_r.png"
  },
  {
   "n": "lid-d",
-  "c": "python shots3.py lid-d 0.26 SPP=4 OUT=../out/lid-d && rm -f ../out/lid-d_h.png ../out/lid-d_t.png ../out/lid-d_s.png ../out/lid-d_l.png ../out/lid-d_r.png"
+  "c": "python shots3.py lid-d 2.0 SPP=96 OUT=../out/lid-d && rm -f ../out/lid-d_h.png ../out/lid-d_t.png ../out/lid-d_s.png ../out/lid-d_l.png ../out/lid-d_r.png"
  },
  {
   "n": "lid-p",
-  "c": "python shots3.py lid-p 0.163 SPP=4 OUT=../out/lid-p && rm -f ../out/lid-p_h.png ../out/lid-p_t.png ../out/lid-p_s.png ../out/lid-p_l.png ../out/lid-p_r.png"
+  "c": "python shots3.py lid-p 1.25 SPP=96 OUT=../out/lid-p && rm -f ../out/lid-p_h.png ../out/lid-p_t.png ../out/lid-p_s.png ../out/lid-p_l.png ../out/lid-p_r.png"
  },
  {
   "n": "rad",
-  "c": "S=0.13 SPP=4 OUT=../out/rad.png python radiator2.py"
+  "c": "S=1 SPP=128 OUT=../out/rad.png python radiator2.py"
  }
 ]
