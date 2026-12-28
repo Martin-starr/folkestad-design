@@ -1,74 +1,26 @@
 [
  {
-  "n": "film-00",
-  "c": "S=1.5 SPP=20 APER=.5 PART=0/17 OUT=../out/sponge python macro.py --film 145"
+  "n": "cut-wide",
+  "c": "gcc -O3 -march=native -ffast-math tooth.c -o tooth -lm && S=1 SPP=72 STEP=1.25 OUT=../out/cut-d python profile.py"
  },
  {
-  "n": "film-01",
-  "c": "S=1.5 SPP=20 APER=.5 PART=1/17 OUT=../out/sponge python macro.py --film 145"
+  "n": "cut-0",
+  "c": "gcc -O3 -march=native -ffast-math tooth.c -o tooth -lm && ROW=0 S=1 SPP=72 STEP=1 OUT=../out/cut-p0 python profile.py"
  },
  {
-  "n": "film-02",
-  "c": "S=1.5 SPP=20 APER=.5 PART=2/17 OUT=../out/sponge python macro.py --film 145"
+  "n": "cut-1",
+  "c": "gcc -O3 -march=native -ffast-math tooth.c -o tooth -lm && ROW=1 S=1 SPP=72 STEP=1 OUT=../out/cut-p1 python profile.py"
  },
  {
-  "n": "film-03",
-  "c": "S=1.5 SPP=20 APER=.5 PART=3/17 OUT=../out/sponge python macro.py --film 145"
+  "n": "cut-2",
+  "c": "gcc -O3 -march=native -ffast-math tooth.c -o tooth -lm && ROW=2 S=1 SPP=72 STEP=1 OUT=../out/cut-p2 python profile.py"
  },
  {
-  "n": "film-04",
-  "c": "S=1.5 SPP=20 APER=.5 PART=4/17 OUT=../out/sponge python macro.py --film 145"
+  "n": "cut-3",
+  "c": "gcc -O3 -march=native -ffast-math tooth.c -o tooth -lm && ROW=3 S=1 SPP=72 STEP=1 OUT=../out/cut-p3 python profile.py"
  },
  {
-  "n": "film-05",
-  "c": "S=1.5 SPP=20 APER=.5 PART=5/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-06",
-  "c": "S=1.5 SPP=20 APER=.5 PART=6/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-07",
-  "c": "S=1.5 SPP=20 APER=.5 PART=7/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-08",
-  "c": "S=1.5 SPP=20 APER=.5 PART=8/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-09",
-  "c": "S=1.5 SPP=20 APER=.5 PART=9/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-10",
-  "c": "S=1.5 SPP=20 APER=.5 PART=10/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-11",
-  "c": "S=1.5 SPP=20 APER=.5 PART=11/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-12",
-  "c": "S=1.5 SPP=20 APER=.5 PART=12/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-13",
-  "c": "S=1.5 SPP=20 APER=.5 PART=13/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-14",
-  "c": "S=1.5 SPP=20 APER=.5 PART=14/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-15",
-  "c": "S=1.5 SPP=20 APER=.5 PART=15/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "film-16",
-  "c": "S=1.5 SPP=20 APER=.5 PART=16/17 OUT=../out/sponge python macro.py --film 145"
- },
- {
-  "n": "bits",
-  "c": "OUT=../out/bits PX=320 SPP=64 python grain.py"
+  "n": "cut-4",
+  "c": "gcc -O3 -march=native -ffast-math tooth.c -o tooth -lm && ROW=4 S=1 SPP=72 STEP=1 OUT=../out/cut-p4 python profile.py"
  }
 ]
