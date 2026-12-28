@@ -7,7 +7,7 @@ import photo, roller
 from mathutils import Vector
 S=float(E('S','.3')); SPP=int(E('SPP','24')); POR=int(E('PORTRAIT','0')); OUT=E('OUT','/tmp/can'); COL=E('COL','#2f45e0'); CSS=480 if POR else 1920; BL,BLY=(30,100) if POR else (40,100)
 W,H=(1240,2480) if POR else (2400,1500); W,H=int(W*S),int(H*S); VW=float(E('VW','.42' if POR else '1.10')); VH=VW*H/W; K=VW/CSS
-sc=reset(W,H,SPP,'AgX',0.0); sc.render.film_transparent=False; sc.view_settings.view_transform=E('VIEW','Khronos PBR Neutral'); sc.view_settings.exposure=float(E('EXP','0')); sc.cycles.max_bounces=10; sc.cycles.glossy_bounces=6
+sc=reset(W,H,SPP,'AgX',0.0); sc.render.film_transparent=E('CUT')=='1'; sc.view_settings.view_transform=E('VIEW','Khronos PBR Neutral'); sc.view_settings.exposure=float(E('EXP','0')); sc.cycles.max_bounces=10; sc.cycles.glossy_bounces=6
 V=lambda k,d:[float(v) for v in E(k,d).split(',')]
 pos=lambda x,y:((x+BL-CSS/2)*K,(CSS*H/W/2-y-BLY)*K)      # stage pixels in, metres out
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +33,7 @@ i2=m.t.nodes.new('ShaderNodeTexImage'); i2.image=bpy.data.images.load(OUT+'_t.pn
 gc_=srgb(E('WALL','#f4efe6'))
 if E('GROUND')=='steel': i3=m.t.nodes.new('ShaderNodeTexImage'); i3.image=bpy.data.images.load(DK+'.jpg'); i3.interpolation='Cubic'; m.t.links.new(mp.outputs[0],i3.inputs[0]); gc_=i3.outputs[0]
 m.set(Base_Color=m.mix(TX,gc_,srgb(COL)),Roughness=photo.mixf(m,TX,.60,float(E('TROUGH','.30'))),Coat_Weight=m.math('MULTIPLY',TX,float(E('TCOAT','1.0'))),Coat_Roughness=.03); m.t.links.new(photo.mixf(m,TX,.35,.10),m.b.inputs['Specular IOR Level']); m.bump(i.outputs[0],float(E('BUMP','.5')),HMM/1000*float(E('BREAL','1.0'))); pl.data.materials.append(m.m)
+if E('CUT')=='1': fl_=Mat('flat'); fl_.set(Base_Color=srgb(E('WALL','#fbf8f3')),Roughness=1.0); fl_.b.inputs['Specular IOR Level'].default_value=0; pl.data.materials.clear(); pl.data.materials.append(fl_.m); pl.is_shadow_catcher=True
 ZS=.0
 if E('SHEET'):
     cx_,cy_,sw_,rt_=V('SHEET',''); im=cv2.imread(os.path.join(HERE,'old',E('SHEETIMG','old-sheet.png'))).astype(np.float32)/255; ih,iw=im.shape[:2]; g_=im.mean(2,keepdims=True); im=g_+(im-g_)*.92; pap=np.array(srgb('#fbf9f3')[::-1])**(1/2.2); mott=1+(coat.fbm(ih,iw,iw/600,2,3)[...,None]-.5)*.05; fl=(coat.fbm(ih,iw,iw/260,3,6)[...,None]-.5)*.035; im=np.clip((.10+.90*im)*pap*mott+fl,0,1); wsh=np.exp(-((np.abs(np.linspace(-1,1,iw))-0)/.012)**2)[None,:,None]*.12+np.exp(-((np.linspace(-1,1,ih)-.0)/.010)**2)[:,None,None]*.12; im=im*(1-wsh)+pap*wsh
@@ -124,7 +125,7 @@ def win(cx,cy,z,w,h,e,nx,ny,gap,col=(1,.97,.92)):
     for i in range(nx):
         for j in range(ny): pw,ph=w/nx-gap,h/ny-gap; o=light((cx+(i-(nx-1)/2)*w/nx,cy+(j-(ny-1)/2)*h/ny,z),(cx+(i-(nx-1)/2)*w/nx,cy+(j-(ny-1)/2)*h/ny,0),pw,e*pw*ph,col,ph); o.visible_diffuse=False
 if E('MIRROR'):
-    mx_,my_,mw_,mr_,me_=V('MIRROR',''); D_=float(E('CAMZ','3.2')); k_=2*D_/(D_-(Zt-17)/1000); iw_,ih_=(393,760) if POR else (1440,900); bpy.ops.mesh.primitive_plane_add(size=1,location=(2*x0-CMX+mx_*K*k_,2*y0-CMY-my_*K*k_,D_)); q=bpy.context.object; q.name='mirror'; q.scale=(mw_*K*k_,mw_*K*k_*ih_/iw_,1); q.rotation_euler=(0,0,math.radians(-mr_)); fm=bpy.data.materials.new('fresh'); fm.use_nodes=True; t_=fm.node_tree; t_.nodes.clear(); o_=t_.nodes.new('ShaderNodeOutputMaterial'); em=t_.nodes.new('ShaderNodeEmission'); i_=t_.nodes.new('ShaderNodeTexImage'); i_.image=bpy.data.images.load(os.path.join(HERE,'tex',E('FRESH','new-en-d.png'))); i_.interpolation='Cubic'; t_.links.new(i_.outputs[0],em.inputs[0]); em.inputs[1].default_value=me_; t_.links.new(em.outputs[0],o_.inputs[0]); q.data.materials.append(fm); q.visible_camera=False; q.visible_diffuse=False; q.visible_shadow=False; q.visible_transmission=False
+    mx_,my_,mw_,mr_,me_=V('MIRROR',''); D_=float(E('CAMZ','3.2')); k_=2*D_/(D_-(Zt-17)/1000); iw_,ih_=(393,900) if POR else (1440,1260); bpy.ops.mesh.primitive_plane_add(size=1,location=(2*x0-CMX+mx_*K*k_,2*y0-CMY-my_*K*k_,D_)); q=bpy.context.object; q.name='mirror'; q.scale=(mw_*K*k_,mw_*K*k_*ih_/iw_,1); q.rotation_euler=(0,0,math.radians(-mr_)); fm=bpy.data.materials.new('fresh'); fm.use_nodes=True; t_=fm.node_tree; t_.nodes.clear(); o_=t_.nodes.new('ShaderNodeOutputMaterial'); em=t_.nodes.new('ShaderNodeEmission'); i_=t_.nodes.new('ShaderNodeTexImage'); i_.image=bpy.data.images.load(os.path.join(HERE,'tex',E('FRESH','new-en-d.png'))); i_.interpolation='Cubic'; t_.links.new(i_.outputs[0],em.inputs[0]); em.inputs[1].default_value=me_; t_.links.new(em.outputs[0],o_.inputs[0]); q.data.materials.append(fm); q.visible_camera=False; q.visible_diffuse=False; q.visible_shadow=False; q.visible_transmission=False
 w=V('REF','-.055,.075,.17,.23,60'); w[4]>0 and win(2*x0-CMX+w[0],2*y0-CMY+w[1],float(E('CAMZ','3.2')),w[2],w[3],w[4],2,3,.014)
 for q in json.loads(E('TREF','[]')):      # a window that only the wet letters see: css x, y, width, height, strength, panes across and down
     px_,py_=pos(q[0],q[1]); win(2*px_-CMX,2*py_-CMY,float(E('CAMZ','3.2')),2*q[2]*K,2*q[3]*K,q[4],q[5],q[6],.02)
@@ -138,4 +139,18 @@ if float(E('SUN','2.4'))>0:
 D=float(E('CAMZ','3.2')); cam=camera((CMX,CMY,D),(CMX,CMY,0),50); cam.rotation_euler=(0,0,0); cam.data.sensor_width=36; cam.data.sensor_fit='HORIZONTAL'; cam.data.lens=36*D/VW; cam.data.shift_x=-CMX/VW; cam.data.shift_y=-CMY/VW
 if E('TILE'):
     a=[float(v) for v in E('TILE').split(',')]; sc.render.use_border=True; sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x=a[0],a[2]; sc.render.border_min_y,sc.render.border_max_y=1-a[3],1-a[1]
+if E('PHONE'):      # a telephone on the table: a rounded slab, metal all round, black glass on top. The screen is cut out afterwards, so the page in it can move
+    pw,ph,pz,pr=71.6,148.0,8.0,11.6; nA=26
+    def ring(d,z):
+        w,h,r=pw/2-d,ph/2-d,max(.4,pr-d); q=[]
+        for cx,cy,a0 in((w-r,h-r,0),(-w+r,h-r,90),(-w+r,-h+r,180),(w-r,-h+r,270)): q+=[(cx+r*math.cos(math.radians(a0+90*i/(nA-1))),cy+r*math.sin(math.radians(a0+90*i/(nA-1))),z) for i in range(nA)]
+        out=[]      # more points on the straight sides, so the light runs evenly
+        for i in range(len(q)):
+            a,b=np.array(q[i]),np.array(q[(i+1)%len(q)]); n_=30 if (i+1)%nA==0 else 1; out+=[a+(b-a)*j/n_ for j in range(n_)]
+        return np.array(out)/1000
+    fm_=Mat('frame'); fm_.set(Base_Color=srgb(E('PHCOL','#3a3b40')),Metallic=1.0,Roughness=.26); gm_=Mat('glass'); gm_.set(Base_Color=(.004,.004,.005),Roughness=.08,Coat_Weight=1.0,Coat_Roughness=.02); gm_.b.inputs['Specular IOR Level'].default_value=.35
+    body=roller.grid_mesh('phone',np.stack([ring(*q) for q in((2.6,.05),(1.2,.35),(.35,1.2),(.02,2.4),(0,4.0),(.02,5.6),(.35,6.9),(.75,7.45),(1.15,7.72),(1.35,7.78),(1.45,7.60))]),fm_.m,True); gl_=roller.grid_mesh('phone-glass',np.stack([ring(*q) for q in((1.45,7.55),(1.5,7.80),(1.75,7.98),(2.3,8.06),(3.4,8.08),(12,8.08),(24,8.08),(35.4,8.08))]),gm_.m,True)
+    for by,bl in((34,16),(12,9.5),(-1.5,9.5)): b_=box(pw/2000-.0009 if by==34 else -pw/2000-.0006,(by-bl/2)/1000,.0032,.0015,bl/1000,.0024,fm_.m,.0005); b_.name='phone-key'; b_.parent=body
+    gl_.parent=body; body.location=(x0,y0,.0); PH_=[body,gl_]+[o for o in bpy.data.objects if o.name.startswith('phone-key')]
+if E('HIDE')=='can': [setattr(o,'hide_render',True) for o in bpy.data.objects if o.type in('MESH','CURVE') and o not in(pl,) and o.name!='sheet' and o.name!='mirror' and not o.name.startswith('Cube') and not o.name.startswith('phone')]
 t0=time.time(); render(OUT+'.png'); print(OUT,W,H,round(time.time()-t0),'s')
