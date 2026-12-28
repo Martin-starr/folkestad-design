@@ -1,13 +1,5 @@
 [
  {
-  "n": "roller-d",
-  "c": "python shots.py roller-d 1.6 SPP=72 OUT=../out/roller-d Q=1 SKYRES=16k"
- },
- {
-  "n": "roller-p",
-  "c": "python shots.py roller-p 1.25 SPP=72 OUT=../out/roller-p Q=1 SKYRES=16k"
- },
- {
   "n": "can-d",
   "c": "python shots.py can-d 1.6 SPP=96 OUT=../out/can-d Q=1 SKYRES=16k"
  },
@@ -16,11 +8,11 @@
   "c": "python shots.py can-p 1.25 SPP=96 OUT=../out/can-p Q=1 SKYRES=16k"
  },
  {
-  "n": "quay-d",
-  "c": "python shots.py quay-d 1.6 SPP=96 OUT=../out/quay-d Q=1 SKYRES=16k"
- },
- {
   "n": "quay-p",
   "c": "python shots.py quay-p 1.25 SPP=96 OUT=../out/quay-p Q=1 SKYRES=16k"
+ },
+ {
+  "n": "quay-d",
+  "c": "python shots.py quay-d 1.6 SPP=96 OUT=../out/quay-d Q=1 SKYRES=16k"
  }
 ]

@@ -30,7 +30,7 @@ def make(name):
     if not DECK:
         L,r,g,d=plate(X,Y,1000,ox=.30 if not P else .70,oy=.306 if not P else .30); xw=(951 if not P else 213)*css; wh,wd=weld(X,Y,xw+(1.0 if not P else 0),14.5 if not P else 12.0,2.6 if not P else 2.2); rb,gb=bloom(X,Y,620,ox=.15,oy=.1); low=coat.fbm(h,w,170/mm,4,3)
         brk=coat.fbm(h,w,46/mm,4,77); near=np.exp(-((np.abs(wd)-1.0)/(.5+2.6*np.clip(brk-.42,0,1)*2))**2)*np.clip((brk-.40)*5,0,1)*.95+np.exp(-((VW*h/w-Y)/(60 if not P else 26))**2)*(.70 if not P else .45)+np.exp(-((VW-X)/46)**2)*(.58 if not P else .3); txt=cv2.GaussianBlur((np.abs(page-page[5,5]).max(2)>.12).astype(np.float32),(0,0),9/mm)
-        k=np.clip(near*1.05+(low-.52)*1.9-.42-.35*np.minimum(1,txt*1.6),0,1); b=np.clip(rb*sm(.06,.40,k)*1.15,0,1)
+        k=np.clip(near*1.05+(low-.52)*1.9-.42-.35*np.minimum(1,txt*1.6),0,1); k=k*sm(480,610,Y/css) if P else k; b=np.clip(rb*sm(.06,.40,k)*1.15,0,1)      # on the phone the letters are small: keep the rust out of them
         # runs: rust that has wept down from the seam and the worst spots
         src=cv2.GaussianBlur(b,(0,0),1.2/mm); n=int(150/mm); ker=np.exp(-np.arange(n)/(n*.38)).astype(np.float32); ker/=ker.sum(); run=cv2.filter2D(src,-1,np.r_[np.zeros(n-1,np.float32),ker][::-1][:,None] if False else np.r_[ker[::-1],np.zeros(n-1,np.float32)][:,None],borderType=cv2.BORDER_REPLICATE); st=coat.fbm(h,w,7/mm,3,140,sx=.5,sy=16); run=np.clip(run*2.0*sm(.40,.72,st),0,.55)
         chalk=np.clip(.10+(low-.5)*.5,0,.32)[...,None]; o=page*(1-chalk)+np.array([.80,.88,.93],np.float32)*chalk; o=o*(np.clip(L,.4,1.25)[...,None]**.75); o=o*(1-run[...,None])+np.array([.20,.40,.62],np.float32)*run[...,None]*L[...,None]
@@ -39,9 +39,9 @@ def make(name):
     else:
         L,r,g,d=plate(X,Y,640,ox=.10 if not P else .62,oy=.05 if not P else .37,rot=90); low=coat.fbm(h,w,120/mm,4,8); pale=np.array([.835,.862,.848],np.float32)      # RAL 7035, the light grey every deck and bulkhead offshore gets
         rb,gb=bloom(X,Y,300,ox=.35,oy=.4)
-        if P: wh,wd=0*X,0*X+99
+        if P or os.environ.get('DECKWELD','0')!='1': wh,wd=0*X,0*X+99      # a weld this close looks like a hose to anyone who has not made one
         else: yw=608*css+VW*h/w*.03/1.06; wh,wd=weld(Y.T.copy(),X.T.copy(),yw,12.5,2.1); wh,wd=wh.T,wd.T      # across, between the headline and the words: the line under a heading, in steel
         brk=np.where(wd>0,coat.fbm(h,w,34/mm,4,81),coat.fbm(h,w,28/mm,4,97)-.05); k=np.clip(np.exp(-((np.abs(wd)-1.0)/(.25+1.1*np.clip(brk-.5,0,1)*2))**2)*np.clip((brk-.56)*7,0,1),0,1); b=np.clip(rb*sm(.25,.6,k),0,1)*.9
-        o=pale*(np.clip(L,.55,1.05)[...,None]**.60)*(1+(low[...,None]-.5)*.06); gs=np.clip(g*2.0,0,1); rr_=(r*.8*sm(1.25,.95,L))[...,None]; o=o*(1-rr_)+np.clip(gs*np.array([.62,.80,.95],np.float32),0,1)*rr_; o=o*(1-b[...,None])+gb*np.array([.80,.86,.92],np.float32)*b[...,None]; rel=wh+(d-cv2.GaussianBlur(d,(0,0),30/mm))*.62+(low-.5)*.22
+        o=pale*(np.clip(L,.55,1.05)[...,None]**.60)*(1+(low[...,None]-.5)*.06); gs=np.clip(g*2.0,0,1); rr_=(r*.8*sm(1.25,.95,L)*(1-.92*(sm(640,650,Y/css)*sm(880,860,Y/css)*sm(640,600,X/css) if not P else sm(285,295,Y/css)*sm(400,390,Y/css))))[...,None]; o=o*(1-rr_)+np.clip(gs*np.array([.62,.80,.95],np.float32),0,1)*rr_; o=o*(1-b[...,None])+gb*np.array([.80,.86,.92],np.float32)*b[...,None]; rel=wh+(d-cv2.GaussianBlur(d,(0,0),30/mm))*.62+(low-.5)*.22
     rel=rel-np.percentile(rel,1)+.25; cv2.imwrite(f'{H}/old/steel-{name}.jpg',(np.clip(o,0,1)*255+.5).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,95]); cv2.imwrite(f'{H}/old/steel-{name}-h.png',(np.clip(rel/3.0,0,1)*65535).astype(np.uint16)); print(name,w,h,'relief mm',rel.min().round(2),rel.max().round(2))
 if __name__=='__main__': [make(n) for n in sys.argv[1:] or ('wall','wall-p','deck','deck-p')]
