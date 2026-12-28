@@ -1,0 +1,67 @@
+name: Render farm
+on:
+  push:
+    branches: [render-farm]
+permissions:
+  contents: read
+jobs:
+  prep:
+    name: Textures and job list
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      jobs: ${{ steps.list.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "jobs=$(python3 -c "import json;print(json.dumps(json.load(open('jobs.json'))))")" >> "$GITHUB_OUTPUT"
+      - id: mats
+        uses: actions/cache@v4
+        with:
+          path: mats
+          key: mats-v1-${{ hashFiles('mats.txt', 'render/foam.py') }}
+      - name: Fetch surfaces and build the sponge
+        if: steps.mats.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv /tmp/v && . /tmp/v/bin/activate && pip install --quiet numpy scipy scikit-image
+          export MATS=$PWD/mats
+          while read -r res names; do RES=$res python3 render/fetch.py $names; done < mats.txt
+          cd render && python3 foam.py 3 && mv foam.npz ../mats/ && du -sh ../mats
+  render:
+    name: ${{ matrix.job.n }}
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.prep.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: mats
+          key: mats-v1-${{ hashFiles('mats.txt', 'render/foam.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install --quiet -r requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libgl1 libegl1 libsm6 libice6 >/dev/null
+      - name: Render
+        working-directory: render
+        run: |
+          export MATS=$GITHUB_WORKSPACE/mats FW=1.05 ADAPT=.015
+          ln -sf ../mats/foam.npz foam.npz; mkdir -p ../out; nproc
+          time ( ${{ matrix.job.c }} )
+          ls -la ../out ../out/* | head -40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.job.n }}
+          path: out
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
