@@ -2,31 +2,31 @@
  {
   "n": "profiles-00",
   "c": "python relight.py profiles --wide 3228 --part 0/6",
-  "k": "1.3077"
+  "k": "1.2624"
  },
  {
   "n": "profiles-01",
   "c": "python relight.py profiles --wide 3228 --part 1/6",
-  "k": "1.3077"
+  "k": "1.2624"
  },
  {
   "n": "profiles-02",
   "c": "python relight.py profiles --wide 3228 --part 2/6",
-  "k": "1.3077"
+  "k": "1.2624"
  },
  {
   "n": "profiles-03",
   "c": "python relight.py profiles --wide 3228 --part 3/6",
-  "k": "1.3077"
+  "k": "1.2624"
  },
  {
   "n": "profiles-04",
   "c": "python relight.py profiles --wide 3228 --part 4/6",
-  "k": "1.3077"
+  "k": "1.2624"
  },
  {
   "n": "profiles-05",
   "c": "python relight.py profiles --wide 3228 --part 5/6",
-  "k": "1.3077"
+  "k": "1.2624"
  }
 ]
