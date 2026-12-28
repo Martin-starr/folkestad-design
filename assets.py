@@ -13,6 +13,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); R=os.environ.get('RENDER',os.pa
 LIFT={'profiles':1.0,'profiles-g':1.0}   # tinted live on the page, so its brightest metal must reach white or it looks darker than the ground
 def lift(n):
     if n not in LIFT: return 1
+    if os.environ.get('LIFT_K'): return float(os.environ['LIFT_K'])      # a film rendered in parts on several machines: one lift for all of it, measured once
     top=[]
     for f in sorted(glob.glob(f'{R}/frames/{n}/*.png'))[::6]:
         m=Image.open(f).convert('RGBA'); px=[max(p[:3]) for p in getattr(m.resize((160,120)),'get_flattened_data',m.resize((160,120)).getdata)() if p[3]>250]; px.sort(); top.append(px[int(len(px)*.97)] if px else 255)

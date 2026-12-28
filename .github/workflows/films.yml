@@ -20,10 +20,12 @@ jobs:
     name: ${{ matrix.job.n }}
     needs: prep
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 150
+    permissions:
+      contents: write       # each job puts its own pictures on the branch render-films-out
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 16
       matrix:
         job: ${{ fromJson(needs.prep.outputs.jobs) }}
     steps:
@@ -39,49 +41,27 @@ jobs:
         working-directory: render
         run: |
           export FW=1.05 ADAPT=.015
-          nproc
           time ( ${{ matrix.job.c }} )
       - name: Every size, as WebP
         run: |
           RENDER=render SITE=out python assets.py
           du -sh out/assets/3d/*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.job.n }}
-          path: out/assets/3d
-          compression-level: 0
-          retention-days: 5
-          if-no-files-found: error
-  collect:
-    name: Films to the branch render-films-out
-    needs: render
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: new
-          merge-multiple: true
-      - name: Commit
+      - name: To the branch render-films-out
         env:
           GH_TOKEN: ${{ github.token }}
+          JOB: ${{ matrix.job.n }}
         run: |
-          set -e
           url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git ls-remote --exit-code --heads "$url" render-films-out >/dev/null; then
-            git clone -q --depth 1 --branch render-films-out "$url" out
-          else
-            mkdir out && git -C out init -q -b render-films-out && git -C out remote add origin "$url"
-          fi
-          mkdir -p out/assets/3d && cp -r new/. out/assets/3d/
-          cd out
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Films from run ${GITHUB_RUN_ID}" || { echo "nothing new"; exit 0; }
-          git push -q origin HEAD:render-films-out
-          git log --oneline -1
-          for d in assets/3d/*; do echo "$d $(find "$d" -maxdepth 1 -name '[0-9]*.webp' | wc -l) frames, $(du -sh "$d" | cut -f1)"; done
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3 4 5 6 7 8 9 10 11 12; do      # other jobs push to the same branch: on a collision, take the branch again and retry
+            rm -rf res
+            git clone -q --depth 1 --branch render-films-out "$url" res || { sleep 15; continue; }
+            mkdir -p res/assets/3d && cp -r out/assets/3d/. res/assets/3d/
+            git -C res add -A
+            if git -C res diff --cached --quiet; then echo "nothing new"; exit 0; fi
+            git -C res commit -q -m "${JOB} from run ${GITHUB_RUN_ID}"
+            if git -C res push -q origin HEAD:render-films-out; then git -C res log --oneline -1; exit 0; fi
+            sleep $((RANDOM % 25 + 5))
+          done
+          echo "could not push after 12 tries"; exit 1
