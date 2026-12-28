@@ -1,86 +1,134 @@
 [
  {
-  "n": "hall-wide-old",
-  "c": "S=0.192 SPP=4 WHAT=old OUT=../out/d python hall.py"
- },
- {
-  "n": "hall-phone-old",
-  "c": "PORTRAIT=1 S=0.15 SPP=4 WHAT=old OUT=../out/p python hall.py"
- },
- {
-  "n": "hall-wide-clean",
-  "c": "S=0.192 SPP=4 WHAT=clean OUT=../out/d python hall.py"
- },
- {
-  "n": "hall-phone-clean",
-  "c": "PORTRAIT=1 S=0.15 SPP=4 WHAT=clean OUT=../out/p python hall.py"
- },
- {
-  "n": "data",
-  "c": "S=0.144 SPP=24 WHAT=data OUT=../out/d python hall.py && PORTRAIT=1 S=0.15 SPP=24 WHAT=data OUT=../out/p python hall.py"
- },
- {
-  "n": "close-wide",
-  "c": "TILE=0.735,0.38,0.99,0.86,2.0 S=0.192 SPP=4 WHAT=clean OUT=../out/dz python hall.py"
- },
- {
-  "n": "close-phone",
-  "c": "PORTRAIT=1 TILE=0.66,0.385,1.0,0.615,2.4 S=0.15 SPP=4 WHAT=clean OUT=../out/pz python hall.py"
- },
- {
-  "n": "tunnel",
-  "c": "TUNNEL=1 ANG=-90 EXP=.6 S=0.192 SPP=4 WHAT=clean OUT=../out/t python hall.py"
- },
- {
-  "n": "nozzle-bits",
-  "c": "OUT=../out/dn S=0.216 SPP=4 python nozzle.py && PORTRAIT=1 REFX=6.0 OUT=../out/pn S=0.156 SPP=4 python nozzle.py && OUT=../out/bits PX=64 SPP=4 python grain.py"
- },
- {
-  "n": "job-d0-ship",
-  "c": "S=0.192 SPP=4 PLACE=ship OUT=../out/d0 python place2.py"
- },
- {
-  "n": "job-d1-bridge",
-  "c": "S=0.192 SPP=4 OBJ=bridge SET=yard OUT=../out/d1 python place.py"
- },
- {
-  "n": "job-d2-tank",
-  "c": "S=0.192 SPP=4 OBJ=tank SET=yard FROM=-1.75,-2.3,1.16 TO=.25,0,1.45 LENS=30 OUT=../out/d2 python place.py"
- },
- {
-  "n": "job-d3-fan",
-  "c": "S=0.192 SPP=4 OBJ=fan SET=hall OUT=../out/d3 python place.py"
- },
- {
-  "n": "job-d4-facade",
-  "c": "S=0.192 SPP=4 PLACE=facade OUT=../out/d4 python place2.py"
- },
- {
-  "n": "job-p0-ship",
-  "c": "PORTRAIT=1 S=0.15 SPP=4 PLACE=ship OUT=../out/p0 python place2.py"
- },
- {
-  "n": "job-p1-bridge",
-  "c": "PORTRAIT=1 S=0.15 SPP=4 OBJ=bridge SET=yard OUT=../out/p1 python place.py"
- },
- {
-  "n": "job-p2-tank",
-  "c": "PORTRAIT=1 S=0.15 SPP=4 OBJ=tank SET=yard FROM=-1.7,-3.2,2.1 TO=-.02,0,1.95 LENS=30 OUT=../out/p2 python place.py"
- },
- {
-  "n": "job-p3-fan",
-  "c": "PORTRAIT=1 S=0.15 SPP=4 OBJ=fan SET=hall OUT=../out/p3 python place.py"
- },
- {
-  "n": "job-p4-facade",
-  "c": "PORTRAIT=1 S=0.15 SPP=4 PLACE=facade OUT=../out/p4 python place2.py"
- },
- {
   "n": "film-00",
-  "c": "S=0.18 SPP=4 APER=.075 PART=0/2 OUT=../out/sponge python macro.py --film 6"
+  "c": "S=1.5 SPP=20 APER=.5 PART=0/14 OUT=../out/sponge python macro.py --film 145"
  },
  {
   "n": "film-01",
-  "c": "S=0.18 SPP=4 APER=.075 PART=1/2 OUT=../out/sponge python macro.py --film 6"
+  "c": "S=1.5 SPP=20 APER=.5 PART=1/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-02",
+  "c": "S=1.5 SPP=20 APER=.5 PART=2/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-03",
+  "c": "S=1.5 SPP=20 APER=.5 PART=3/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-04",
+  "c": "S=1.5 SPP=20 APER=.5 PART=4/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-05",
+  "c": "S=1.5 SPP=20 APER=.5 PART=5/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-06",
+  "c": "S=1.5 SPP=20 APER=.5 PART=6/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-07",
+  "c": "S=1.5 SPP=20 APER=.5 PART=7/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-08",
+  "c": "S=1.5 SPP=20 APER=.5 PART=8/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-09",
+  "c": "S=1.5 SPP=20 APER=.5 PART=9/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-10",
+  "c": "S=1.5 SPP=20 APER=.5 PART=10/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-11",
+  "c": "S=1.5 SPP=20 APER=.5 PART=11/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-12",
+  "c": "S=1.5 SPP=20 APER=.5 PART=12/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-13",
+  "c": "S=1.5 SPP=20 APER=.5 PART=13/14 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "hall-wide-old",
+  "c": "S=1.6 SPP=48 WHAT=old OUT=../out/d python hall.py"
+ },
+ {
+  "n": "hall-phone-old",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 WHAT=old OUT=../out/p python hall.py"
+ },
+ {
+  "n": "hall-wide-clean",
+  "c": "S=1.6 SPP=48 WHAT=clean OUT=../out/d python hall.py"
+ },
+ {
+  "n": "hall-phone-clean",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 WHAT=clean OUT=../out/p python hall.py"
+ },
+ {
+  "n": "data",
+  "c": "S=1.2 SPP=24 WHAT=data OUT=../out/d python hall.py && PORTRAIT=1 S=1.25 SPP=24 WHAT=data OUT=../out/p python hall.py"
+ },
+ {
+  "n": "close-wide",
+  "c": "TILE=0.735,0.38,0.99,0.86,2.0 S=1.6 SPP=40 WHAT=clean OUT=../out/dz python hall.py"
+ },
+ {
+  "n": "close-phone",
+  "c": "PORTRAIT=1 TILE=0.66,0.385,1.0,0.615,2.4 S=1.25 SPP=40 WHAT=clean OUT=../out/pz python hall.py"
+ },
+ {
+  "n": "tunnel",
+  "c": "TUNNEL=1 ANG=-90 EXP=.6 S=1.6 SPP=48 WHAT=clean OUT=../out/t python hall.py"
+ },
+ {
+  "n": "nozzle-bits",
+  "c": "OUT=../out/dn S=1.8 SPP=96 python nozzle.py && PORTRAIT=1 REFX=6.0 OUT=../out/pn S=1.3 SPP=96 python nozzle.py && OUT=../out/bits PX=320 SPP=64 python grain.py"
+ },
+ {
+  "n": "job-d0-ship",
+  "c": "S=1.6 SPP=48 PLACE=ship OUT=../out/d0 python place2.py"
+ },
+ {
+  "n": "job-d1-bridge",
+  "c": "S=1.6 SPP=48 OBJ=bridge SET=yard OUT=../out/d1 python place.py"
+ },
+ {
+  "n": "job-d2-tank",
+  "c": "S=1.6 SPP=48 OBJ=tank SET=yard FROM=-1.75,-2.3,1.16 TO=.25,0,1.45 LENS=30 OUT=../out/d2 python place.py"
+ },
+ {
+  "n": "job-d3-fan",
+  "c": "S=1.6 SPP=48 OBJ=fan SET=hall OUT=../out/d3 python place.py"
+ },
+ {
+  "n": "job-d4-facade",
+  "c": "S=1.6 SPP=48 PLACE=facade OUT=../out/d4 python place2.py"
+ },
+ {
+  "n": "job-p0-ship",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 PLACE=ship OUT=../out/p0 python place2.py"
+ },
+ {
+  "n": "job-p1-bridge",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 OBJ=bridge SET=yard OUT=../out/p1 python place.py"
+ },
+ {
+  "n": "job-p2-tank",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 OBJ=tank SET=yard FROM=-1.7,-3.2,2.1 TO=-.02,0,1.95 LENS=30 OUT=../out/p2 python place.py"
+ },
+ {
+  "n": "job-p3-fan",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 OBJ=fan SET=hall OUT=../out/p3 python place.py"
+ },
+ {
+  "n": "job-p4-facade",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 PLACE=facade OUT=../out/p4 python place2.py"
  }
 ]

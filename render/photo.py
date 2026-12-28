@@ -2,7 +2,7 @@
    Same shapes and cameras as before. Only the surface and the light change."""
 import bpy, math, os
 from studio import *
-MATS=os.environ.get('MATS',os.path.expanduser('~/mats'))   # python3 fetch.py fills it
+CLOUD=float(os.environ.get('CLOUD','.30')); MATS=os.environ.get('MATS',os.path.expanduser('~/mats'))   # python3 fetch.py fills it
 def hdri(name,strength=.8,rot=0.0,res='2k'):
     """Light the scene with a real photo studio instead of a gradient."""
     n=bpy.context.scene.world.node_tree; n.nodes.clear(); N=n.nodes.new; o=N('ShaderNodeOutputWorld'); b=N('ShaderNodeBackground'); e=N('ShaderNodeTexEnvironment'); m=N('ShaderNodeMapping'); t=N('ShaderNodeTexCoord')
@@ -38,13 +38,14 @@ def blasted(old='PaintedMetal009',axis=(1,0,0),scale=.55,wob=.16,depth=.012,tint
     for k,w in enumerate((.02,.008)):
         v=t.nodes.new('ShaderNodeValue'); v.outputs[0].default_value=-99; fr.append(v.outputs[0]); mr=t.nodes.new('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; t.links.new(m.math('SUBTRACT',v.outputs[0],pos),mr.inputs['Value']); mr.inputs['From Min'].default_value=-w; mr.inputs['From Max'].default_value=w; ms.append(mr.outputs[0])
     bare=ms[0]; paint=ms[1]
-    # blasted steel: matte, even, with a fine anchor pattern and faint clouding from the nozzle passes
-    cloud=m.noise(2.4,4,.55,.3); st=m.ramp(cloud,[(.32,srgb(steel[0])),(.7,srgb(steel[1]))]); speck=m.ramp(n3,[(.35,(.80,.80,.80)),(.62,(1,1,1))]); mx=t.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=.55; t.links.new(st,mx.inputs[6]); t.links.new(speck,mx.inputs[7]); st=mx.outputs[2]
+    # blasted steel: matte and even, the life is in the grain. Big soft clouds look like a picture out of focus, so they stay faint (CLOUD)
+    g1,g2=[tuple(a+(b-a)*(.5-.5*CLOUD) for a,b in zip(srgb(steel[0])[:3],srgb(steel[1])[:3])),tuple(b-(b-a)*(.5-.5*CLOUD) for a,b in zip(srgb(steel[0])[:3],srgb(steel[1])[:3]))]
+    cloud=m.noise(2.4,4,.55,.3); st=m.ramp(cloud,[(.32,g1),(.7,g2)]); fine=m.math('ADD',m.math('MULTIPLY',m.noise(170,3,.8),.5),m.math('ADD',m.math('MULTIPLY',m.noise(420,2,.7),.3),m.math('MULTIPLY',n3,.2))); speck=m.ramp(fine,[(.36,(.58,.59,.60)),(.50,(.90,.90,.90)),(.64,(1.12,1.12,1.11))]); mx=t.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=.85; t.links.new(st,mx.inputs[6]); t.links.new(speck,mx.inputs[7]); st=mx.outputs[2]
     c=m.mix(bare,col,st); r=mixf(m,bare,rgh,.56); me=mixf(m,bare,met if met else 0.0,.92)
     if new: c=m.mix(paint,c,srgb(new)); r=mixf(m,paint,r,new_rough); me=mixf(m,paint,me,0.0); m.set(Coat_Weight=m.math('MULTIPLY',paint,.55),Coat_Roughness=.08)
     m.set(Base_Color=c,Roughness=r,Metallic=me)
-    grit=m.math('ADD',m.math('MULTIPLY',m.noise(210,3,.75),.55),m.math('MULTIPLY',m.noise(95,3,.7),.45))
-    h=m.math('ADD',mixf(m,bare,m.math('ADD',dis,.55),m.math('MULTIPLY',grit,.10)),m.math('MULTIPLY',paint,.12)); m.bump(h,1.0,depth); return (m.m,fr,pos) if want_pos else (m.m,fr)
+    grit=m.math('ADD',m.math('MULTIPLY',m.noise(210,3,.75),.55),m.math('MULTIPLY',m.noise(480,3,.75),.45))
+    h=m.math('ADD',mixf(m,bare,m.math('ADD',dis,.55),m.math('MULTIPLY',grit,.16)),m.math('MULTIPLY',paint,.12)); m.bump(h,1.0,depth); return (m.m,fr,pos) if want_pos else (m.m,fr)
 def washed(stone='ph_concrete_slab_wall',axis=(0,0,-1),scale=.35,light='#d9ccb4',crust='#23251f',depth=.006,wob=.10):
     """Stone or concrete under a black crust. One front, f[0]: the crust is gone where it has passed."""
     m=Mat('washed'); t=m.t; s=Scan(m,stone,scale,(90,0,0)); col=s.map('Color',True); dis=s.map('Displacement'); dot=t.nodes.new('ShaderNodeVectorMath'); dot.operation='DOT_PRODUCT'; dot.inputs[1].default_value=axis; t.links.new(m.c.outputs['Object'],dot.inputs[0])
