@@ -1,10 +1,6 @@
 [
  {
-  "n": "job-p0-ship",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 PLACE=ship OUT=../out/p0 python place2.py"
- },
- {
-  "n": "job-p4-facade",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 PLACE=facade OUT=../out/p4 python place2.py"
+  "n": "tunnel-end",
+  "c": "TUNNEL=1 ANG=-90 EXP=.6 S=1.6 SPP=40 TILE=0.45,0.4674,0.55,0.5674,10 WHAT=clean OUT=../out/t4 python hall.py"
  }
 ]
