@@ -1,34 +1,34 @@
 [
  {
   "n": "wall-bare-d",
-  "c": "python steel3.py d && python shots3.py wall-bare-d 0.26 SPP=4 OUT=../out/wall-bare-d && rm -f ../out/wall-bare-d_*.png"
+  "c": "python steel3.py d && python shots3.py wall-bare-d 2.0 SPP=96 OUT=../out/wall-bare-d && rm -f ../out/wall-bare-d_*.png"
  },
  {
   "n": "wall-bare-p",
-  "c": "python steel3.py p && python shots3.py wall-bare-p 0.163 SPP=4 OUT=../out/wall-bare-p && rm -f ../out/wall-bare-p_*.png"
+  "c": "python steel3.py p && python shots3.py wall-bare-p 1.25 SPP=96 OUT=../out/wall-bare-p && rm -f ../out/wall-bare-p_*.png"
  },
  {
   "n": "wall-en-d",
-  "c": "python steel3.py d && python shots3.py wall-en-d 0.26 SPP=4 OUT=../out/wall-en-d && rm -f ../out/wall-en-d_*.png"
+  "c": "python steel3.py d && python shots3.py wall-en-d 2.0 SPP=96 OUT=../out/wall-en-d && rm -f ../out/wall-en-d_*.png"
  },
  {
   "n": "wall-en-p",
-  "c": "python steel3.py p && python shots3.py wall-en-p 0.163 SPP=4 OUT=../out/wall-en-p && rm -f ../out/wall-en-p_*.png"
+  "c": "python steel3.py p && python shots3.py wall-en-p 1.25 SPP=96 OUT=../out/wall-en-p && rm -f ../out/wall-en-p_*.png"
  },
  {
   "n": "wall-no-d",
-  "c": "python steel3.py d && python shots3.py wall-no-d 0.26 SPP=4 OUT=../out/wall-no-d && rm -f ../out/wall-no-d_*.png"
+  "c": "python steel3.py d && python shots3.py wall-no-d 2.0 SPP=96 OUT=../out/wall-no-d && rm -f ../out/wall-no-d_*.png"
  },
  {
   "n": "wall-no-p",
-  "c": "python steel3.py p && python shots3.py wall-no-p 0.163 SPP=4 OUT=../out/wall-no-p && rm -f ../out/wall-no-p_*.png"
+  "c": "python steel3.py p && python shots3.py wall-no-p 1.25 SPP=96 OUT=../out/wall-no-p && rm -f ../out/wall-no-p_*.png"
  },
  {
   "n": "roll-d",
-  "c": "python steel3.py d && python shots3.py roll-d 0.26 SPP=4 OUT=../out/roll-d TILE=.3533,.3763,.5857,.6605 && for i in $(seq 0 1); do python shots3.py roll-d 0.26 SPP=4 OUT=../out/roll-d-nap-$i TILE=.3658,.4063,.4023,.5922 PHASE=$(python -c \"print($i/12)\") || exit 1; done; rm -f ../out/*_?.png"
+  "c": "python steel3.py d && python shots3.py roll-d 2.0 SPP=96 OUT=../out/roll-d TILE=.3533,.3763,.5857,.6605 && for i in $(seq 0 11); do python shots3.py roll-d 2.0 SPP=96 OUT=../out/roll-d-nap-$i TILE=.3658,.4063,.4023,.5922 PHASE=$(python -c \"print($i/12)\") || exit 1; done; rm -f ../out/*_?.png"
  },
  {
   "n": "roll-p",
-  "c": "python steel3.py p && python shots3.py roll-p 0.163 SPP=4 OUT=../out/roll-p TILE=0,.0652,1,.9674 && for i in $(seq 0 1); do python shots3.py roll-p 0.163 SPP=4 OUT=../out/roll-p-nap-$i TILE=0,.0913,1,.2565 PHASE=$(python -c \"print($i/8)\") || exit 1; done; rm -f ../out/*_?.png"
+  "c": "python steel3.py p && python shots3.py roll-p 1.25 SPP=80 OUT=../out/roll-p TILE=0,.0652,1,.9674 && for i in $(seq 0 7); do python shots3.py roll-p 1.25 SPP=80 OUT=../out/roll-p-nap-$i TILE=0,.0913,1,.2565 PHASE=$(python -c \"print($i/8)\") || exit 1; done; rm -f ../out/*_?.png"
  }
 ]
