@@ -10,16 +10,46 @@ sc=reset(W,H,SPP,'AgX',0.0); sc.render.film_transparent=False; sc.view_settings.
 V=lambda k,d:[float(v) for v in E(k,d).split(',')]
 pos=lambda x,y:((x-CSS/2)*K,(CSS*H/W/2-y)*K)
 # the table: a painted board
-tw=max(1500,int(W*1.0)); th=int(tw*H/W); ppm=tw/(VW*1000); hb=coat.nap(th,tw,max(ppm,.6)*1.4,77)*.5+(coat.fbm(th,tw,60*ppm,4,5)-.5)*2.2+(coat.fbm(th,tw,2.2*ppm,2,8)-.5)*.6; hb=(hb-hb.min())/(hb.max()-hb.min()); cv2.imwrite(OUT+'_h.png',(hb*65535).astype(np.uint16))
-bpy.ops.mesh.primitive_plane_add(size=1); pl=bpy.context.object; pl.scale=(VW*1.6,VH*1.6,1); m=Mat('board'); i=m.t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(OUT+'_h.png'); i.image.colorspace_settings.name='Non-Color'; i.interpolation='Cubic'; mp=m.t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.6,1.6,1); mp.inputs['Location'].default_value=(-.3,-.3,0); m.t.links.new(m.c.outputs['UV'],mp.inputs[0]); m.t.links.new(mp.outputs[0],i.inputs[0])
-m.set(Base_Color=srgb(E('WALL','#f4efe6')),Roughness=.55); m.bump(i.outputs[0],float(E('BUMP','.5')),.0016); pl.data.materials.append(m.m)
+tw=max(1500,int(W*1.06)); th=int(tw*H/W); ppm=tw/(VW*1060); hb=coat.nap(th,tw,max(ppm,.6)*1.4,77)*.5+(coat.fbm(th,tw,60*ppm,4,5)-.5)*2.2+(coat.fbm(th,tw,2.2*ppm,2,8)-.5)*.6; 
+if E('GROUND','canvas')=='canvas':      # a painter's dust sheet: plain weave, soft folds
+    yy,xx=np.mgrid[0:th,0:tw].astype(np.float32); X_=xx/ppm; Y_=yy/ppm; p_=float(E('WEAVE','.9')); jx=(coat.fbm(th,tw,9*ppm,3,15)-.5)*1.1; jy=(coat.fbm(th,tw,9*ppm,3,16)-.5)*1.1; a_=np.sin((X_+jx)*np.pi/p_); b_=np.sin((Y_+jy)*np.pi/p_); wv_=np.maximum(np.abs(a_)*(a_*b_>0),np.abs(b_)*(a_*b_<=0)); fd=np.zeros_like(wv_)
+    for i,(an,px_,py_,ln_,am) in enumerate(json.loads(E('FOLDS','[[62,0.30,0.55,0.9,1.0],[71,0.52,0.18,0.7,0.8],[28,0.12,0.86,0.6,0.7],[118,0.44,0.80,0.5,0.6],[84,0.02,0.40,0.7,0.7]]'))):
+        ca_,sa_=math.cos(math.radians(an)),math.sin(math.radians(an)); u=(X_-px_*VW*1000)*ca_+(Y_-py_*VH*1000)*sa_; v_=-(X_-px_*VW*1000)*sa_+(Y_-py_*VH*1000)*ca_+(coat.fbm(th,tw,120*ppm,3,30+i)-.5)*46; L_=ln_*VH*1000*.5; fd+=am*np.exp(-(v_/(9+6*np.abs(u)/L_))**2)*np.exp(-(u/L_)**2*1.6)*np.sign(np.sin(i*2.4+1))
+    hb=wv_*float(E('WVA','.35'))+fd*float(E('FDA','5.0'))+(coat.fbm(th,tw,70*ppm,4,5)-.5)*float(E('SOFTA','4.0'))
+hb=(hb-hb.min())/(hb.max()-hb.min()); cv2.imwrite(OUT+'_h.png',(hb*65535).astype(np.uint16))
+bpy.ops.mesh.primitive_plane_add(size=1); pl=bpy.context.object; pl.scale=(VW*1.6,VH*1.6,1); m=Mat('board'); i=m.t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(OUT+'_h.png'); i.image.colorspace_settings.name='Non-Color'; i.interpolation='Cubic'; mp=m.t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.6/1.06,1.6/1.06,1); mp.inputs['Location'].default_value=(-(1.6/1.06-1)/2,-(1.6/1.06-1)/2,0); m.t.links.new(m.c.outputs['UV'],mp.inputs[0]); m.t.links.new(mp.outputs[0],i.inputs[0])
+m.set(Base_Color=srgb(E('WALL','#f4efe6')),Roughness=.55); m.bump(i.outputs[0],float(E('BUMP','.5')),float(E('BDIST','.0016'))); pl.data.materials.append(m.m)
+ZS=.0
+if E('SHEET'):
+    cx_,cy_,sw_,rt_=V('SHEET',''); im=cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)),'old',E('SHEETIMG','old-sheet.png'))).astype(np.float32)/255; ih,iw=im.shape[:2]; g_=im.mean(2,keepdims=True); im=g_+(im-g_)*.92; pap=np.array(srgb('#f4efe2')[::-1])**(1/2.2); mott=1+(coat.fbm(ih,iw,iw/600,2,3)[...,None]-.5)*.05; fl=(coat.fbm(ih,iw,iw/260,3,6)[...,None]-.5)*.035; im=np.clip((.10+.90*im)*pap*mott+fl,0,1); wsh=np.exp(-((np.abs(np.linspace(-1,1,iw))-0)/.012)**2)[None,:,None]*.12+np.exp(-((np.linspace(-1,1,ih)-.0)/.010)**2)[:,None,None]*.12; im=im*(1-wsh)+pap*wsh
+    # the ring from where the can stood before
+    ry,rx=np.mgrid[0:ih,0:iw].astype(np.float32); 
+    for kx,ky,a0,a1,al in json.loads(E('RINGS','[[0.80,0.86,150,330,0.9]]')):
+        d_=np.hypot(rx-kx*iw,ry-ky*ih)/(iw/(sw_*K*1000)); an_=np.degrees(np.arctan2(ry-ky*ih,rx-kx*iw))%360; n_=coat.fbm(ih,iw,iw/40,4,12); n2_=coat.fbm(ih,iw,iw/220,3,13); w_=1.0+2.6*n_; rg=1/(1+np.exp(np.clip((np.abs(d_-84.5)-w_*.55)/.16,-40,40)))*np.clip((n2_+.35*n_-.36)*9,0,1)*np.clip(np.minimum((an_-a0)%360,(a1-an_)%360)/14,0,1)*(((an_-a0)%360)<((a1-a0)%360)); im=im*(1-rg[...,None]*al)+np.array([int(COL[i:i+2],16)/255 for i in(5,3,1)],np.float32)*rg[...,None]*al
+    cv2.imwrite(OUT+'_s.png',(np.clip(im,0,1)*255).astype(np.uint8)); w_m=sw_*K; h_m=w_m*ih/iw; n=420; u_=np.linspace(-.5,.5,n); U,V_=np.meshgrid(u_,u_); xs,ys=U*w_m,V_*h_m; ax,ay=pos(*V('AT','980,640')[:2]); sx,sy=pos(cx_,cy_); ra=math.radians(-rt_); lx=(ax-sx)*math.cos(-ra)-(ay-sy)*math.sin(-ra); ly=(ax-sx)*math.sin(-ra)+(ay-sy)*math.cos(-ra); rc=np.hypot(xs-lx,ys-ly); flat=np.clip((rc-.088)/.07,0,1); flat=flat*flat*(3-2*flat)
+    z=.0006+flat*(.0016*np.exp(-(xs/.006)**2)*1.0+.0014*np.exp(-(ys/.006)**2)+.0022*(coat.fbm(n,n,150,3,21)-.3)); cu_=float(E('CURL','.022'))
+    for qx,qy,am in((-1,1,1.0),(1,1,.5),(-1,-1,.7),(1,-1,.5)): dd=np.maximum(0,(qx*xs/w_m+qy*ys/h_m)-.70)/.30; z+=cu_*am*dd**2.1
+    o=roller.grid_mesh('sheet',np.stack([xs,ys,z],-1),None,False); sm=Mat('print'); uv=o.data.uv_layers.new(name='UVMap'); vi=np.empty(len(o.data.loops),np.int32); o.data.loops.foreach_get('vertex_index',vi); co_=np.stack([U+.5,V_+.5],-1).reshape(-1,2)[vi%(n*n)]; uv.data.foreach_set('uv',co_.astype(np.float32).ravel()); i2=sm.t.nodes.new('ShaderNodeTexImage'); i2.image=bpy.data.images.load(OUT+'_s.png'); i2.interpolation='Cubic'; sm.t.links.new(sm.c.outputs['UV'],i2.inputs[0]); sm.set(Base_Color=i2.outputs[0],Roughness=.72); sm.b.inputs['Specular IOR Level'].default_value=.3; o.data.materials.clear(); o.data.materials.append(sm.m); so_=o.modifiers.new('s','SOLIDIFY'); so_.thickness=.00012; o.location=(sx,sy,0); o.rotation_euler=(0,0,ra); ZS=.0008; pl_sheet=o
 # the can: a turned profile, millimetres (r, z)
 def lathe(prof,mat,n=360,name='can'):
     p=np.array(prof,np.float64)/1000; a=np.linspace(0,2*np.pi,n,endpoint=False); P=np.stack([p[:,0][:,None]*np.cos(a)[None],p[:,0][:,None]*np.sin(a)[None],np.repeat(p[:,1][:,None],n,1)],-1); return roller.grid_mesh(name,P,mat,True)
 def arc(cx,cz,r,a0,a1,n=16): return [(cx+r*math.cos(math.radians(a)),cz+r*math.sin(math.radians(a))) for a in np.linspace(a0,a1,n)]
-R=85; Zt=float(E('CANH','95')); tin=Mat('tin'); tin.set(Base_Color=srgb('#d8dadb'),Metallic=1.0,Roughness=.16); tin.bump(tin.noise(120,3,.6),.04,.0006)
+R=85; Zt=float(E('CANH','95')); tin=Mat('tin')
 prof=[(0,1),(R-1,1),(R,2),(R,Zt-6)]+arc(R-.2,Zt-2.6,3.0,-60,200)+[(R-5.2,Zt-7.5)]+arc(R-8.2,Zt-8.0,3.0,0,-180)[::1]+arc(R-13.2,Zt-3.0,2.2,0,180)+[(R-15.4,Zt-7),(R-14,Zt-14),(R-3,Zt-19),(R-2,Zt-22),(R-2,3),(0,3)]
 can=lathe(prof,tin.m); rin=R-15.4
+# paint on the rim: drawn once round (angle) by along the profile (millimetres), so it can be ragged, run, and have an edge
+pn_=np.array(prof,float); sl_=np.r_[0,np.cumsum(np.hypot(*np.diff(pn_,axis=0).T))]; tot=sl_[-1]; top_=sl_[int(np.argmax(pn_[:,1]))]; mw,mh=4096,int(4096*tot/(2*math.pi*R)); aa=np.linspace(0,360,mw,endpoint=False)[None,:]; ss=(np.linspace(0,tot,mh)[:,None]).astype(np.float32); pw_=mw/(2*math.pi*R)      # px per mm
+def wrapn(cell,oc,sd): n_=coat.fbm(mh,mw+512,cell*pw_,oc,sd); rw=np.clip(np.arange(512)/512,0,1)[None,:]; n_[:,:512]=n_[:,:512]*rw+n_[:,mw:]*(1-rw); return n_[:,:mw]
+n1,n2,n3=wrapn(14,4,31),wrapn(3.2,3,41),wrapn(.7,2,51); mk=np.full((mh,mw),-9,np.float32)
+for a0,wd,lo,hi in json.loads(E('SMEAR','[[232,46,-30,46],[196,9,-3,14],[285,7,-2,10],[52,13,-6,9],[338,4,-1,8],[118,5,-2,6]]')):      # where, half width in mm, from how far inside to how far down the outside
+    da=((aa-a0+180)%360-180)*math.pi/180*R; dr=np.zeros((1,mw),np.float32); rg_=np.random.default_rng(int(a0))
+    for i in range(int(wd/3.5)): x_=rg_.uniform(-wd*.85,wd*.85); l_=rg_.uniform(.15,1)**1.6*hi*1.5; dr=np.maximum(dr,l_*np.exp(-((da-x_)/(1.1+rg_.random()*1.3))**2))
+    e_=np.minimum(wd*(1+(n1-.5)*.9)-np.abs(da),np.minimum((top_-ss)*-1+0-lo,0)*0+1e3); s_=top_-ss      # + = down the outside, - = inside
+    hi_=hi*.45*np.clip(1-(np.abs(da)/wd)**2,0,1)+dr; e_=np.minimum(e_,np.minimum(hi_*(1+(n2-.5)*.25)-s_,s_-lo)); mk=np.maximum(mk,e_+(n2-.5)*4.2+(n3-.5)*1.1)
+cv_=1/(1+np.exp(-np.clip(mk/.10,-40,40))); th__=np.clip(1-np.exp(-np.maximum(mk,0)/.9),0,1); cv2.imwrite(OUT+'_r.png',np.dstack([np.zeros_like(cv_),th__,cv_])[::-1].__mul__(65535).astype(np.uint16)); 
+t_=tin.t; sx_=t_.nodes.new('ShaderNodeUVMap'); im_=t_.nodes.new('ShaderNodeTexImage'); im_.image=bpy.data.images.load(OUT+'_r.png'); im_.image.colorspace_settings.name='Non-Color'; im_.interpolation='Cubic'; t_.links.new(sx_.outputs[0],im_.inputs[0]); sp_=t_.nodes.new('ShaderNodeSeparateColor'); t_.links.new(im_.outputs[0],sp_.inputs[0]); K_=sp_.outputs[0]
+nr,nc=len(prof),360; uv=can.data.uv_layers.new(name='UVMap'); vi=np.empty(len(can.data.loops),np.int32); can.data.loops.foreach_get('vertex_index',vi); col_=vi%nc; row_=vi//nc; uu=col_/nc; lp_=np.arange(len(vi))//4; mx_=np.zeros(lp_.max()+1); np.maximum.at(mx_,lp_,uu); uu=np.where((mx_[lp_]>.9)&(uu<.1),uu+1,uu); uv.data.foreach_set('uv',np.stack([uu,sl_[row_]/tot],-1).astype(np.float32).ravel())
+tin.set(Base_Color=tin.mix(K_,srgb('#d3d6d8'),srgb(COL)),Metallic=tin.math('SUBTRACT',1.0,K_),Roughness=tin.math('SUBTRACT',.20,tin.math('MULTIPLY',K_,.08)),Coat_Weight=tin.math('MULTIPLY',K_,.8),Coat_Roughness=.03); tin.bump(sp_.outputs[1],1.0,.0012)
 lab=Mat('label'); lab.set(Base_Color=srgb('#2d2a23'),Roughness=.4); lathe([(R+.4,8),(R+.4,Zt-14)],lab.m,name='label')
 # the paint: level, glossy, climbing a little at the wall, a slow fold where it was poured
 pm=Mat('paint'); pm.set(Base_Color=srgb(COL),Roughness=.10,Coat_Weight=float(E('PCOAT','.6')),Coat_Roughness=.015); lv=Zt-float(E('LEVEL','17')); n=700; g=np.linspace(-1,1,n); gx,gy=np.meshgrid(g,g); rr=np.hypot(gx,gy); q=np.minimum(1,1/np.maximum(rr,1e-6)*np.maximum(np.abs(gx),np.abs(gy))); X=gx*q*(R-3)/1000; Y=gy*q*(R-3)/1000; r_=np.hypot(X,Y)*1000; th_=np.arctan2(Y,X)
@@ -27,14 +57,9 @@ wv=(coat.fbm(n,n,330,2,5)-.5)*1.1+.30*np.sin(r_*.085+th_*1.0+coat.fbm(n,n,300,2,
 # paint on the rim, runs down the outside, and a few drops on the board
 def blob(x,y,z,rx,ry,hz,mat=pm.m,s=1.0):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=32,radius=1,location=(x,y,z)); o=bpy.context.object; o.scale=(rx,ry,hz); [setattr(p,'use_smooth',True) for p in o.data.polygons]; o.data.materials.append(mat); return o
-r=np.random.default_rng(4); parts=[]
-for a,w in((-62,24),(-28,10),(140,14)):
-    A=np.radians(np.linspace(a-w,a+w,60)); prof_=arc(R-.2,Zt-2.6,3.5,-70,200,20); P=[]
-    for t,aa in enumerate(A):
-        k=math.sin(math.pi*t/59)**.5; P.append([((R-.2+(p[0]-(R-.2))*(1+.0*k)*(.86+.18*k))/1000*math.cos(aa),(R-.2+(p[0]-(R-.2))*(.86+.18*k))/1000*math.sin(aa),(Zt-2.6+(p[1]-(Zt-2.6))*(.86+.18*k))/1000) for p in prof_])
-    parts.append(roller.grid_mesh('lip',np.array(P),pm.m))
+r=np.random.default_rng(4)
 x0,y0=pos(*V('AT','980,640')[:2]); rot=math.radians(float(E('TURN','20')))
-e=parent([o for o in bpy.data.objects if o.type=='MESH' and o!=pl],'canrig'); e.location=(x0,y0,0); e.rotation_euler=(0,0,rot)
+e=parent([o for o in bpy.data.objects if o.type=='MESH' and o!=pl and o.name!='sheet'],'canrig'); e.location=(x0,y0,ZS); e.rotation_euler=(0,0,rot)
 for dx,dy,rad in json.loads(E('DROPS','[[128,86,7],[150,60,3.2],[118,112,2.4]]')): blob(x0+dx/1000,y0-dy/1000,.0,rad/1000,rad/1000*.96,rad/1000*.32)
 photo.hdri(E('SKY','monochrome_studio_02'),float(E('SKYE','.45')),float(E('ROT','0')))
 # the room only shows in shiny things; everything matte gets an even light, so there is one shadow and not three

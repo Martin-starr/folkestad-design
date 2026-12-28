@@ -1,4 +1,4 @@
-8k ph:damp_beach_sand ph:aerial_beach_01
-16k hdri:ingwe_beach_morning
+4k ph:concrete_floor_02
+16k hdri:kloofendal_overcast_puresky
 4k ph:oak_veneer_01 model:wooden_ladder
 2k hdri:monochrome_studio_02

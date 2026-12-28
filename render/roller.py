@@ -23,9 +23,9 @@ def make(color='#2439d6',L=.23,R=.030,q=1.0,seed=3,handle='#26241f',wet=True):
     nz,nt=int(900*q),int(760*q); z=np.linspace(-L/2,L/2,nz); th=np.linspace(0,2*np.pi,nt,endpoint=False); ppm=nz/(L*1000); ppt=nt/(2*np.pi*R*1000)
     w=nt; big=np.concatenate([coat.band(nz,w+80,3.6*ppm,seed),],1); blend=np.linspace(0,1,80)[None,:]; b=big[:,:w].copy(); b[:,:80]=big[:,:80]*blend+big[:,w:w+80]*(1-blend)
     f2=coat.band(nz,w+80,1.7*ppm,seed+2); g=f2[:,:w].copy(); g[:,:80]=f2[:,:80]*blend+f2[:,w:w+80]*(1-blend)
-    n=.62*b+.38*g; edge=np.minimum(1,(L/2-np.abs(z))/.006)[:,None]**.5
-    r=R-.0035*(1-edge)+n*.0019*(.4+.6*edge); T,Zg=np.meshgrid(th,z); x=np.cos(T)*r; h=np.sin(T)*r+R*.965; h=np.maximum(h,.0006+.0004*n)
-    m=Mat('nap'); no=m.noise(420,3,.7); m.set(Base_Color=srgb(color),Roughness=.22 if wet else .8,Coat_Weight=1.0 if wet else 0,Coat_Roughness=.06); m.b.inputs['Subsurface Weight'].default_value=.0; m.bump(no,.25,.0008)
+    soak=coat.fbm(nz,w+80,26*ppm,3,seed+60); sk=soak[:,:w].copy(); sk[:,:80]=soak[:,:80]*blend+soak[:,w:w+80]*(1-blend); sk=coat.smooth(.46,.66,sk); lump=coat.band(nz,w+80,8.5*ppm,seed+7); lp=lump[:,:w].copy(); lp[:,:80]=lump[:,:80]*blend+lump[:,w:w+80]*(1-blend); n=(.62*b+.38*g)*(1-.62*sk)+lp*.42*sk; edge=np.minimum(1,(L/2-np.abs(z))/.006)[:,None]**.5
+    r=R-.0035*(1-edge)+n*.0019*(.4+.6*edge); T,Zg=np.meshgrid(th,z); x=np.cos(T)*r; r=r+(np.exp(-((L/2-np.abs(z)-.0045)/.0028)**2)*.0016*(.6+.5*np.sin(z*9000)))[:,None]; x=np.cos(T)*r; h=np.sin(T)*r+R*.965; h=np.maximum(h,.0006+.0004*n)
+    m=Mat('nap'); no=m.noise(420,3,.7); m.set(Base_Color=srgb(color),Roughness=.22 if wet else .8,Coat_Weight=1.0 if wet else 0,Coat_Roughness=.04); m.b.inputs['Subsurface Weight'].default_value=.0; m.bump(no,.25,.0008)
     o=grid_mesh('nap',np.stack([x,np.broadcast_to(Zg,x.shape),h],-1),m.m,True)
     cap=Mat('cap'); cap.set(Base_Color=srgb('#d9d6cf'),Roughness=.45); st=Mat('rod'); st.set(Base_Color=srgb('#c9ccce'),Metallic=1.0,Roughness=.22); st.bump(st.noise(300,2,.5),.05,.0005)
     parts=[o]

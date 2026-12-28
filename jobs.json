@@ -1,34 +1,26 @@
 [
  {
-  "n": "beach-d",
-  "c": "Q=1 python plate.py $PWD/plate EN && SKYRES=16k SKYSAT=.6 SKYE=.95 S=1.6 SPP=96 GRID=.7 TEX=$PWD/plate OUT=../out/beach-d python beach.py"
- },
- {
-  "n": "beach-p",
-  "c": "Q=1 python plate.py $PWD/platep EN P && PORTRAIT=1 SKYRES=16k SKYSAT=.6 SKYE=.95 HOR=.59 S=1.25 SPP=96 GRID=.8 TEX=$PWD/platep OUT=../out/beach-p python beach.py"
- },
- {
   "n": "roller-d",
-  "c": "VIEW='Khronos PBR Neutral' LOOK=None S=1.6 SPP=72 VW=1.5623 EXP=.42 COL='#2f45e0' THIN='#4a5cf0' OUT=../out/roller-d PASS=\"$(python pass_d.py)\" SPAT='[[1010,845,190,150,4],[1200,620,120,60,7]]' ROLL=993.8,844,0 WIN=-2.4,2.0,1.5,3.0,2.0,46 REF=.2,1.05,3.4,3.4,1.5,1.9 SKYE=.75 python flat.py"
- },
- {
-  "n": "roller-d-white",
-  "c": "VIEW='Khronos PBR Neutral' LOOK=None S=1.6 SPP=48 VW=1.5623 EXP=.36 COL='#f6f2ea' THIN='#f6f2ea' OUT=../out/roller-d-white PASS=\"$(python pass_d.py)\" WIN=-2.4,2.0,1.5,3.0,2.0,46 REF=.2,1.05,3.4,3.4,1.5,1.9 SKYE=.75 python flat.py"
+  "c": "python shots.py roller-d 0.208 SPP=4 OUT=../out/roller-d Q=0.3 SKYRES=16k"
  },
  {
   "n": "roller-p",
-  "c": "VIEW='Khronos PBR Neutral' LOOK=None PORTRAIT=1 S=1.25 SPP=72 VW=.45195 EXP=.42 COL='#2f45e0' THIN='#4a5cf0' OLD=$PWD/old/old-p.png OUT=../out/roller-p PASS=\"$(python pass_p.py)\" SPAT='[[339,700,120,110,4]]' ROLL=339.3,680.8,-90 FLIP=-1 WIN=-1.4,1.6,1.3,2.0,1.4,34 REF=.1,.75,2.2,1.0,.9,1.8 SKYE=.75 python flat.py"
- },
- {
-  "n": "roller-p-white",
-  "c": "VIEW='Khronos PBR Neutral' LOOK=None PORTRAIT=1 S=1.25 SPP=48 VW=.45195 EXP=.36 COL='#f6f2ea' THIN='#f6f2ea' OLD=$PWD/old/old-p.png OUT=../out/roller-p-white PASS=\"$(python pass_p.py)\" WIN=-1.4,1.6,1.3,2.0,1.4,34 REF=.1,.75,2.2,1.0,.9,1.8 SKYE=.75 python flat.py"
+  "c": "python shots.py roller-p 0.163 SPP=4 OUT=../out/roller-p Q=0.3 SKYRES=16k"
  },
  {
   "n": "can-d",
-  "c": "VIEW='Khronos PBR Neutral' LOOK=None SKYE=6 ROT=120 SUN=1.6 FILL=.62 EXP=.28 KEY=-3.0,2.0,1.6,1.8,1.8,5 SOFT=1.6 CANH=70 WALL='#f8f4ed' FOLD=.035 S=1.6 SPP=96 WINDOW=.10,.05,1.12,.80 AT=1099,592 REF=-.05,.06,.13,.19,30 OUT=../out/can-d python can.py"
+  "c": "python shots.py can-d 0.208 SPP=4 OUT=../out/can-d Q=0.3 SKYRES=16k"
  },
  {
   "n": "can-p",
-  "c": "VIEW='Khronos PBR Neutral' LOOK=None SKYE=6 ROT=120 SUN=1.6 FILL=.62 EXP=.28 KEY=-3.0,2.0,1.6,1.8,1.8,5 SOFT=1.6 CANH=70 WALL='#f8f4ed' FOLD=.035 PORTRAIT=1 S=1.25 SPP=96 VW=.2387 CAMZ=1.7 WINDOW=.02,.02,.38,.42 NX=2 AT=238,482 REF=-.03,.045,.09,.12,30 DROPS='[[74,-96,4],[86,-84,2.0]]' OUT=../out/can-p python can.py"
+  "c": "python shots.py can-p 0.163 SPP=4 OUT=../out/can-p Q=0.3 SKYRES=16k"
+ },
+ {
+  "n": "quay-d",
+  "c": "python shots.py quay-d 0.208 SPP=4 OUT=../out/quay-d Q=0.3 SKYRES=16k"
+ },
+ {
+  "n": "quay-p",
+  "c": "python shots.py quay-p 0.163 SPP=4 OUT=../out/quay-p Q=0.3 SKYRES=16k"
  }
 ]

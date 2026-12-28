@@ -1,0 +1,108 @@
+"""The old company sign on the quay, half painted. S=1 is 2400x1500, PORTRAIT=1 the phone. The lens is shifted sideways: the face stays a perfect rectangle, so the page can lie on it, and the side of the sign still shows."""
+import sys,os,math,time,ast; E=os.environ.get; sys.path.insert(0,os.path.expanduser('~/studio/render')); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import numpy as np, cv2, bpy, coat, roller
+from studio import *
+import photo
+from mathutils import Vector,Matrix
+S=float(E('S','.3')); SPP=int(E('SPP','24')); POR=int(E('PORTRAIT','0')); OUT=E('OUT','/tmp/quay'); MATS=photo.MATS; V=lambda k,d:[float(v) for v in E(k,d).split(',')]; F=lambda k,d:float(E(k,str(d)))
+W,H=(1240,2688) if POR else (2400,1500); W,H=int(W*S),int(H*S); CSSW=393 if POR else 1440
+sc=reset(W,H,SPP,'AgX',0.0); sc.render.film_transparent=False; c_=sc.cycles; c_.max_bounces=8; c_.transparent_max_bounces=10
+photo.look('AgX','None',F('EXP',.0)); sc.view_settings.view_transform=E('VIEW','Khronos PBR Neutral')
+# ---------------------------------------------------------------- lens
+PW,PH=(2.05,2.95) if POR else (5.6,2.9); LEG=F('LEG',.36); DEP=F('DEPTH',.24 if not POR else .16); DIST=F('DIST',15 if not POR else 9); EYE=F('EYE',.9); SW=F('SW',1084 if not POR else 353); TOP=F('TOPY',72 if not POR else 92); CX=F('CX',-5.0 if not POR else -2.3); OFF=F('OFFX',0)
+k=W/CSSW; f=SW/PW*DIST*k; gy=(TOP+(PH+LEG)*SW/PW)*k; HOR=(gy-EYE*f/DIST)/H; cam=bpy.data.cameras.new('c'); cam.sensor_width=36; cam.sensor_fit='HORIZONTAL'; cam.lens=f/W*36; co=bpy.data.objects.new('c',cam); co.location=(CX,-DIST,EYE); co.rotation_euler=(math.radians(90),0,0); bpy.context.collection.objects.link(co); sc.camera=co; cam.clip_end=20000; cam.shift_y=(HOR-.5)*H/W; SHX=(-CX*f/DIST-OFF*k)/W; cam.shift_x=SHX
+def px(x,y,z): d=y+DIST; return (W*(.5-SHX)+(x-CX)*f/d)/k,(H*HOR-(z-EYE)*f/d)/k
+def world_at(cx,cy): d=EYE*f/((cy*k)-H*HOR); return CX+((cx*k)-W*(.5-SHX))*d/f, d-DIST      # where on the ground a css pixel is
+print('SIGN css',[round(v,1) for v in(*px(-PW/2,0,LEG+PH),*px(PW/2,0,LEG))],'horizon',round(HOR*H/k),'ground',round(gy/k),'foot of frame',[round(v,1) for v in world_at(0,H/k)],flush=True)
+def cbox(x,y,z,a,d,h,mat=None,bv=.02): return box(x-a/2,y-d/2,z-h/2,a,d,h,mat,bv)
+# ---------------------------------------------------------------- the sign
+def rrect(w,h,r,n=8):
+    p=[]
+    for cx,cz,a0 in((w/2-r,h-r,0),(-w/2+r,h-r,90),(-w/2+r,r,180),(w/2-r,r,270)): p+=[(cx+r*math.cos(math.radians(a0+90*i/n)),cz+r*math.sin(math.radians(a0+90*i/n))) for i in range(n+1)]
+    return p
+def slab(name,w,h,r,d,bev):
+    cu=bpy.data.curves.new(name,'CURVE'); cu.dimensions='2D'; cu.fill_mode='BOTH'; cu.extrude=d/2-bev; cu.bevel_depth=bev; cu.bevel_resolution=3; p=rrect(w-2*bev,h-2*bev,r); s=cu.splines.new('POLY'); s.points.add(len(p)-1); s.use_cyclic_u=True
+    for q,(x,z) in zip(s.points,p): q.co=(x,z+bev,0,1)
+    o=bpy.data.objects.new(name,cu); bpy.context.collection.objects.link(o); bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.object.convert(target='MESH'); o=bpy.context.object; o.rotation_euler=(math.radians(90),0,0); return o
+pl=slab('sign',PW,PH,.018,DEP,.007); pl.location=(0,DEP/2,LEG); tex=E('TEX','/tmp/sg'); m=Mat('paint'); t=m.t; sep=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(m.c.outputs['Object'],sep.inputs[0]); cmb=t.nodes.new('ShaderNodeCombineXYZ'); t.links.new(m.math('ADD',m.math('DIVIDE',sep.outputs[0],PW),.5),cmb.inputs[0]); t.links.new(m.math('DIVIDE',sep.outputs[1],PH),cmb.inputs[1])
+def img(f_,col): i=t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f_); i.image.colorspace_settings.name='sRGB' if col else 'Non-Color'; i.extension='EXTEND'; i.interpolation='Cubic'; t.links.new(cmb.outputs[0],i.inputs[0]); return i.outputs[0]
+q=t.nodes.new('ShaderNodeSeparateColor'); t.links.new(img(tex+'_d.png',0),q.inputs[0]); m.set(Base_Color=img(tex+'_c.png',1),Roughness=q.outputs[0],Coat_Weight=m.math('MULTIPLY',q.outputs[1],F('COAT',.5)),Coat_Roughness=.08); m.b.inputs['Specular IOR Level'].default_value=F('SPEC',.35); m.bump(q.outputs[2],1.0,F('BUMP',.004)); pl.data.materials.clear(); pl.data.materials.append(m.m)
+gv=Mat('galv'); gv.set(Base_Color=srgb(E('GALV','#a9adad')),Metallic=.75,Roughness=.46); g2=Mat('galv2'); g2.set(Base_Color=srgb('#8d9090'),Metallic=.8,Roughness=.5); LX=PW*.34
+for x in(-LX,LX):
+    cbox(x,DEP/2,LEG/2+.2,.12 if not POR else .09,.12 if not POR else .09,LEG+.4,gv.m,.008); cbox(x,DEP/2,.018,.30 if not POR else .22,.30 if not POR else .22,.020,g2.m,.003)
+    for a in(-1,1):
+        for b in(-1,1): u=(.11 if not POR else .08); cyl((x+a*u,DEP/2+b*u,.030),.011,.034,g2.m,(0,0,0),6,.001)
+# ---------------------------------------------------------------- ground helpers
+def tileimg(p): a=cv2.imread(p,cv2.IMREAD_UNCHANGED); a=a if a.ndim==2 else a[...,0]; return a.astype(np.float32)/(65535 if a.dtype==np.uint16 else 255)
+def samp(a,x,y,scale,rot=0): n=a.shape[0]; c,s=math.cos(rot),math.sin(rot); return cv2.remap(a,(((x*c-y*s)/scale)%1.0*n).astype(np.float32),(((x*s+y*c)/scale)%1.0*n).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
+def vn(x,y,sc_,seed): r=np.random.default_rng(seed); a=r.random((256,256),np.float32); a=np.pad(a,((0,4),(0,4)),'wrap'); return cv2.remap(a,((x/sc_)%256).astype(np.float32),((y/sc_)%256).astype(np.float32),cv2.INTER_CUBIC)
+def fb(x,y,s,seed,o=4): return sum(vn(x+7*i,y-5*i,s/2**i,seed+i)*.5**i for i in range(o))/sum(.5**i for i in range(o))
+def persp(q,near,far,h): y0,y1=h*f/far,h*f/near; rows=int((y1-y0)*q)+2; cols=int(W*1.24*q); ys=np.linspace(y0,y1,rows); d=h*f/ys; xs=np.linspace(SHX-.62,SHX+.62,cols)*W/f; return (xs[None,:]*d[:,None]).astype(np.float32)+CX,(d[:,None]*np.ones_like(xs)[None,:]).astype(np.float32)-DIST
+def surf(name,X,Y,Z,mat,att=None):
+    rows,cols=X.shape; v=np.stack([X,Y,Z],-1).reshape(-1,3).astype(np.float32); idx=np.arange(rows*cols).reshape(rows,cols); fc=np.stack([idx[:-1,:-1],idx[1:,:-1],idx[1:,1:],idx[:-1,1:]],-1).reshape(-1,4); me=bpy.data.meshes.new(name); me.vertices.add(len(v)); me.vertices.foreach_set('co',v.ravel()); me.loops.add(fc.size); me.loops.foreach_set('vertex_index',fc.ravel()); me.polygons.add(len(fc)); me.polygons.foreach_set('loop_start',np.arange(0,fc.size,4)); me.polygons.foreach_set('loop_total',np.full(len(fc),4)); me.polygons.foreach_set('use_smooth',np.ones(len(fc),bool)); me.update()
+    for k_,a in(att or {}).items(): b=me.attributes.new(k_,'FLOAT','POINT'); b.data.foreach_set('value',a.astype(np.float32).ravel())
+    o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o); me.materials.append(mat); return o
+# ---------------------------------------------------------------- the quay: poured concrete, joints, a big puddle in front of the sign
+G=F('GRID',1.0); KY=F('KERB',4.6); near=EYE*f/(H*(1-HOR)*1.05); X,Y=persp(G,near,KY+DIST+.2,EYE); CN=E('CONC','concrete_floor_02'); CS=F('CSC',3.0); disp=tileimg(f'{MATS}/ph_{CN}/{CN}_Displacement.jpg'); JX,JY=F('JX',3.6),F('JY',3.4); jx0,jy0=F('JX0',.9),F('JY0',1.35)
+gx=np.abs(((X-jx0)/JX+.5)%1-.5)*JX; gyj=np.abs(((Y-jy0)/JY+.5)%1-.5)*JY; ix=np.floor((X-jx0)/JX).astype(int); iy=np.floor((Y-jy0)/JY).astype(int); rs=np.random.default_rng(3).random((64,64,3)); sl=rs[ix%64,iy%64]
+jw=.008+.004*vn(X,Y,.11,9); jd=np.minimum(gx,gyj)+(vn(X,Y,.035,19)-.5)*.010; joint=1/(1+np.exp(np.clip((jd-jw)/.0022,-40,40)))
+Z=(sl[...,0]-.5)*.010+(sl[...,1]-.5)*.006*((X-jx0)/JX%1-.5)+(fb(X,Y,2.6,5)-.5)*F('ROLLZ',.030)+(samp(disp,X,Y,CS,.3)-.5)*F('CDISP',.007)+F('DRY',.0075)
+a=V('PUD','-.35,-3.1,3.3,2.9,.030' if not POR else '0,-2.2,1.5,2.0,.026'); u=np.maximum(np.abs(X-a[0]+(fb(X,Y,1.4,33)-.5)*1.5)-a[2]*.62,0)/(a[2]*.42); v_=np.maximum(np.abs(Y-a[1]+(fb(X,Y,1.1,43)-.5)*1.3)-a[3]*.62,0)/(a[3]*.42); Z-=a[4]*np.exp(-(u*u+v_*v_)); Z-=joint*.016
+wet=np.clip(1-Z/F('WETZ',.012),0,1)**.8; sm=Mat('conc'); ge=sm.t.nodes.new('ShaderNodeNewGeometry'); mp=sm.t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/CS,)*3; mp.inputs['Rotation'].default_value=(0,0,.3); sm.t.links.new(ge.outputs['Position'],mp.inputs[0])
+def simg(p,col): i=sm.t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(p,check_existing=True); i.image.colorspace_settings.name='sRGB' if col else 'Non-Color'; sm.t.links.new(mp.outputs[0],i.inputs[0]); return i.outputs[0]
+wa=sm.t.nodes.new('ShaderNodeAttribute'); wa.attribute_name='wet'; w=wa.outputs['Fac']; ja=sm.t.nodes.new('ShaderNodeAttribute'); ja.attribute_name='joint'; hv=sm.t.nodes.new('ShaderNodeHueSaturation'); hv.inputs['Saturation'].default_value=F('CSAT',.45); hv.inputs['Value'].default_value=F('CVAL',1.5); sm.t.links.new(simg(f'{MATS}/ph_{CN}/{CN}_Color.jpg',1),hv.inputs['Color'])
+dk=sm.t.nodes.new('ShaderNodeMix'); dk.data_type='RGBA'; dk.blend_type='MULTIPLY'; sm.t.links.new(w,dk.inputs[0]); sm.t.links.new(hv.outputs[0],dk.inputs[6]); dk.inputs[7].default_value=(.36,.355,.35,1); jk=sm.t.nodes.new('ShaderNodeMix'); jk.data_type='RGBA'; jk.blend_type='MULTIPLY'; sm.t.links.new(ja.outputs['Fac'],jk.inputs[0]); sm.t.links.new(dk.outputs[2],jk.inputs[6]); jk.inputs[7].default_value=(.22,.21,.20,1)
+sm.set(Base_Color=jk.outputs[2],Roughness=sm.math('SUBTRACT',.78,sm.math('MULTIPLY',w,.50)),Coat_Weight=sm.math('MULTIPLY',w,.7),Coat_Roughness=.16); sm.bump(simg(f'{MATS}/ph_{CN}/{CN}_Displacement.jpg',0),.6,.004); surf('quay',X,Y,Z,sm.m,{'wet':wet,'joint':joint})
+def watermat(name,rough,scale,strength,dist,refl,tint):
+    wm=bpy.data.materials.new(name); wm.use_nodes=True; t=wm.node_tree; N=t.nodes; N.clear(); out=N.new('ShaderNodeOutputMaterial'); gl=N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=rough; tr=N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(*srgb(tint),1); fr=N.new('ShaderNodeFresnel'); fr.inputs[0].default_value=1.34; mx=N.new('ShaderNodeMixShader'); no=N.new('ShaderNodeTexNoise'); tc=N.new('ShaderNodeTexCoord'); mpw=N.new('ShaderNodeMapping'); mpw.inputs['Scale'].default_value=scale; t.links.new(tc.outputs['Object'],mpw.inputs[0]); t.links.new(mpw.outputs[0],no.inputs[0]); no.inputs['Detail'].default_value=1; bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=strength; bu.inputs['Distance'].default_value=dist; t.links.new(no.outputs[0],bu.inputs['Height']); t.links.new(bu.outputs[0],gl.inputs['Normal']); t.links.new(bu.outputs[0],fr.inputs['Normal'])
+    fm=N.new('ShaderNodeMath'); fm.operation='MULTIPLY'; fm.use_clamp=True; fm.inputs[1].default_value=refl; t.links.new(fr.outputs[0],fm.inputs[0]); t.links.new(fm.outputs[0],mx.inputs[0]); t.links.new(tr.outputs[0],mx.inputs[1]); t.links.new(gl.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],out.inputs[0]); return wm
+bpy.ops.mesh.primitive_plane_add(size=1,location=(0,(KY-DIST)/2,0)); q=bpy.context.object; q.name='puddle'; q.scale=(80,KY+DIST,1); q.data.materials.append(watermat('pud',F('GLR',.012),(2.2,2.8,3),F('RIPPLE',.010),.01,F('REFL',1.45),'#dfe3e0')); q.visible_shadow=False
+# ---------------------------------------------------------------- kerb, bollard, sea, land, a ship
+km=Mat('kerb'); km.set(Base_Color=srgb(E('KERBC','#a9a69d')),Roughness=.75); kn=km.noise(3,6) if hasattr(km,'noise') else None
+for i in range(-3,12): x0=CX+i*3.0-.4; cbox(x0+1.5,KY+.2,.13,2.985,.40,.30,km.m,.018)
+wl=Mat('wall'); wl.set(Base_Color=srgb('#5b5a55'),Roughness=.9); cbox(0,KY+.36,-1.2,200,.12,2.2,wl.m,.0)
+iron=Mat('iron'); iron.set(Base_Color=srgb(E('IRON','#2b2a28')),Roughness=.48,Metallic=.2)
+def lathe(name,prof,mat,loc,n=96):
+    a=np.linspace(0,2*np.pi,n,endpoint=False); v=[(r*math.cos(t_),r*math.sin(t_),z) for r,z in prof for t_ in a]; fc=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(prof)-1) for j in range(n)]; o=mesh(name,v,fc,mat); o.location=loc
+    for p in o.data.polygons: p.use_smooth=True
+    return o
+bx,by=V('BOLL','-2.98,3.55' if not POR else '1.9,3.4'); lathe('bollard',[(0,.0),(.30,.0),(.30,.035),(.285,.05),(.20,.06),(.165,.09),(.155,.16),(.155,.27),(.17,.32),(.215,.36),(.25,.40),(.262,.435),(.25,.47),(.20,.50),(.10,.52),(0,.525)],iron.m,(bx,by,.01))
+SEA=-1.7; Xs,Ys=persp(F('SGRID',.7),KY+DIST+.55,9000,EYE-SEA); dd=Ys+DIST; amp=1/(1+(dd/260)**1.2); Zs=SEA+((fb(Xs*.55+Ys*.12,Ys,2.2,51,3)-.5)*.16+(fb(Xs*.4,Ys,9,61,3)-.5)*.34)*F('WAVES',1)*np.clip(amp+.25,0,1); sw=Mat('sea'); cd=sw.t.nodes.new('ShaderNodeCameraData'); hz=sw.math('SUBTRACT',1.0,sw.math('POWER',2.718,sw.math('DIVIDE',cd.outputs['View Distance'],-F('HAZE',2600)))); ns=sw.t.nodes.new('ShaderNodeTexNoise'); mps=sw.t.nodes.new('ShaderNodeMapping'); mps.inputs['Scale'].default_value=(.7,1.9,1); sw.t.links.new(sw.c.outputs['Object'],mps.inputs[0]); sw.t.links.new(mps.outputs[0],ns.inputs[0]); ns.inputs['Detail'].default_value=4
+sw.set(Base_Color=srgb(E('SEAC','#54707c')),Roughness=.16); sw.bump(ns.outputs[0],.5,.12); AIRC=E('AIRC','#dfe5e8')
+def hazed(M,amount):      # lay the air over a material
+    t=M.t; out=[n for n in t.nodes if n.type=='OUTPUT_MATERIAL'][0]; em=t.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value=(*srgb(AIRC),1); em.inputs[1].default_value=F('AIRE',.85); mi=t.nodes.new('ShaderNodeMixShader'); src=out.inputs[0].links[0].from_socket; t.links.new(src,mi.inputs[1]); t.links.new(em.outputs[0],mi.inputs[2])
+    if isinstance(amount,(int,float)): mi.inputs[0].default_value=amount
+    else: t.links.new(amount,mi.inputs[0])
+    t.links.new(mi.outputs[0],out.inputs[0])
+hazed(sw,hz); surf('sea',Xs,Ys,Zs,sw.m)
+def land(d,base,amp_,seed,haze,col):
+    xs=np.linspace(SHX-.62,SHX+.62,700)*W/f*d+CX; r=fb(xs[None,:].astype(np.float32),np.full((1,700),seed*9.,np.float32),d*.16,seed,5)[0]; hh=np.maximum(0,base+(r-.5)*2*amp_); lm=Mat('land'); lm.set(Base_Color=srgb(col),Roughness=1); hazed(lm,haze); v=[(x,d-DIST,SEA-3) for x in xs]+[(x,d-DIST,SEA+h_) for x,h_ in zip(xs,hh)]; mesh('land',v,[(i,i+1,701+i,700+i) for i in range(699)],lm.m)
+if E('LAND','1')=='1': land(8000,F('LANDH',26),40,4,.80,'#51605f'); land(5200,F('LANDH2',4),22,9,.66,'#46534f')
+def ship(css,d,L=78,haze=.45):
+    x0=CX+((css*k)-W*(.5-SHX))*d/f; y=d-DIST; hu=Mat('hull'); hu.set(Base_Color=srgb(E('HULL','#8c2f22')),Roughness=.6); wh=Mat('white'); wh.set(Base_Color=srgb('#e9e7e0'),Roughness=.6); dkm=Mat('glassy'); dkm.set(Base_Color=srgb('#23282b'),Roughness=.3)
+    for M in(hu,wh,dkm): hazed(M,haze)
+    z=SEA; o=L/2; pr=[(-o,z-1),(o-5,z-1),(o+1,z+9.5),(o-20,z+9.5),(o-22,z+5.4),(-o+1,z+5.0),(-o-.5,z+3)]; v=[(x0+a_,y-8,b_) for a_,b_ in pr]+[(x0+a_,y+8,b_) for a_,b_ in pr]; n=len(pr); mesh('hull',v,[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],hu.m)
+    for a_,b_,w_,h_,M in((o-13,9.5,17,4,wh),(o-13.5,13.5,15,3.6,wh),(o-13.5,17.1,12,3.4,wh),(o-13,18.6,12.4,1.5,dkm),(o-20,14,3,9,wh),(o-15,24,.5,9,wh),(o-15,22,4,.4,wh),(-o+14,6.2,20,2.4,wh),(-o+34,5.8,9,2.0,hu)): cbox(x0+a_,y,z+b_+h_/2,w_,13 if w_>1 else .5,h_,M.m,.0)
+if E('SHIP','1')=='1': ship(F('SHIPX',86 if not POR else 60),F('SHIPD',1900 if not POR else 1500))
+# ---------------------------------------------------------------- somebody works here
+def ladder(x,y,rot,h):
+    b4=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{MATS}/m_wooden_ladder/wooden_ladder.gltf'); new=[o for o in bpy.data.objects if o not in b4]; ms=[o for o in new if o.type=='MESH']; bpy.context.view_layer.update(); zs=[(o.matrix_world@Vector(c)).z for o in ms for c in o.bound_box]; kk=h/(max(zs)-min(zs)); e=bpy.data.objects.new('ladder',None); bpy.context.collection.objects.link(e)
+    for o in new:
+        if o.parent is None: o.parent=e
+    e.scale=(kk,kk,kk); e.location=(x,y,-min(zs)*kk+.002); e.rotation_euler=(0,0,math.radians(rot)); return e
+def paintcan(x,y,z,R=.085,Hh=.19):
+    tin=Mat('tin'); tin.set(Base_Color=srgb('#cfd2d3'),Metallic=1.0,Roughness=.24); lb=Mat('lab'); lb.set(Base_Color=srgb('#efeadf'),Roughness=.5); pn=Mat('pn'); pn.set(Base_Color=srgb(E('COL','#2f45e0')),Roughness=.14,Coat_Weight=1.0,Coat_Roughness=.03); cyl((x,y,z+Hh/2),R,Hh,tin.m,(0,0,0),96,.003); cyl((x,y,z+Hh*.47),R+.0008,Hh*.70,lb.m,(0,0,0),96,0)
+    a=np.linspace(0,2*np.pi,160,endpoint=False); u=np.linspace(0,1,30); ln=.030+.055*np.maximum(0,np.sin(a*3+1))**3+.05*np.maximum(0,np.sin(a*7+2.2))**8; A,U=np.meshgrid(a,u); r_=R+.0035-.001*U; roller.grid_mesh('runs',np.stack([x+np.cos(A)*r_,y+np.sin(A)*r_,z+Hh+.004-U*ln[None,:]],-1),pn.m,True); cyl((x,y,z+Hh-.004),R*1.02,.014,pn.m,(0,0,0),96,.003)
+    wire=Mat('wire'); wire.set(Base_Color=srgb('#b9bcbd'),Metallic=1.0,Roughness=.3); th_=np.linspace(0,np.pi,40); roller.tube([(x+math.cos(t_)*R*1.05,y-.045*math.sin(t_),z+Hh*.86-.07*math.sin(t_)) for t_ in th_],.0022,wire.m)
+if E('LADDER','1')=='1': lx,ly,lr,lh=V('LAD','2.80,-.50,-62,1.60' if not POR else '1.12,-.45,-62,1.2'); ladder(lx,ly,lr,lh); paintcan(lx+F('CANX',-.02),ly+F('CANY',0),lh+.004)
+if E('POLE','1')=='1':
+    a=V('POLEAT','.775,1.80,-1.15,-.40' if not POR else '.86,1.165,-.95,-.150')      # x, height on the sign, how far out the foot stands, sideways lean
+    r=roller.make(E('COL','#2f45e0'),L=.23,q=.8,handle='#26241f'); top=Vector((a[0],-.031,a[1])); foot=Vector((a[0]+a[3],a[2],.004)); al=Mat('pole'); al.set(Base_Color=srgb('#c9b38c'),Roughness=.5); d=(foot-top); ln=d.length
+    X_=d.normalized(); Y_=Vector((0,-1,0)).cross(X_).normalized(); Z_=X_.cross(Y_); r.matrix_world=Matrix(((X_.x,Y_.x,Z_.x,top.x),(X_.y,Y_.y,Z_.y,top.y),(X_.z,Y_.z,Z_.z,top.z),(0,0,0,1))); p0=top+X_*.30+Z_*.066; p1=p0+X_*(ln-.30); roller.tube([tuple(p0),tuple(p1)],.013,al.m)
+# ---------------------------------------------------------------- light
+photo.hdri(E('SKY','kloofendal_overcast_puresky'),F('SKYE',1.0),F('ROT',0),E('SKYRES','2k'))
+_n=sc.world.node_tree; _bg=[q for q in _n.nodes if q.type=='BACKGROUND'][0]; _en=[q for q in _n.nodes if q.type=='TEX_ENVIRONMENT'][0]; _h=_n.nodes.new('ShaderNodeHueSaturation'); _h.inputs['Saturation'].default_value=F('SKYSAT',.6); _m=_n.nodes.new('ShaderNodeMix'); _m.data_type='RGBA'; _m.blend_type='MULTIPLY'; _m.inputs[0].default_value=1; _m.inputs[7].default_value=(*V('WARM','1.03,1.0,.97'),1); _n.links.new(_en.outputs[0],_h.inputs['Color']); _n.links.new(_h.outputs[0],_m.inputs[6]); _n.links.new(_m.outputs[2],_bg.inputs[0])
+if F('SUN',1.6)>0:
+    l=bpy.data.lights.new('sun','SUN'); l.energy=F('SUN',1.6); l.angle=math.radians(F('SOFT',4)); l.color=(1,.94,.86); so=bpy.data.objects.new('sun',l); az,el=math.radians(F('AZ',-140)),math.radians(F('EL',34)); d=Vector((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el))); so.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(so)
+if E('TILE'): a=V('TILE',''); sc.render.use_border=True; sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x=a[0],a[2]; sc.render.border_min_y,sc.render.border_max_y=1-a[3],1-a[1]
+t0=time.time(); render(OUT+'.png'); print(OUT,W,H,round(time.time()-t0),'s')

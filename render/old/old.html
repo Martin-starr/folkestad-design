@@ -1,0 +1,58 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0}
+body{--u:1vw;width:100vw;height:100vh;overflow:hidden;background:#efe6c4;font-family:"Times New Roman","Liberation Serif",Times,serif;color:#1b1712;font-size:calc(1.36*var(--u))}
+body.p{--u:2.5vw}
+.top{position:relative;background:linear-gradient(#24407e,#5f86c4);border-bottom:calc(.35*var(--u)) ridge #d8d2bd;padding:calc(1.5*var(--u)) 0 calc(1.2*var(--u));text-align:center}
+.top h1{margin:0;font:italic 700 calc(4.4*var(--u))/1.05 "Times New Roman","Liberation Serif",serif;color:#ffe14a;text-shadow:calc(.22*var(--u)) calc(.22*var(--u)) 0 #14224a}
+.top p{margin:calc(.5*var(--u)) 0 0;color:#fff;font:700 calc(1.45*var(--u))/1.2 Arial,"Liberation Sans",sans-serif;letter-spacing:.02em}
+.nav{display:flex;justify-content:center;gap:calc(.5*var(--u));background:#c9c3ae;border-bottom:calc(.2*var(--u)) solid #8e8a7b;padding:calc(.55*var(--u))}
+.nav b{background:#d9d4c3;border:calc(.22*var(--u)) outset #f4f0e2;padding:calc(.35*var(--u)) calc(1.25*var(--u));color:#1a2fbf;text-decoration:underline;font:700 calc(1.25*var(--u))/1.2 Arial,"Liberation Sans",sans-serif}
+.w{display:grid;grid-template-columns:calc(20*var(--u)) 1fr;height:100%}
+.p .w{grid-template-columns:1fr}.p .side{display:none}
+.rc{position:absolute;right:calc(2.2*var(--u));top:calc(41.2*var(--u));width:calc(27*var(--u));text-align:center}.rc>*{margin:0 auto calc(1.15*var(--u))}
+.rc .bt{display:inline-block;font-size:calc(2.3*var(--u))}.rc .uc span{font-size:calc(1.9*var(--u))}.rc .vis{display:flex;gap:calc(1*var(--u));align-items:center;justify-content:center}.rc .ct{font-size:calc(2.6*var(--u))}
+.side{background:#dcd6be;border-right:calc(.3*var(--u)) ridge #cfc8ae;padding:calc(1.2*var(--u))}
+.side h3{margin:0 0 calc(.7*var(--u));background:#24407e;color:#fff;font:700 calc(1.25*var(--u))/1.5 Arial,"Liberation Sans",sans-serif;padding:calc(.2*var(--u)) calc(.6*var(--u))}
+.side a{display:block;margin:0 0 calc(.62*var(--u));color:#1a2fbf;text-decoration:underline;line-height:1.2}.side a i{color:#c22020;font:700 calc(1*var(--u))/1 Arial,"Liberation Sans",sans-serif;font-style:normal}
+.m{padding:calc(1.6*var(--u)) calc(2.2*var(--u))}
+.m h2{margin:0 0 calc(1.1*var(--u));text-align:center;color:#a61f1f;font:700 calc(2.8*var(--u))/1.1 "Times New Roman","Liberation Serif",serif}
+.m p{margin:0 0 calc(1.1*var(--u));text-align:justify;line-height:1.36}
+.m hr{border:0;height:calc(.5*var(--u));background:repeating-linear-gradient(90deg,#c22020 0 calc(1.4*var(--u)),#ffe14a 0 calc(2.8*var(--u)),#24407e 0 calc(4.2*var(--u)));margin:calc(1.4*var(--u)) 0}
+.pic{float:right;width:calc(27*var(--u));margin:0 0 calc(1*var(--u)) calc(1.8*var(--u));border:calc(.45*var(--u)) ridge #b9b29a;background:#bcd0da;aspect-ratio:4/3;position:relative;overflow:hidden}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pic+em{display:none}
+.row{display:flex;gap:calc(1.4*var(--u));align-items:center;justify-content:center;margin-top:calc(1.2*var(--u))}
+.bt{background:#ffe14a;border:calc(.35*var(--u)) outset #fff3a8;color:#a61f1f;font:700 calc(1.7*var(--u))/1.1 Arial,"Liberation Sans",sans-serif;padding:calc(.7*var(--u)) calc(1.6*var(--u))}
+.uc{background:repeating-linear-gradient(-45deg,#111 0 calc(1.1*var(--u)),#f3c21a 0 calc(2.2*var(--u)));padding:calc(.6*var(--u));}.uc span{display:block;background:#fff;color:#111;font:700 calc(1.3*var(--u))/1.2 Arial,"Liberation Sans",sans-serif;padding:calc(.4*var(--u)) calc(1*var(--u))}
+.ct{background:#111;color:#58ff5a;font:700 calc(1.9*var(--u))/1 "Courier New","Liberation Mono",monospace;padding:calc(.4*var(--u)) calc(.6*var(--u));letter-spacing:.16em;border:calc(.3*var(--u)) inset #999}
+body{position:relative}.fo{position:absolute;left:0;right:0;bottom:0;background:#c9c3ae;border-top:calc(.2*var(--u)) solid #8e8a7b;text-align:center;padding:calc(.6*var(--u));font-size:calc(1.1*var(--u))}
+
+.p .top h1{font-size:calc(5.6*var(--u));white-space:nowrap}.p .top p{font-size:calc(2*var(--u))}
+.p .nav b{font-size:calc(1.7*var(--u));padding:calc(.4*var(--u)) calc(.8*var(--u))}.p .nav b:nth-child(n+5){display:none}
+.p .m{font-size:calc(1.75*var(--u))}.p .m h2{font-size:calc(3.4*var(--u))}.p .m p{width:auto!important}.p .m p:nth-of-type(n+3),.p .m hr{display:none}.p .pic{width:calc(18*var(--u))}
+.p .rc{left:0;right:0;width:auto;top:auto;bottom:calc(5.5*var(--u));padding:0 calc(2*var(--u))}.p .rc>*{margin-bottom:calc(2*var(--u))}.p .rc .bt{font-size:calc(3.3*var(--u))}.p .rc .uc{width:calc(33*var(--u))}.p .rc .uc span{font-size:calc(2.6*var(--u))}.p .rc .vis{font-size:calc(2.1*var(--u))}.p .rc .ct{font-size:calc(3.6*var(--u))}.p .rc p{display:none}
+.p .fo{font-size:calc(1.55*var(--u));white-space:nowrap}
+.t .m p{display:none}.t .pic{float:none;margin:0 auto;width:calc(26*var(--u))}.t .rc{bottom:calc(5*var(--u))}.t .rc>*{margin-bottom:calc(1.3*var(--u))}.t .rc .bt{font-size:calc(3.6*var(--u))}.t .rc .uc{width:calc(35*var(--u))}.t .rc .uc span{font-size:calc(2.5*var(--u));white-space:nowrap;padding-left:0;padding-right:0}
+.f .rc{left:auto;right:calc(1.6*var(--u));width:calc(17.4*var(--u));padding:0;bottom:calc(4.4*var(--u))}.f .rc>*{margin-bottom:calc(1.1*var(--u))}.f .rc .bt{font-size:calc(2.15*var(--u));padding:calc(.8*var(--u)) calc(.4*var(--u));width:100%}.f .rc .uc{width:100%;padding:calc(.5*var(--u))}.f .rc .uc span{font-size:calc(1.42*var(--u));white-space:nowrap;padding:calc(.5*var(--u)) 0}.f .rc .vis{display:block;font-size:calc(1.6*var(--u))}.f .rc .vis span{display:block}.f .rc .ct{font-size:calc(3.1*var(--u));margin-top:calc(.4*var(--u))}
+.rc .vis{white-space:nowrap}.rc .bt{font-size:calc(2.0*var(--u))}.f .rc .bt{display:none}.f .rc .vis{white-space:normal}.t .rc .vis{white-space:nowrap}
+.pic{background:#f6f1df;border:calc(.22*var(--u)) inset #b9b29a}.pic .bk{position:absolute;left:calc(1*var(--u));top:calc(1*var(--u));width:calc(2.7*var(--u));height:calc(3*var(--u));background:#fff;border:calc(.13*var(--u)) solid #8b8b8b;box-shadow:inset calc(-.12*var(--u)) calc(-.12*var(--u)) 0 #cfcfcf}
+.pic .bk:before,.pic .bk:after{content:"";position:absolute;left:18%;top:44%;width:64%;height:calc(.42*var(--u));background:#d0211c;transform:rotate(45deg)}.pic .bk:after{transform:rotate(-45deg)}.pic i{position:absolute;left:calc(4.4*var(--u));top:calc(1.5*var(--u));font-style:normal;font-size:calc(1.45*var(--u))}
+.p .pic i{font-size:calc(1.3*var(--u));top:calc(4.6*var(--u));left:calc(1*var(--u))}
+body:not(.p) .pic{width:calc(16.2*var(--u));aspect-ratio:1.02;margin-left:calc(12.6*var(--u));margin-top:calc(1.4*var(--u))}body:not(.p) .rc{top:calc(40.6*var(--u))}
+.r .top{text-align:right;padding-right:calc(3*var(--u))}.r .top h1{font-size:calc(4.6*var(--u))}.r .nav{justify-content:flex-end;padding-right:calc(2.2*var(--u))}
+.r .pic{width:calc(27*var(--u))!important;margin-left:calc(1.8*var(--u))!important;aspect-ratio:1.55!important}.r .rc{width:calc(27*var(--u));top:calc(41*var(--u))!important}.r .rc .bt{font-size:calc(2.4*var(--u))}.r .rc .ct{font-size:calc(3*var(--u))}
+body:not(.p):not(.r) .pic .bk{left:calc(5.9*var(--u))}body:not(.p):not(.r) .pic i{left:calc(9.3*var(--u));right:calc(.4*var(--u))}
+body:not(.p):not(.r) .pic i{left:calc(9.2*var(--u));right:0;font-size:calc(1.36*var(--u))}body:not(.p):not(.r) .fo{text-align:right;padding-right:calc(2.4*var(--u))}
+.f .q{display:none}.f .rc{left:calc(1.6*var(--u));right:auto;bottom:calc(5.2*var(--u));width:auto;text-align:left}.f .rc .vis{white-space:nowrap;font-size:calc(1.75*var(--u))}.f .rc .ct{font-size:calc(3.0*var(--u));display:inline-block}.f .fo{text-align:left;padding-left:calc(1.6*var(--u));font-size:calc(1.6*var(--u))}
+</style></head><body>
+<div class="top"><h1>~ Welcome to our website!! ~</h1><p>Quality * Service * Experience since 1998</p></div>
+<div class="nav"><b>Home</b><b>About Us</b><b>Services</b><b>Gallery</b><b>Links</b><b>Guestbook</b><b>Contact</b></div>
+<div class="w"><div class="side"><h3>LATEST NEWS</h3><a><i>NEW!</i> New website launched! (2009)</a><a>Christmas opening hours</a><a>Download our brochure (14 MB)</a><a>Price list (Word)</a><a>Pictures from the summer party</a><h3 style="margin-top:calc(2*var(--u))">LINKS</h3><a>Weather</a><a>Road map</a><a>Win a free screensaver</a><a>Tell a friend</a><h3 style="margin-top:calc(2*var(--u))">MEMBERS</h3><a>Log in</a><a>Forgot password?</a></div>
+<div class="m"><h2>About Our Company</h2><div class="pic"><b class="bk"></b><i>Picture of our building</i></div>
+<p>We are a leading provider of solutions for all your needs. With many years of experience in the industry we pride ourselves on quality, service and customer satisfaction, and we are committed to excellence in everything that we do.</p>
+<p>Please feel free to browse our website. For more information about any of our many products and services please do not hesitate to contact us by telephone, fax or post during normal office hours.</p>
+<p>Our friendly and professional team has many years of combined experience and will be happy to assist you with any enquiry, large or small.</p>
+<hr><p style="width:calc(39*var(--u))">Tell us what you think in our guestbook! We value your opinion and look forward to hearing from you. This page was last updated on 14 March 2009. All prices are subject to change without notice.</p>
+<p style="width:calc(39*var(--u))">We are a leading provider of solutions for all your needs. With many years of experience in the industry we pride ourselves on quality, service and customer satisfaction.</p></div></div>
+<div class="rc"><div class="bt">Click here to enter!</div><div class="vis"><span>You are visitor number</span><span class="ct">004127</span></div></div>
+<div class="fo">Best viewed in Internet Explorer 6 <span class="q">at 1024 x 768. (c) 1998-2009</span></div></body></html>
