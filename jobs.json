@@ -1,10 +1,1 @@
-[
- {
-  "n": "fix-en",
-  "c": "python shots3.py hero-en-d 2.0 SPP=96 OUT=../out/fix-en TILE=.49,.60,.80,.90 CURLS='[[-1,1,1.0],[1,1,0.4],[-1,-1,0.0],[1,-1,0.4]]' && rm -f ../out/*_?.png"
- },
- {
-  "n": "fix-no",
-  "c": "python shots3.py hero-no-d 2.0 SPP=96 OUT=../out/fix-no TILE=.49,.60,.80,.90 CURLS='[[-1,1,1.0],[1,1,0.4],[-1,-1,0.0],[1,-1,0.4]]' && rm -f ../out/*_?.png"
- }
-]
+[{"n":"drop","c":"S=1 SPP=192 OUT=../out/drop.png python drop.py"}]
