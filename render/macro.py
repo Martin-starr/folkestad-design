@@ -8,21 +8,21 @@ from mathutils import Vector
 S=float(E('S','.5')); SPP=int(E('SPP','40')); OUT=E('OUT','out/m'); PX=int(1080*S)
 base(PX,PX,SPP,0); sc=bpy.context.scene; sc.render.film_transparent=False; sc.cycles.max_bounces=6; sc.cycles.diffuse_bounces=3; sc.cycles.glossy_bounces=4; sc.cycles.transmission_bounces=4
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(max(0,min(1,(x-a)/(b-a))))
-z=np.load('foam.npz'); V0=z['v'].astype(np.float64); F=z['f']; Rm=np.array([[math.cos(.5),-math.sin(.5),0],[math.sin(.5),math.cos(.5),0],[0,0,1]]); V0=V0@Rm.T; zmin=V0[:,2].min(); V0[:,2]-=zmin; HH=V0[:,2].max()
-me=bpy.data.meshes.new('foam'); me.from_pydata(V0.tolist(),[],F.tolist()); me.update(); fo=bpy.data.objects.new('foam',me); bpy.context.collection.objects.link(fo); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
+z=np.load('foam.npz'); V0=z['v'].astype(np.float64); F=z['f']; Rm=np.array([[math.cos(.5),-math.sin(.5),0],[math.sin(.5),math.cos(.5),0],[0,0,1]]); V0=V0@Rm.T; GC=z['gc'].astype(np.float64)@Rm.T; GS=z['gs'].astype(np.float64); zmin=V0[:,2].min(); V0[:,2]-=zmin; GC[:,2]-=zmin; HH=V0[:,2].max()
+me=bpy.data.meshes.new('foam'); me.vertices.add(len(V0)); me.vertices.foreach_set('co',V0.astype(np.float32).ravel()); me.loops.add(len(F)*3); me.loops.foreach_set('vertex_index',F.astype(np.int32).ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start',np.arange(0,len(F)*3,3,dtype=np.int32)); me.update(); fo=bpy.data.objects.new('foam',me); bpy.context.collection.objects.link(fo); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
 def foam_mat():
     m=Mat('foam'); a=m.noise(3.2,4,.6); b=m.noise(26,4,.7); c=m.ramp(m.math('ADD',m.math('MULTIPLY',a,.6),m.math('MULTIPLY',b,.4)),[(.34,srgb('#d6c69c')),(.52,srgb('#efe4c4')),(.70,srgb('#faf4e0'))]); m.set(Base_Color=c,Roughness=.62,Subsurface_Weight=.42,Subsurface_Scale=.09); m.b.inputs['Subsurface Radius'].default_value=(1.0,.72,.42); m.bump(b,.25,.006); return m.m
 me.materials.append(foam_mat())
 # grit: small sharp grains glued to the struts
-rng=np.random.default_rng(7); out=np.linalg.norm(V0-np.array([0,0,HH/2]),axis=1); idx=rng.choice(np.where(out>.62)[0],420,replace=False); ico=[]
+rng=np.random.default_rng(7); out=np.linalg.norm(V0-np.array([0,0,HH/2]),axis=1); ico=[]
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1); io=bpy.context.object; iv=np.array([v.co[:] for v in io.data.vertices]); iF=np.array([p.vertices[:] for p in io.data.polygons]); bpy.data.objects.remove(io,do_unlink=True)
 def stones(cent,size,seed):
     r=np.random.default_rng(seed); vs=[];fs=[];own=[]
     for i,c in enumerate(cent):
         s=size[i]*r.uniform(.62,1.25,3); A=np.linalg.qr(r.normal(size=(3,3)))[0]; v=(iv*(1+r.uniform(-.26,.26,(len(iv),1))))*s@A.T; fs.append(iF+len(vs)*len(iv)); vs.append(v); own+=[i]*len(iv)
     return np.concatenate(vs),np.concatenate(fs),np.array(own)
-gs=rng.uniform(.022,.052,len(idx)); gv,gf,go=stones(V0[idx],gs,3)
-gm=bpy.data.meshes.new('grit'); gm.from_pydata((gv+V0[idx][go]).tolist(),[],gf.tolist()); gm.update(); gob=bpy.data.objects.new('grit',gm); bpy.context.collection.objects.link(gob)
+gv,gf,go=stones(GC,GS*1.04,3)
+gm=bpy.data.meshes.new('grit'); gm.from_pydata((gv+GC[go]).tolist(),[],gf.tolist()); gm.update(); gob=bpy.data.objects.new('grit',gm); bpy.context.collection.objects.link(gob)
 m=Mat('grit'); m.set(Base_Color=m.ramp(m.noise(6,2,.5),[(.35,srgb('#3a1f18')),(.55,srgb('#7a3526')),(.7,srgb('#a85a3c'))]),Roughness=.28,Coat_Weight=.3); gm.materials.append(m.m)
 # chips of paint and rust that come loose and get caught
 NF=420; fr=np.random.default_rng(11); fa=fr.uniform(0,2*math.pi,NF); frad=.35+.75*np.sqrt(fr.uniform(0,1,NF)); f0=np.stack([np.cos(fa)*frad,np.sin(fa)*frad,np.full(NF,.02)],1); fsz=fr.uniform(.016,.062,NF); fv,ff,fo_=stones(f0,fsz,5); fv[:,2]*=.42
@@ -46,7 +46,7 @@ def at(t):
         if tilt: c,s=math.cos(tilt),math.sin(tilt); y=q[:,0]*c+(q[:,2]-.5)*s; zz=-q[:,0]*s+(q[:,2]-.5)*c+.5; q[:,0]=y; q[:,2]=zz
         q[:,2]+=lift; fl=q[:,2]<.012; q[fl,2]=.012*np.exp((q[fl,2]-.012)*3); return q
     me.vertices.foreach_set('co',warp(V0).astype(np.float32).ravel()); me.update()
-    gc=warp(V0[idx]); gm.vertices.foreach_set('co',(gv+gc[go]).astype(np.float32).ravel()); gm.update()
+    gc=warp(GC); gm.vertices.foreach_set('co',(gv+gc[go]).astype(np.float32).ravel()); gm.update()
     clean=.10+1.42*sm(.26,.52,t); pf[0].default_value=-9 if t<.25 else clean
     a=max(0,(t-.29)/.34); tt=min(1,a); p=f0*(1+.10*sq)[None] if False else f0+fvel*(tt*(1-.42*tt))*.62; p[:,2]=np.maximum(.015,p[:,2]-1.15*tt*tt*.62)
     catch=sm(.50,.74,t); tg=warp(ftarget); p=np.where(fcatch[:,None],p*(1-catch)+tg*catch,p); vis=(frad<clean+.05)&(t>.27); p[~vis]=(0,0,-5)

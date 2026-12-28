@@ -1,18 +1,74 @@
 [
  {
-  "n": "can-d",
-  "c": "python shots.py can-d 1.6 SPP=96 OUT=../out/can-d Q=1 SKYRES=16k"
+  "n": "film-00",
+  "c": "S=1.5 SPP=20 APER=.5 PART=0/17 OUT=../out/sponge python macro.py --film 145"
  },
  {
-  "n": "can-p",
-  "c": "python shots.py can-p 1.25 SPP=96 OUT=../out/can-p Q=1 SKYRES=16k"
+  "n": "film-01",
+  "c": "S=1.5 SPP=20 APER=.5 PART=1/17 OUT=../out/sponge python macro.py --film 145"
  },
  {
-  "n": "quay-p",
-  "c": "python shots.py quay-p 1.25 SPP=96 OUT=../out/quay-p Q=1 SKYRES=16k"
+  "n": "film-02",
+  "c": "S=1.5 SPP=20 APER=.5 PART=2/17 OUT=../out/sponge python macro.py --film 145"
  },
  {
-  "n": "quay-d",
-  "c": "python shots.py quay-d 1.6 SPP=96 OUT=../out/quay-d Q=1 SKYRES=16k"
+  "n": "film-03",
+  "c": "S=1.5 SPP=20 APER=.5 PART=3/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-04",
+  "c": "S=1.5 SPP=20 APER=.5 PART=4/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-05",
+  "c": "S=1.5 SPP=20 APER=.5 PART=5/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-06",
+  "c": "S=1.5 SPP=20 APER=.5 PART=6/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-07",
+  "c": "S=1.5 SPP=20 APER=.5 PART=7/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-08",
+  "c": "S=1.5 SPP=20 APER=.5 PART=8/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-09",
+  "c": "S=1.5 SPP=20 APER=.5 PART=9/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-10",
+  "c": "S=1.5 SPP=20 APER=.5 PART=10/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-11",
+  "c": "S=1.5 SPP=20 APER=.5 PART=11/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-12",
+  "c": "S=1.5 SPP=20 APER=.5 PART=12/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-13",
+  "c": "S=1.5 SPP=20 APER=.5 PART=13/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-14",
+  "c": "S=1.5 SPP=20 APER=.5 PART=14/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-15",
+  "c": "S=1.5 SPP=20 APER=.5 PART=15/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "film-16",
+  "c": "S=1.5 SPP=20 APER=.5 PART=16/17 OUT=../out/sponge python macro.py --film 145"
+ },
+ {
+  "n": "bits",
+  "c": "OUT=../out/bits PX=320 SPP=64 python grain.py"
  }
 ]
