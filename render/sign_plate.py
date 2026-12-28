@@ -39,7 +39,8 @@ if os.environ.get('CTA','1')=='1':
     im=Image.new('RGBA',(w,h),(0,0,0,0)); d=ImageDraw.Draw(im); q=lambda *v:[int(a*ppm) for a in v]; f2=ImageFont.truetype(F,int(96*ppm)); f3=ImageFont.truetype(F,int(76*ppm)); cx,cy,cw,ch,cb=[float(v) for v in os.environ.get('CTABOX','300,2440,2760,262,1290').split(',')]
     if POR:
         f2=ImageFont.truetype(F,int(98*ppm)); f3=ImageFont.truetype(F,int(88*ppm)); d.text(q(114,1348),'A new website for £1,500,',(251,248,243,255),font=f2,anchor='ls'); d.text(q(114,1474),'paid once. The first coat is free.',(251,248,243,255),font=f2,anchor='ls'); d.rectangle(q(114,1590,1936,1886),fill=(251,248,243,255)); d.text(q(1025,1738),'GET A FREE DESIGN',(45,42,35,255),font=f3,anchor='mm')
-    else: d.rectangle(q(cx,cy,cx+cw,cy+ch),fill=(251,248,243,255)); d.rectangle(q(cx+cw-cb,cy,cx+cw,cy+ch),fill=(45,42,35,255)); d.text(q(cx+80,cy+ch/2),'yourcompany.com',(100,95,87,255),font=f3,anchor='lm'); d.text(q(cx+cw-cb/2,cy+ch/2),'GET A FREE DESIGN',(251,248,243,255),font=f3,anchor='mm'); d.text(q(cx,cy-84),'A new website for £1,500, paid once. The first coat is free.',(251,248,243,255),font=f2,anchor='ls')
+    else:
+        P_=(251,248,243,255); d.rectangle(q(cx,cy,cx+cw,cy+ch),outline=P_,width=int(9*ppm)); d.rectangle(q(cx+cw-cb,cy,cx+cw,cy+ch),fill=P_); d.text(q(cx+84,cy+ch/2),'yourcompany.com',(251,248,243,215),font=f3,anchor='lm'); d.text(q(cx+cw-cb/2,cy+ch/2),'GET A FREE DESIGN',(45,42,35,255),font=f3,anchor='mm'); d.text(q(cx,cy-84),'A new website for £1,500, paid once. The first coat is free.',P_,font=f2,anchor='ls')
     a_=np.asarray(im,np.float32)/255; c=c*(1-a_[...,3:])+a_[...,2::-1]*a_[...,3:]; rough=rough*(1-a_[...,3])+.3*a_[...,3]
 # grime and sand low down, and round the holes
 low_=np.clip(1-(PH*1000-Y)/520,0,1)**2*(.35+mid*.6)*.55*(1-cov*.92); c=c*(1-low_[...,None])+np.array([.50,.60,.68],np.float32)*low_[...,None]; rough=np.clip(rough+low_*.5,0,1); coatm=coatm*(1-low_*1.4).clip(0,1)

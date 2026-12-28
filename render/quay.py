@@ -94,7 +94,7 @@ def paintcan(x,y,z,R=.085,Hh=.19):
     tin=Mat('tin'); tin.set(Base_Color=srgb('#cfd2d3'),Metallic=1.0,Roughness=.24); lb=Mat('lab'); lb.set(Base_Color=srgb('#efeadf'),Roughness=.5); pn=Mat('pn'); pn.set(Base_Color=srgb(E('COL','#2f45e0')),Roughness=.14,Coat_Weight=1.0,Coat_Roughness=.03); cyl((x,y,z+Hh/2),R,Hh,tin.m,(0,0,0),96,.003); cyl((x,y,z+Hh*.47),R+.0008,Hh*.70,lb.m,(0,0,0),96,0)
     a=np.linspace(0,2*np.pi,160,endpoint=False); u=np.linspace(0,1,30); ln=.030+.055*np.maximum(0,np.sin(a*3+1))**3+.05*np.maximum(0,np.sin(a*7+2.2))**8; A,U=np.meshgrid(a,u); r_=R+.0035-.001*U; roller.grid_mesh('runs',np.stack([x+np.cos(A)*r_,y+np.sin(A)*r_,z+Hh+.004-U*ln[None,:]],-1),pn.m,True); cyl((x,y,z+Hh-.004),R*1.02,.014,pn.m,(0,0,0),96,.003)
     wire=Mat('wire'); wire.set(Base_Color=srgb('#b9bcbd'),Metallic=1.0,Roughness=.3); th_=np.linspace(0,np.pi,40); roller.tube([(x+math.cos(t_)*R*1.05,y-.045*math.sin(t_),z+Hh*.86-.07*math.sin(t_)) for t_ in th_],.0022,wire.m)
-if E('LADDER','1')=='1': lx,ly,lr,lh=V('LAD','2.80,-.50,-62,1.60' if not POR else '1.12,-.45,-62,1.2'); ladder(lx,ly,lr,lh); paintcan(lx+F('CANX',-.02),ly+F('CANY',0),lh+.004)
+if E('LADDER','1')=='1': lx,ly,lr,lh=V('LAD','2.955,-.40,-105,1.50' if not POR else '1.12,-.45,-62,1.2'); ladder(lx,ly,lr,lh); paintcan(lx+F('CANX',-.02),ly+F('CANY',0),lh+.004)
 if E('POLE','1')=='1':
     a=V('POLEAT','.775,1.80,-1.15,-.40' if not POR else '.86,1.165,-.95,-.150')      # x, height on the sign, how far out the foot stands, sideways lean
     r=roller.make(E('COL','#2f45e0'),L=.23,q=.8,handle='#26241f'); top=Vector((a[0],-.031,a[1])); foot=Vector((a[0]+a[3],a[2],.004)); al=Mat('pole'); al.set(Base_Color=srgb('#c9b38c'),Roughness=.5); d=(foot-top); ln=d.length
