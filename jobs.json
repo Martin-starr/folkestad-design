@@ -1,222 +1,32 @@
 [
  {
-  "n": "stills-stair",
-  "c": "LIGHT=1 BIG=2 SPP=48 python stills.py stair"
+  "n": "profiles-00",
+  "c": "python relight.py profiles --wide 3228 --part 0/6",
+  "k": "1.3077"
  },
  {
-  "n": "stills-beam",
-  "c": "LIGHT=1 BIG=2 SPP=48 python stills.py beam"
+  "n": "profiles-01",
+  "c": "python relight.py profiles --wide 3228 --part 1/6",
+  "k": "1.3077"
  },
  {
-  "n": "stair-00",
-  "c": "python relight.py stair --wide 2048 --part 0/10"
+  "n": "profiles-02",
+  "c": "python relight.py profiles --wide 3228 --part 2/6",
+  "k": "1.3077"
  },
  {
-  "n": "stair-01",
-  "c": "python relight.py stair --wide 2048 --part 1/10"
+  "n": "profiles-03",
+  "c": "python relight.py profiles --wide 3228 --part 3/6",
+  "k": "1.3077"
  },
  {
-  "n": "stair-02",
-  "c": "python relight.py stair --wide 2048 --part 2/10"
+  "n": "profiles-04",
+  "c": "python relight.py profiles --wide 3228 --part 4/6",
+  "k": "1.3077"
  },
  {
-  "n": "stair-03",
-  "c": "python relight.py stair --wide 2048 --part 3/10"
- },
- {
-  "n": "stair-04",
-  "c": "python relight.py stair --wide 2048 --part 4/10"
- },
- {
-  "n": "stair-05",
-  "c": "python relight.py stair --wide 2048 --part 5/10"
- },
- {
-  "n": "stair-06",
-  "c": "python relight.py stair --wide 2048 --part 6/10"
- },
- {
-  "n": "stair-07",
-  "c": "python relight.py stair --wide 2048 --part 7/10"
- },
- {
-  "n": "stair-08",
-  "c": "python relight.py stair --wide 2048 --part 8/10"
- },
- {
-  "n": "stair-09",
-  "c": "python relight.py stair --wide 2048 --part 9/10"
- },
- {
-  "n": "beam-00",
-  "c": "python relight.py beam --wide 2880 --part 0/9"
- },
- {
-  "n": "beam-01",
-  "c": "python relight.py beam --wide 2880 --part 1/9"
- },
- {
-  "n": "beam-02",
-  "c": "python relight.py beam --wide 2880 --part 2/9"
- },
- {
-  "n": "beam-03",
-  "c": "python relight.py beam --wide 2880 --part 3/9"
- },
- {
-  "n": "beam-04",
-  "c": "python relight.py beam --wide 2880 --part 4/9"
- },
- {
-  "n": "beam-05",
-  "c": "python relight.py beam --wide 2880 --part 5/9"
- },
- {
-  "n": "beam-06",
-  "c": "python relight.py beam --wide 2880 --part 6/9"
- },
- {
-  "n": "beam-07",
-  "c": "python relight.py beam --wide 2880 --part 7/9"
- },
- {
-  "n": "beam-08",
-  "c": "python relight.py beam --wide 2880 --part 8/9"
- },
- {
-  "n": "bridge-00",
-  "c": "python relight.py bridge --wide 5120 --part 0/16"
- },
- {
-  "n": "bridge-01",
-  "c": "python relight.py bridge --wide 5120 --part 1/16"
- },
- {
-  "n": "bridge-02",
-  "c": "python relight.py bridge --wide 5120 --part 2/16"
- },
- {
-  "n": "bridge-03",
-  "c": "python relight.py bridge --wide 5120 --part 3/16"
- },
- {
-  "n": "bridge-04",
-  "c": "python relight.py bridge --wide 5120 --part 4/16"
- },
- {
-  "n": "bridge-05",
-  "c": "python relight.py bridge --wide 5120 --part 5/16"
- },
- {
-  "n": "bridge-06",
-  "c": "python relight.py bridge --wide 5120 --part 6/16"
- },
- {
-  "n": "bridge-07",
-  "c": "python relight.py bridge --wide 5120 --part 7/16"
- },
- {
-  "n": "bridge-08",
-  "c": "python relight.py bridge --wide 5120 --part 8/16"
- },
- {
-  "n": "bridge-09",
-  "c": "python relight.py bridge --wide 5120 --part 9/16"
- },
- {
-  "n": "bridge-10",
-  "c": "python relight.py bridge --wide 5120 --part 10/16"
- },
- {
-  "n": "bridge-11",
-  "c": "python relight.py bridge --wide 5120 --part 11/16"
- },
- {
-  "n": "bridge-12",
-  "c": "python relight.py bridge --wide 5120 --part 12/16"
- },
- {
-  "n": "bridge-13",
-  "c": "python relight.py bridge --wide 5120 --part 13/16"
- },
- {
-  "n": "bridge-14",
-  "c": "python relight.py bridge --wide 5120 --part 14/16"
- },
- {
-  "n": "bridge-15",
-  "c": "python relight.py bridge --wide 5120 --part 15/16"
- },
- {
-  "n": "gate-00",
-  "c": "python relight.py gate --wide 2688 --part 0/6"
- },
- {
-  "n": "gate-01",
-  "c": "python relight.py gate --wide 2688 --part 1/6"
- },
- {
-  "n": "gate-02",
-  "c": "python relight.py gate --wide 2688 --part 2/6"
- },
- {
-  "n": "gate-03",
-  "c": "python relight.py gate --wide 2688 --part 3/6"
- },
- {
-  "n": "gate-04",
-  "c": "python relight.py gate --wide 2688 --part 4/6"
- },
- {
-  "n": "gate-05",
-  "c": "python relight.py gate --wide 2688 --part 5/6"
- },
- {
-  "n": "wheel-00",
-  "c": "python relight.py wheel --wide 2192 --part 0/6"
- },
- {
-  "n": "wheel-01",
-  "c": "python relight.py wheel --wide 2192 --part 1/6"
- },
- {
-  "n": "wheel-02",
-  "c": "python relight.py wheel --wide 2192 --part 2/6"
- },
- {
-  "n": "wheel-03",
-  "c": "python relight.py wheel --wide 2192 --part 3/6"
- },
- {
-  "n": "wheel-04",
-  "c": "python relight.py wheel --wide 2192 --part 4/6"
- },
- {
-  "n": "wheel-05",
-  "c": "python relight.py wheel --wide 2192 --part 5/6"
- },
- {
-  "n": "chair-00",
-  "c": "python relight.py chair --wide 2082 --part 0/6"
- },
- {
-  "n": "chair-01",
-  "c": "python relight.py chair --wide 2082 --part 1/6"
- },
- {
-  "n": "chair-02",
-  "c": "python relight.py chair --wide 2082 --part 2/6"
- },
- {
-  "n": "chair-03",
-  "c": "python relight.py chair --wide 2082 --part 3/6"
- },
- {
-  "n": "chair-04",
-  "c": "python relight.py chair --wide 2082 --part 4/6"
- },
- {
-  "n": "chair-05",
-  "c": "python relight.py chair --wide 2082 --part 5/6"
+  "n": "profiles-05",
+  "c": "python relight.py profiles --wide 3228 --part 5/6",
+  "k": "1.3077"
  }
 ]

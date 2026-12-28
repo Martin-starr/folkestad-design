@@ -43,6 +43,8 @@ jobs:
           export FW=1.05 ADAPT=.015
           time ( ${{ matrix.job.c }} )
       - name: Every size, as WebP
+        env:
+          LIFT_K: ${{ matrix.job.k }}      # only a tinted film has one: the same brightness lift for every part of it
         run: |
           RENDER=render SITE=out python assets.py
           du -sh out/assets/3d/*
