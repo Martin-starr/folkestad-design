@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Excel Powder Coatings, design proposal</title>
+<meta name="description" content="Design proposal for Excel Powder Coatings.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<script>document.documentElement.className='js'</script>
+<style>
+/* Studio kit: calm page, one big line at a time, one object, native scroll. Colours and type come from each template. */
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light dark;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 18px/1.5 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0;padding:0}ol,ul{list-style:none}img,canvas,svg{display:block}a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance;font-family:var(--disp)}p{text-wrap:pretty}
+::selection{background:var(--acc);color:var(--on)}
+:focus-visible{outline:3px solid var(--focus,var(--acc));outline-offset:4px;border-radius:4px}
+.pad{padding-inline:var(--gut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:0;border-radius:var(--rad,999px);background:var(--ink);color:var(--bg);font:600 18px/1 var(--body);letter-spacing:-.01em;text-decoration:none;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .2s ease}
+.btn:active{transform:scale(.97)}@media(hover:hover) and (pointer:fine){.btn:hover{background:var(--acc);color:var(--on)}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main{overflow-x:clip}
+@media(max-width:860px),(pointer:coarse){.quote :is(.tel,.mail),.ct :is(.tel,.mail){display:flex;align-items:center;min-height:48px}}
+/* focus-in: things arrive out of focus and settle, once */
+.js .f{opacity:0;filter:blur(16px);transform:translateY(.14em)}
+.js .f.in{opacity:1;filter:blur(0);transform:none;transition:opacity .9s cubic-bezier(.16,1,.3,1),filter 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0)*95ms)}
+/* scroll scenes: the page scrolls natively, the stage holds still */
+.scene{position:relative;height:calc(var(--n,4)*100vh);height:calc(var(--n,4)*100svh)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.wipe{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:4}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .f,.js .f.in{opacity:1;filter:none;transform:none;transition:none}.btn{transition:none}}
+
+:root{--bg:light-dark(#eff0ef,#111314);--ink:light-dark(#14181b,#f0f2f2);--mute:light-dark(#565d61,#a3abaf);--line:light-dark(#cdd1d1,#2f3437);--acc:#1f64a8;--on:#fff;--focus:light-dark(#1f64a8,#8cc0f0);--disp:Gabarito,"Trebuchet MS",sans-serif;--body:Gabarito,system-ui,sans-serif;--gut:clamp(20px,2.6vw,48px);--rad:14px}
+h1,h2,h3,.big{font-weight:760;letter-spacing:calc(-.045em + .017em)}
+.note{background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:9px var(--gut)}.note a{text-underline-offset:3px}
+.stage{background:var(--g,var(--bg));transition:background-color .9s cubic-bezier(.23,1,.32,1)}
+.top{position:absolute;inset:0 0 auto;z-index:8;display:flex;align-items:center;gap:30px;height:80px}.top a{text-decoration:none;white-space:nowrap;font-weight:600;padding:14px 0;font-size:17px}.top>a:first-child{margin-right:auto;font-size:22px;font-weight:760;letter-spacing:-.03em}.top .btn{min-height:46px;padding:0 20px}
+/* you read the word through the metal */
+.set{position:absolute;inset:0;display:grid;place-items:center}.set>*{grid-area:1/1}.set .w{font-size:calc((calc(var(--fs,20)*1vw))*0.959);line-height:calc(.8/0.959);font-weight:800;letter-spacing:calc(-.045em + .017em);white-space:nowrap;color:var(--c);will-change:transform,opacity,filter;margin-top:-9svh}.set canvas{z-index:2;height:var(--h,70svh);width:auto;max-width:94vw;object-fit:contain;will-change:transform,opacity,filter;margin-top:-9svh}
+.cap{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(30px,5.4vh,60px);z-index:5;display:flex;justify-content:space-between;align-items:flex-end;gap:28px}.set:nth-child(2) .cap{bottom:calc(clamp(30px,5.4vh,60px) + var(--nh,38px))}.cap h1,.cap h2{font-size:calc((clamp(30px,3vw,56px))*0.959);line-height:calc(1/0.959);max-width:calc(15ch/0.959)}.cap p{font-size:clamp(18px,1.45vw,22px);line-height:1.38;max-width:32ch;font-weight:450}.cap .btn{flex:none}
+.pips{position:absolute;right:var(--gut);top:50%;z-index:6;display:grid;gap:10px;margin-top:-60px}.pips i{width:3px;height:34px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}.pips i::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:50% 0;transform:scaleY(var(--p,0))}
+.ways{padding-block:clamp(96px,17vh,190px)}.ways>h2{font-size:calc((clamp(58px,9.4vw,186px))*0.959);line-height:calc(.9/0.959);margin-left:-.03em;max-width:calc(9ch/0.959)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(48px,9vh,110px);gap:clamp(48px,8vh,96px) clamp(28px,6vw,110px)}.grid h3{font-size:calc((clamp(32px,3.6vw,68px))*0.959);line-height:calc(.98/0.959);max-width:calc(12ch/0.959)}.grid p{font-size:clamp(18px,1.45vw,22px);line-height:1.45;color:var(--mute);margin-top:16px;max-width:36ch}.grid>div:nth-child(even){margin-top:clamp(0px,7vw,120px)}
+.yrs{padding-bottom:clamp(96px,17vh,190px);display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;align-items:end}.yrs .big{font-size:calc((clamp(150px,30vw,560px))*0.959);line-height:calc(.74/0.959);margin-left:-.05em;color:light-dark(#dd5a14,#ff8b47)}.yrs p{font-size:clamp(24px,2.4vw,44px);line-height:1.12;letter-spacing:-.022em;font-weight:560;max-width:14ch}
+.quote{background:#1f64a8;color:#fff;--focus:#fff;padding-block:clamp(88px,15vh,170px);border-radius:clamp(28px,4vw,64px) clamp(28px,4vw,64px) 0 0}.quote h2{font-size:calc((clamp(64px,12.4vw,240px))*0.959);line-height:calc(.86/0.959);margin-left:-.03em}.qg{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px 28px;margin-top:clamp(44px,8vh,96px)}.qg>div p{font-size:clamp(19px,1.5vw,23px);line-height:1.4;max-width:28ch}.tel{display:block;font-weight:760;font-size:clamp(38px,4.8vw,92px);line-height:1;text-decoration:none;letter-spacing:-.035em;margin:clamp(28px,5vh,56px) 0 14px}.mail{font-size:clamp(17px,1.4vw,21px);text-underline-offset:5px;overflow-wrap:anywhere}
+form{display:grid;gap:12px}label{display:grid;gap:8px;font-weight:600;font-size:17px}label :is(input,textarea){width:100%;border:0;border-radius:16px;background:#fff;color:#14171a;padding:17px 18px;font-size:18px;font-weight:450;color-scheme:light;min-height:58px}textarea{resize:none;field-sizing:content;max-height:15em;min-height:112px;line-height:1.4}label textarea{min-height:84px}::placeholder{color:#6a7076;opacity:1}.pic{position:relative;display:flex;align-items:center;gap:16px;min-height:86px;border-radius:16px;box-shadow:inset 0 0 0 2px #ffffff80;padding:12px 18px;cursor:pointer}.pic input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.pic:focus-within{outline:3px solid var(--focus);outline-offset:3px}.pic img{width:60px;height:60px;border-radius:10px;object-fit:cover}form .btn{background:#14181b;color:#fff;margin-top:6px}output{font-weight:600;min-height:27px}
+footer{padding-block:32px;font-size:16px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 40px;justify-content:space-between}
+@media(max-width:860px){.top{height:66px}.top .x{display:none}/* --cp: room the first caption needs */.stage{--cp:255px}.set .w,.set canvas{margin-top:calc(74px - var(--nh,60px) - var(--cp))}.set canvas{height:min(var(--hm,48svh),calc(100svh - var(--nh,60px) - var(--cp) - 78px));max-width:96vw}.cap{display:block;bottom:26px}.set:nth-child(2) .cap{bottom:calc(20px + var(--nh,60px))}.top>a:first-child{font-size:19px}.cap h1,.cap h2{font-size:calc((min(34px,8.65vw))*0.959);letter-spacing:-.014em;max-width:none;margin-bottom:12px}.cap p{font-size:18px;max-width:34ch}.cap .btn{width:100%;margin-top:18px}.pips{right:12px;top:34%}.pips i{height:26px}.ways>h2{font-size:calc((15.6vw)*0.959)}.grid{grid-template-columns:minmax(0,1fr)}.grid>div:nth-child(even){margin-top:0}.yrs{grid-template-columns:minmax(0,1fr)}.yrs .big{font-size:calc((46vw)*0.959)}.quote h2{font-size:calc((18vw)*0.959)}.qg{grid-template-columns:minmax(0,1fr)}form .btn{width:100%}footer{display:block}footer p+p{margin-top:8px}}
+@media(max-width:860px) and (max-height:600px){.stage{--cp:165px}.cap p{display:none}}
+</style>
+</head>
+<body>
+<p class="note">Design proposal by Martin Folkestad, <a href="https://folkestad.design">folkestad.design</a>. Not the official Excel Powder Coatings website. That is <a href="https://excelpowdercoatings.co.uk">excelpowdercoatings.co.uk</a>.</p>
+<main>
+<section class="scene" id="top" style="--n:9"><div class="stage">
+<header class="top pad"><a href="#top">Excel Powder Coatings</a><a class="x" href="tel:01638510993">01638 510 993</a><a class="btn" href="#quote">Get a price</a></header>
+<div class="set" style="--c:light-dark(#2f7cc4,#3f8fd9);--h:74svh;--hm:44svh"><div class="w" aria-hidden="true">Gates</div><canvas aria-hidden="true"></canvas><div class="cap"><h1>Gates, wheels, furniture. Coated properly.</h1><p>Powder coating, wet spray and shot blasting in Mildenhall, for trade and home across East Anglia.</p><a class="btn" href="#quote">Get a price</a></div></div><div class="set" style="--c:light-dark(#e8702b,#e8702b);--h:76svh;--hm:46svh"><div class="w" aria-hidden="true">Wheels</div><canvas aria-hidden="true"></canvas><div class="cap"><h2>Alloys, stripped and repainted.</h2><p>Rust removed, stripped right down, then the colour you like.</p></div></div><div class="set" style="--c:light-dark(#16364f,#7fb2d8);--h:78svh;--hm:48svh"><div class="w" aria-hidden="true">Furniture</div><canvas aria-hidden="true"></canvas><div class="cap"><h2>Old metal, freshened up.</h2><p>Old paint and rust stripped, then a tougher, thicker layer than ordinary liquid paint.</p></div></div><div class="pips" aria-hidden="true"><i></i><i></i><i></i></div></div></section>
+<section class="ways pad" id="services"><h2 class="f">Four ways to a finish.</h2><div class="grid"><div class="f"><h3>Powder coating</h3><p>A tougher, thicker layer than ordinary liquid paint. One prototype or a full batch.</p></div><div class="f"><h3>Shot blasting</h3><p>Old paint and rust stripped from gates, railings, furniture and vehicle parts.</p></div><div class="f"><h3>Wet spray and stove enamelling</h3><p>Two-pack paints and close colour matching, for almost any surface.</p></div><div class="f"><h3>Alloy wheels</h3><p>Rust removed, stripped down and repainted in the colour you like.</p></div></div></section>
+<section class="yrs pad"><b class="big f">30+</b><p class="f">years of powder coating. One gate or a full batch.</p></section>
+<section class="quote pad" id="quote"><h2 class="f">Send a photo.</h2><div class="qg"><div><p>Tell us what it is, how big it is and which colour you want.</p><a class="tel" href="tel:01638510993">01638 510 993</a><a class="mail" href="mailto:info@excel-powder-coatings.co.uk">info@excel-powder-coatings.co.uk</a></div>
+<form id="q" novalidate><label class="pic"><input type="file" accept="image/*"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h6l3-4h8l3 4h6v16H4z"/><circle cx="17" cy="18.5" r="5.2"/></svg><span>Add a photo</span></label><label>What is it, and how big?<textarea placeholder="Pair of driveway gates, 3.5 m, rusty at the bottom. Black."></textarea></label><label>Phone or email<input autocomplete="tel"></label><button class="btn">Get a price</button><output aria-live="polite"></output></form></div></section>
+</main>
+<footer class="pad"><p>Excel Powder Coatings Ltd, 15 Chiswick Avenue, Mildenhall, Suffolk, IP28 7AY</p><p>Company no. 04139849</p></footer>
+<script>
+/* Studio kit. No libraries. The visitor's own scroll drives everything; nothing hijacks it. */
+const K=(()=>{
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,c01=v=>v<0?0:v>1?1:v,map=(p,a,b)=>c01((p-a)/(b-a)),ease=t=>t*t*(3-2*t),out=t=>1-(1-t)**4,lerp=(a,b,t)=>a+(b-a)*t;
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.12,rootMargin:'0px 0px -7% 0px'});
+/* the first screen comes in by itself, all of it. Below that, each thing waits until it is seen */
+setTimeout(()=>document.querySelectorAll('.f').forEach(e=>e.getBoundingClientRect().top<innerHeight?e.classList.add('in'):io.observe(e)),60);
+const S=[];let raf=0,last=0,SC=0;   /* SC: scroll events so far. A film asks it whether the scroll itself moved, without a layout */
+function measure(){for(const s of S){const r=s.el.getBoundingClientRect(),y=r.top+scrollY;if(s.pass){s.top=y-innerHeight;s.len=Math.max(1,r.height+innerHeight)}else{s.top=y;s.len=Math.max(1,r.height-innerHeight)}}}
+function frame(now){const dt=Math.max(4,Math.min(50,now-last));last=now;let live=false;
+ for(const s of S){s.t=c01((scrollY-s.top)/s.len);const d=s.t-s.p;if(s.p<0||calm||Math.abs(d)<.0003)s.p=s.t;else{s.p+=d*(1-Math.exp(-dt/s.lag));live=true}
+  const v=calm&&s.steps?s.steps.reduce((a,b)=>Math.abs(b-s.p)<Math.abs(a-s.p)?b:a):s.p;if(v!==s.q){s.q=v;s.fn(v)}}
+ raf=live?requestAnimationFrame(frame):0}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+function again(){measure();for(const s of S)s.q=null;kick()}
+addEventListener('scroll',()=>{SC++;kick()},{passive:true});addEventListener('resize',again);new ResizeObserver(again).observe(document.body);document.fonts?.ready.then(again);
+/* scene(el,fn): fn(0..1) while the stage is held. pass:true = while the element crosses the screen */
+function scene(el,fn,o={}){const s=Object.assign({el,fn,p:-1,t:0,lag:110},o);S.push(s);measure();kick();return s}
+/* show(el,a): the words of a held stage. They change in time, not with the thumb: the moment a rises above 0 they come from blurred to sharp, once,
+   and at 0 they go. So wherever the scroll stops, what stands there is finished */
+function show(e,a){const on=a>0,s=e.style;if(e.shown===on)return;s.transition=e.shown==null||calm?'none':on?'opacity .45s cubic-bezier(.23,1,.32,1) .09s,filter .45s cubic-bezier(.23,1,.32,1) .09s':'opacity .16s,filter .16s,visibility 0s .16s';e.shown=on;s.opacity=+on;s.filter=on?'none':'blur(14px)';s.visibility=on?'visible':'hidden'}
+/* film(canvas,opts): a rendered object that turns with the scroll. Loads coarse to fine, so it works before it is complete */
+/* k: share of full size to paint at. Phones get the small frames, so they paint small too */
+/* sharp:[[k,src],...]: the sets of the same frames the site has, small to large, each k times the film's width. Only the frame the film comes to
+   rest on is fetched, from the smallest set that fills the screen's own pixels: a sharp picture where the eye rests, on a phone as on a
+   large monitor, without the weight of a sharp film. big(F) lists the sets: the film itself, x/ and xx/ from render/relight.py */
+const big=F=>[[1,''],[F.x,'x/'],[F.xx,'xx/']].filter(s=>s[0]).map(([k,d])=>[k,i=>`${F.dir}/${d}${String(i).padStart(3,'0')}.webp`]);
+function film(cv,{src,n,w,h,k=1,tint,after,sharp}){const g=cv.getContext('2d'),im=[],hi=[];
+ /* how many times the film's width this screen can show. Read once: 7% short of it nobody sees, past 2.25 pixels a point nobody sees either (a phone has 3),
+    and the canvas is never made larger than the screen needs */
+ if(sharp&&sharp.length){cv.width=w;cv.height=h;   /* its own shape first: a canvas that is sized by its height would be measured twice as wide as it is high */
+  const r=cv.getBoundingClientRect(),cw=Math.min(r.width,r.height*w/h),d=Math.min(devicePixelRatio,2.25),need=cw?cw*d/w:d>1.3?innerWidth>860?1.6:1:0,s=sharp.find(s=>s[0]>=need*.93)||sharp[sharp.length-1];const e=Math.min(s[0],Math.max(need,k));sharp=e>k*1.05?[s[1],e]:0}else sharp=0;   /* under 5% more pixels is not worth a request */
+ k=sharp?sharp[1]:k;w=cv.width=Math.round(w*k);h=cv.height=Math.round(h*k);let x=0,t=tint||null,ok=0,mk,id=0,still=0,was='',rest=-1,sc=-1,gl=0,sx=0;
+ const near=i=>{for(let d=0;d<n;d++){if(im[i-d]?.ok)return i-d;if(im[i+d]?.ok)return i+d}return -1};
+ /* between two frames: a true cross-fade, kept short. At rest it settles on one whole frame, so thin parts never look doubled */
+ function paint(){const i=Math.floor(x),a=near(i);if(a<0)return;let b=a===i&&im[i+1]?.ok?im[i+1]:0,f=b?ease(map(x-i,.3,.7)):0,A=im[a];
+  const j=f===1?i+1:f?-1:a,S=j===rest&&hi[j];if(S){A=S;b=f=0}   /* within .3 of a whole frame that frame is all there is on screen. When the film rests on it, its sharp picture */
+  const now=(S?j+'|x|':f===1?i+1+'|0|':a+'|'+f.toFixed(2)+'|')+t;if(now===was)return;was=now;const px=(f===1?b:A).naturalWidth;if(cv.dataset.px!=px)cv.dataset.px=px;   /* the width of the frame that is on screen, for the gate */
+  g.imageSmoothingQuality=S?'high':'low';g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);
+  if(f<1){g.globalAlpha=1-f;g.drawImage(A,0,0,w,h)}if(f){g.globalCompositeOperation='lighter';g.globalAlpha=f;g.drawImage(b,0,0,w,h)}g.globalAlpha=1;
+  if(t){let m=f===0?A:f===1?b:0;if(!m){m=mk||=Object.assign(document.createElement('canvas'),{width:w,height:h});const c=m.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(cv,0,0)}g.globalCompositeOperation='multiply';g.fillStyle=t;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';g.drawImage(m,0,0,w,h)}
+  g.globalCompositeOperation='source-over';after&&after(cv)}
+ const big_=i=>sharp&&(hi[i]||=Object.assign(new Image,{src:sharp[0](i)}));
+ /* a large frame is 20 to 40 MB once it is unpacked: keep this stop and its neighbours, the rest come back from the browser's cache.
+    decode() unpacks it off the main thread, so the page does not stutter when it is painted */
+ function fine(){if(!sharp)return;const i=Math.round(x),me=id;for(const j in hi)if(Math.abs(j-i)>1)delete hi[j];
+  const a=big_(i),go=()=>{if(me===id&&a.naturalWidth){x=rest=i;paint()}};a.decode().then(go,go)}
+ function settle(){const me=++id,from=x,to=Math.round(x);let t0=0;if(Math.abs(to-from)<=.3)return fine();big_(to);gl=1;sx=from;const s=n=>{if(me!==id)return;t0||=n;const u=c01((n-t0)/200);x=lerp(from,to,ease(u));paint();u<1?requestAnimationFrame(s):fine()};requestAnimationFrame(s)}
+ function load(i){return new Promise(r=>{if(im[i])return r();const a=new Image;im[i]=a;a.decoding='async';a.onload=()=>{a.ok=1;ok++;cv.dataset.ready=ok;if(Math.abs(i-x)<9)paint();r()};a.onerror=r;a.src=src(i)})}
+ async function all(){const o=[];for(const s of[8,4,2,1])for(let i=0;i<n;i+=s)if(!o.includes(i))o.push(i);if(!o.includes(n-1))o.splice(1,0,n-1);let k=0;await Promise.all([0,1,2,3].map(async()=>{while(k<o.length)await load(o[k++])}))}
+ load(0).then(paint);const near_=new IntersectionObserver(e=>{if(e[0].isIntersecting){near_.disconnect();all()}},{rootMargin:'160% 0px'});near_.observe(cv);
+ /* Coming to rest. The page glides on for half a second after the scroll has stopped (held: no scroll event since the last call), and a hand resting
+    on a trackpad scrolls a pixel now and then. sx is where the scroll stood, in frames, when the film was last allowed to follow it.
+    1. the scroll stopped between two frames and the film is gliding to the nearest whole one (gl): what is left of the page's glide may not call it back
+    2. at rest, a scroll of a few pixels (under .15 of a frame, which no eye sees) moves nothing, so the sharp picture stays
+    3. the scroll stays within reach of the whole frame on screen: the film keeps its sharp picture, or goes on waiting for it
+    4. it moves. Held and hardly moving, between two frames: go to the nearest whole frame now, not when the page's glide has died out */
+ return{to(p){const nx=c01(p)*(n-1),j=Math.round(nx),on=Math.abs(nx-j)<=.3,held=sc===SC,d=Math.abs(nx-x),far=Math.abs(nx-sx);sc=SC;
+  if(gl&&held&&rest<0&&far<.5){sx=nx;return paint()}
+  if((gl||rest>=0)&&far<.15)return paint();gl=0;
+  if(on&&still&&Math.round(x)===j&&Math.abs(x-j)<=.3&&(rest===j||held)){x=sx=nx;return paint()}
+  id++;rest=-1;x=sx=nx;paint();clearTimeout(still);still=setTimeout(settle,held&&d<.03?0:on?160:90)},tint(c){t=c}}}
+/* wipe(box,opts): the dragger. Layers are stacked images; the handle uncovers them left to right */
+function wipe(box,{layers,bands=[],start=.6,from=.04,on}){const r=box.querySelector('.wipe'),k=box.querySelector('.knob'),tags=[...box.querySelectorAll('.tag')];let p=start,run=!calm,go=0;
+ function draw(){const w=box.clientWidth,m=layers.length,e=[0];for(let i=0;i<m-1;i++)e.push(c01(p-(bands[i]||0)));e.push(1);for(let i=1;i<=m;i++)e[i]=Math.max(e[i],e[i-1]);
+  layers.forEach((l,i)=>l.style.clipPath=`inset(0 ${((1-e[i+1])*100).toFixed(3)}% 0 ${(e[i]*100).toFixed(3)}%)`);if(k)k.style.left=p*100+'%';
+  const x0=box.getBoundingClientRect().left,lo=Math.max(0,-x0),hi=Math.min(w,document.documentElement.clientWidth-x0);   /* an object may run off the screen, its labels may not */
+  tags.forEach((t,i)=>{const a=Math.max(lo,e[i]*w),z=Math.min(hi,e[i+1]*w),q=t.offsetWidth/2+10;t.style.left=Math.max(lo+q,Math.min(hi-q,(a+z)/2))+'px';t.style.opacity=z-a>q*2-10?1:0});on&&on(p)}
+ const stop=()=>{run=false};r.addEventListener('input',()=>{stop();p=r.value/100;draw()});r.addEventListener('pointerdown',stop);new ResizeObserver(draw).observe(box);document.fonts?.ready.then(draw);r.value=p*100;
+ if(run){p=from;new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting||go)return;go=1;o.disconnect();let t0=0;const f=t=>{if(!run)return;t0||=t+350;const u=c01((t-t0)/2300);p=lerp(from,start,ease(u));r.value=p*100;draw();u<1?requestAnimationFrame(f):run=false};requestAnimationFrame(f)},{threshold:.35}).observe(box)}
+ draw();return{draw,set(v){stop();p=v;r.value=v*100;draw()}}}
+return{calm,c01,map,ease,out,lerp,scene,show,film,big,wipe,again}})();
+
+{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],{map,ease,lerp}=K,small=matchMedia('(max-width:860px)').matches,F=[{"o": "gate-g", "n": 30, "w": 960, "h": 760, "x": 1.76, "xx": 2.8, "dir": "/assets/3d/gate-g", "s": 1, "g": "#eef1f3,#101417"}, {"o": "wheel-g", "n": 34, "w": 800, "h": 800, "x": 1.76, "xx": 2.74, "dir": "/assets/3d/wheel-g", "s": 1, "g": "#f1f1ef,#131313"}, {"o": "chair-g", "n": 34, "w": 760, "h": 820, "x": 1.761, "xx": 2.739, "dir": "/assets/3d/chair-g", "s": 1, "g": "#f9ede4,#1a120c"}],stage=$('.stage'),N=F.length,pips=$$('.pips i');
+document.documentElement.style.setProperty('--nh',$('.note').offsetHeight+'px');
+const sets=$$('.set').map((e,i)=>{const cv=$('canvas',e);return{e,w:$('.w',e),cv,cap:$('.cap',e),f:K.film(cv,{src:k=>`${F[i].dir}/${small&&F[i].s?'s/':''}${String(k).padStart(3,'0')}.webp`,n:F[i].n,w:F[i].w,h:F[i].h,k:small&&F[i].s?.75:1,sharp:K.big(F[i])})}});
+function fit(){for(const s of sets){s.w.style.setProperty('--fs',20);const k=innerWidth*(small?.9:.89)/s.w.offsetWidth;s.w.style.setProperty('--fs',Math.min(20*k,small?40:31).toFixed(2))}}fit();document.fonts?.ready.then(fit);addEventListener('resize',fit);
+/* one set gives way to the next in time, at the line between them: the old one rises out, the new one comes up sharp. Wherever the scroll stops, one object stands there finished, with its words */
+/* the room the first caption really takes. A headline that needs one more line on a narrow phone must not grow into the object */
+new ResizeObserver(()=>stage.style.setProperty('--cp',sets[0].cap.offsetHeight+27+'px')).observe(sets[0].cap);
+let cur=-1;const E='cubic-bezier(.23,1,.32,1)';K.scene($('.scene'),p=>{const x=p*N,k=Math.min(N-1,Math.floor(x));sets.forEach((s,i)=>{const q=x-i,st=i<k?1:i>k?-1:0;
+ if(st!==s.st){const T=s.st==null||K.calm?'none':`opacity .5s ${E},filter .5s ${E},transform .6s ${E},visibility 0s ${st?.6:0}s`;s.st=st;for(const e of[s.cv,s.w]){e.style.transition=T;e.style.opacity=st?0:1;e.style.visibility=st?'hidden':'visible'}
+  s.cv.style.filter=st?'blur(22px)':'none';s.cv.style.transform=st?`translate3d(0,${st<0?16:-18}vh,0) scale(${st<0?1.06:1})`:'none';s.w.style.filter=st?'blur(28px)':'none';K.show(s.cap,st?0:1)}
+ if(!st){s.f.to(lerp(i?0:.13,1,map(q,.04,.90)));s.w.style.translate=`${lerp(1.6,-1.6,map(q,0,1)).toFixed(3)}vw 0`}pips[i]?.style.setProperty('--p',map(q,0,1))});
+ if(k!==cur){cur=k;stage.style.setProperty('--g',`light-dark(${F[k].g})`)}},{steps:F.map((_,i)=>(i+.8)/N)});
+const q=$('#q');$('input[type=file]',q).onchange=e=>{const x=e.target.files[0];if(!x)return;const l=$('.pic',q),im=$('img',l)||new Image;im.src=URL.createObjectURL(x);im.alt='';l.insertBefore(im,$('span',l));$('svg',l)?.remove();$('span',l).textContent=x.name.slice(0,34)};q.onsubmit=e=>{e.preventDefault();$('output',q).textContent='This is a design proposal, so nothing was sent.'};
+}</script>
+</body></html>
