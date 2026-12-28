@@ -9,17 +9,22 @@ CREAM,NAVY,RED,LINK,GREY=(239,230,196),(36,64,126),(166,31,31),(26,47,191),(201,
 class Page:
     def __init__(s,w,h,bg=CREAM): s.w,s.h=w,h; s.im=Image.new('RGB',(w,h),bg); s.d=ImageDraw.Draw(s.im); s.d.fontmode='1'
     def t(s,x,y,txt,f='Serif-Regular',z=12,c=(0,0,0),an='l',ul=False,sh=None,sp=0):
-        """text, unsmoothed. y is the baseline"""
-        F=font(f,z); wd=sum(F.getlength(ch)+sp for ch in txt) if sp else F.getlength(txt); x=x-(wd if an=='r' else wd/2 if an=='m' else 0); x=round(x)
+        """text, unsmoothed, every letter on whole pixels as it was. y is the baseline"""
+        F=font(f,z); G=s.glyphs(txt,f,z,sp); wd=sum(q[1] for q in G); x=round(x-(wd if an=='r' else wd/2 if an=='m' else 0))
         def put(dx,dy,col):
-            if sp:
-                q=x+dx
-                for ch in txt: s.d.text((round(q),y+dy),ch,col,font=F,anchor='ls'); q+=F.getlength(ch)+sp
-            else: s.d.text((x+dx,y+dy),txt,col,font=F,anchor='ls')
+            q=x+dx
+            for ch,(l,a_) in zip(txt,G): s.d.text((q-l,y+dy),ch,col,font=F,anchor='ls'); q+=a_
         if sh: put(sh[0],sh[0],sh[1])
         put(0,0,c)
-        if ul: s.d.line([(x,y+2),(x+round(wd)-1,y+2)],fill=c)
+        if ul: s.d.line([(x,y+2),(x+wd-1,y+2)],fill=c)
         return x,x+wd
+    def glyphs(s,txt,f,z,sp=0):
+        """for each letter: where its ink starts, and how far to the next. Small type gets the same gap between all letters, like a bitmap font"""
+        F=font(f,z); out=[]; gap=1 if z<17 else 2
+        for i,ch in enumerate(txt):
+            if z>=22 or ch==' ': out.append((0,(max(1,int(F.getlength(ch,mode='1')+.5)) if z>=22 else max(3,round(z*.30)))+sp)); continue
+            m=Image.new('1',(z*3,z*3)); d=ImageDraw.Draw(m); d.fontmode='1'; d.text((z,z*2),ch,1,font=F,anchor='ls'); bb=m.getbbox() or (z,0,z+1,0); out.append((bb[0]-z,bb[2]-bb[0]+gap+sp))
+        return out
     def box(s,x,y,w,h,fill=None,up=None,b=2,lo=None,hi=None):
         if fill: s.d.rectangle((x,y,x+w-1,y+h-1),fill=fill)
         if up is not None:
@@ -41,9 +46,9 @@ class Page:
             for q,(a,b,c,e) in SEG.items(): s.d.rectangle((X+a*k,Y+b*k,X+max(c,a+1)*k-1,Y+max(e,b+1)*k-1),fill=on if q in D[ch] else off)
         return cw*len(num)+4*k+4
     def button(s,x,y,txt,z=13,px=9,py=6,fill=(243,221,134),c=(180,72,62)):
-        F=font('Sans-Bold',z); w=round(F.getlength(txt))+2*px; h=z+2*py; s.box(x,y,w,h,fill,True,2,(158,142,86),(250,240,186)); s.t(x+px,y+py+round(z*.83),txt,'Sans-Bold',z,c); return w,h
+        w=sum(q[1] for q in s.glyphs(txt,'Sans-Bold',z))+2*px; h=z+2*py; s.box(x,y,w,h,fill,True,2,(158,142,86),(250,240,186)); s.t(x+px,y+py+round(z*.83),txt,'Sans-Bold',z,c); return w,h
     def nav(s,xr,y,items,z=10,px=8,py=4,gap=3):
-        F=font('Sans-Bold',z); ws=[round(F.getlength(i))+2*px for i in items]; x=xr-sum(ws)-gap*(len(ws)-1)
+        ws=[sum(q[1] for q in s.glyphs(i,'Sans-Bold',z))+2*px for i in items]; x=xr-sum(ws)-gap*(len(ws)-1)
         for i,w in zip(items,ws): s.box(x,y,w,z+2*py+1,(217,212,195),True,1); s.t(x+px,y+py+round(z*.85),i,'Sans-Bold',z,LINK,ul=True); x+=w+gap
     def rule(s,x0,x1,y,h=4,n=10):
         for i,x in enumerate(range(x0,x1,n)): s.d.rectangle((x,y,min(x+n,x1)-1,y+h-1),fill=[(194,32,32),(255,225,74),(36,64,126)][i%3])
@@ -52,19 +57,19 @@ def wall():      # 2 css px to a pixel. Only what is right of the wet edge is ev
     p=Page(720,450); r=706; p.t(r,167,'Dripwell & Sons','Serif-Bold',33,RED,'r'); p.t(r,189,'Plumbing * Heating * Since 1978','Sans-Bold',11,NAVY,'r')
     p.box(r-118,200,118,62,(246,241,223),False,2); p.broken(r-110,208); p.t(r-88,220,'Picture of','Serif-Regular',13); p.t(r-88,234,'our van','Serif-Regular',13)
     p.rule(450,r,272); p.button(484,289,'Click here to enter!',14,10,7); p.t(r,302,'Guestbook','Serif-Regular',13,LINK,'r',True); p.t(r,319,'Contact us','Serif-Regular',13,LINK,'r',True)
-    w=p.counter(r-86,334); p.t(r-94,346,'You are','Serif-Regular',12,an='r'); p.t(r-94,359,'visitor number','Serif-Regular',12,an='r'); p.box(0,431,720,19,GREY); p.d.line([(0,430),(720,430)],fill=(142,138,123)); p.t(r,444,'Best viewed in Internet Explorer 6 at 1024 x 768','Serif-Regular',11,an='r'); p.save('wall',6)
+    w=p.counter(r-86,334); p.t(r-94,346,'You are','Serif-Regular',12,an='r'); p.t(r-94,359,'visitor number','Serif-Regular',12,an='r'); p.box(0,431,720,19,GREY); p.d.line([(0,430),(720,430)],fill=(142,138,123)); p.t(r,444,'Best viewed in Internet Explorer 6','Serif-Regular',12,an='r'); p.save('wall',6)
 def wall_p():    # the phone: 1.75 css px to a pixel
-    p=Page(225,487); p.t(9,425,'Dripwell','Serif-Bold',27,RED); p.t(9,448,'& Sons','Serif-Bold',27,RED); p.box(0,470,225,17,GREY); p.d.line([(0,469),(225,469)],fill=(142,138,123)); p.t(9,482,'Best viewed in Internet Explorer 6','Serif-Regular',10); p.save('wall-p',9)
+    p=Page(225,487); p.t(9,421,'Dripwell','Serif-Bold',27,RED); p.t(9,451,'& Sons','Serif-Bold',27,RED); p.box(0,470,225,17,GREY); p.d.line([(0,469),(225,469)],fill=(142,138,123)); p.t(9,482,'Best viewed in Explorer 6','Serif-Regular',12); p.save('wall-p',9)
 def sign():      # 5.6 x 2.9 m
     p=Page(560,290); p.band(0,56); p.box(0,56,560,2,(230,225,205)); p.box(0,58,560,19,GREY); p.d.line([(0,77),(560,77)],fill=(142,138,123)); r=553; m=470
     p.t(532,37,'Dripwell & Sons','Serif-BoldItalic',34,(255,225,74),'r',sh=(2,(20,34,74))); p.t(m,51,'Plumbing * Heating * Since 1978','Sans-Bold',10,(255,255,255),'m'); p.nav(r-9,59,['Links','Guestbook','Contact'],10,8,3)
     p.t(m,96,'Welcome to our website!!','Serif-Bold',15,RED,'m'); p.box(387,106,166,64,(246,241,223),False,2); p.broken(394,113); p.t(416,126,'Picture of our van','Serif-Regular',12); p.button(400,184,'Click here to enter!',13,9,6)
     p.counter(r-86,222); p.t(r-93,236,'You are visitor','Serif-Regular',11,an='r'); p.t(r-93,247,'number','Serif-Regular',11,an='r'); p.box(0,274,560,16,GREY); p.d.line([(0,273),(560,273)],fill=(142,138,123)); p.t(m-6,285,'Best viewed in Internet Explorer 6','Serif-Regular',10,an='m'); p.save('sign',10)
 def sign_p():    # 2.05 x 2.95 m
-    p=Page(220,317); p.t(13,267,'Dripwell','Serif-Bold',23,RED); p.t(13,287,'& Sons','Serif-Bold',23,RED); p.box(110,249,84,40,(246,241,223),False,2); p.broken(116,255); p.t(136,267,'Picture of','Serif-Regular',11); p.t(136,279,'our van','Serif-Regular',11); p.box(0,300,220,17,GREY); p.d.line([(0,299),(220,299)],fill=(142,138,123)); p.t(13,312,'Best viewed in Internet Explorer 6','Serif-Regular',10); p.save('sign-p',14)
+    p=Page(220,317); p.t(13,265,'Dripwell','Serif-Bold',23,RED); p.t(13,289,'& Sons','Serif-Bold',23,RED); p.box(110,249,84,40,(246,241,223),False,2); p.broken(116,255); p.t(136,267,'Picture of','Serif-Regular',11); p.t(136,279,'our van','Serif-Regular',11); p.box(0,300,220,17,GREY); p.d.line([(0,299),(220,299)],fill=(142,138,123)); p.t(13,312,'Best viewed in Internet Explorer 6','Serif-Regular',10); p.save('sign-p',14)
 def sheet():     # the print-out: white paper with the browser's own header and footer. A printer has no neon green
     p=Page(400,560,(253,252,248)); p.box(19,25,362,510,CREAM); q=Page(362,60); q.band(0,60); p.im.paste(q.im,(19,25)); p.d=ImageDraw.Draw(p.im); p.d.fontmode='1'
-    p.t(19,18,'Welcome to Dripwell & Sons!!','Serif-Regular',9,(40,40,40)); p.t(352,18,'Page 1 of 1','Serif-Regular',9,(40,40,40),'r'); p.t(200,64,'Dripwell & Sons','Serif-BoldItalic',38,(246,216,76),'m',sh=(2,(20,34,74))); p.t(200,79,'Plumbing * Heating * Since 1978','Sans-Bold',10,(255,255,255),'m')
-    p.box(19,85,362,24,GREY); p.d.line([(19,109),(380,109)],fill=(142,138,123)); p.nav(356,88,['Home','Services','Prices','Links','Guestbook','Contact'],10,8,4,3)
-    p.button(131,407,'Click here to enter!',14,10,7); p.t(178,465,'You are visitor number','Serif-Regular',13,an='r'); p.counter(188,449,on=(112,176,92),ground=(44,44,42)); p.t(200,500,'Best viewed in Internet Explorer 6','Serif-Regular',12,an='m'); p.t(19,549,'http://www.dripwellandsons.example/index.htm','Serif-Regular',9,(40,40,40)); p.save('sheet',10)
+    p.t(19,18,'Welcome to Dripwell & Sons!!','Serif-Regular',12,(40,40,40)); p.t(352,18,'Page 1 of 1','Serif-Regular',12,(40,40,40),'r'); p.t(200,64,'Dripwell & Sons','Serif-BoldItalic',38,(246,216,76),'m',sh=(2,(20,34,74))); p.t(200,79,'Plumbing * Heating * Since 1978','Sans-Bold',10,(255,255,255),'m')
+    p.box(19,85,362,24,GREY); p.d.line([(19,109),(380,109)],fill=(142,138,123)); p.nav(366,88,['Home','Services','Prices','Links','Guestbook','Contact'],10,6,4,3)
+    p.button(131,407,'Click here to enter!',14,10,7); p.t(178,465,'You are visitor number','Serif-Regular',13,an='r'); p.counter(188,449,on=(112,176,92),ground=(44,44,42)); p.t(200,520,'Best viewed in Internet Explorer 6','Serif-Regular',12,an='m'); p.t(19,549,'http://www.dripwellandsons.example/index.htm','Serif-Regular',9,(40,40,40)); p.save('sheet',10)
 if __name__=='__main__': wall(); wall_p(); sign(); sign_p(); sheet()
