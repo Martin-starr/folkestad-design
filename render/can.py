@@ -16,9 +16,19 @@ if E('GROUND','canvas')=='canvas':      # a painter's dust sheet: plain weave, s
     for i,(an,px_,py_,ln_,am) in enumerate(json.loads(E('FOLDS','[[62,0.30,0.55,0.9,1.0],[71,0.52,0.18,0.7,0.8],[28,0.12,0.86,0.6,0.7],[118,0.44,0.80,0.5,0.6],[84,0.02,0.40,0.7,0.7]]'))):
         ca_,sa_=math.cos(math.radians(an)),math.sin(math.radians(an)); u=(X_-px_*VW*1000)*ca_+(Y_-py_*VH*1000)*sa_; v_=-(X_-px_*VW*1000)*sa_+(Y_-py_*VH*1000)*ca_+(coat.fbm(th,tw,120*ppm,3,30+i)-.5)*46; L_=ln_*VH*1000*.5; fd+=am*np.exp(-(v_/(9+6*np.abs(u)/L_))**2)*np.exp(-(u/L_)**2*1.6)*np.sign(np.sin(i*2.4+1))
     hb=wv_*float(E('WVA','.35'))+fd*float(E('FDA','5.0'))+(coat.fbm(th,tw,70*ppm,4,5)-.5)*float(E('SOFTA','4.0'))
-hb=(hb-hb.min())/(hb.max()-hb.min()); cv2.imwrite(OUT+'_h.png',(hb*65535).astype(np.uint16))
+
+TXT=np.zeros((th,tw),np.float32)
+if E('TEXT'):
+    from PIL import Image,ImageDraw,ImageFont
+    k=tw/1.06/CSS; ox=tw*(.03/1.06); oy=th*(.03/1.06); im=Image.new('L',(tw,th)); dr_=ImageDraw.Draw(im)
+    for s_,x_,y_,z_,w_,tr_ in json.loads(E('TEXT')):
+        ft=ImageFont.truetype(os.path.expanduser('~/fonts/sw/Switzer_Complete/Fonts/TTF/Switzer-Variable.ttf'),int(round(z_*k))); ft.set_variation_by_axes([w_]); x=ox+x_*k
+        for a,b in zip(s_,s_[1:]+' '): dr_.text((x,oy+y_*k),a,255,font=ft,anchor='ls'); x+=ft.getlength(a+b)-ft.getlength(b)+tr_*z_*k+(.05*z_*k if a==' ' else 0)
+    t_=np.asarray(im,np.float32)/255; hd=(t_>.5).astype(np.uint8); e_=(cv2.distanceTransform(hd,cv2.DIST_L2,5)-cv2.distanceTransform(1-hd,cv2.DIST_L2,5))/ppm; e_=e_+(coat.fbm(th,tw,2.2*ppm,2,122)-.5)*.22; TXT=coat.smooth(-.10,.12,e_); bead=1-np.exp(-np.maximum(e_,0)/float(E('TEDGE','.75'))); lay=bead*float(E('TTHICK','1.1'))+(coat.fbm(th,tw,26*ppm,3,131)-.5)*float(E('TWAVE','.55'))*bead+(coat.fbm(th,tw,7*ppm,2,133)-.5)*float(E('TPEEL','.10'))*bead; hb=hb*(1-.86*TXT)+lay*TXT
+hb=hb-hb.min(); HMM=float(hb.max()); hb=hb/HMM; cv2.imwrite(OUT+'_h.png',(hb*65535).astype(np.uint16)); cv2.imwrite(OUT+'_t.png',(TXT*65535).astype(np.uint16))
 bpy.ops.mesh.primitive_plane_add(size=1); pl=bpy.context.object; pl.scale=(VW*1.6,VH*1.6,1); m=Mat('board'); i=m.t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(OUT+'_h.png'); i.image.colorspace_settings.name='Non-Color'; i.interpolation='Cubic'; mp=m.t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.6/1.06,1.6/1.06,1); mp.inputs['Location'].default_value=(-(1.6/1.06-1)/2,-(1.6/1.06-1)/2,0); m.t.links.new(m.c.outputs['UV'],mp.inputs[0]); m.t.links.new(mp.outputs[0],i.inputs[0])
-m.set(Base_Color=srgb(E('WALL','#f4efe6')),Roughness=.55); m.bump(i.outputs[0],float(E('BUMP','.5')),float(E('BDIST','.0016'))); pl.data.materials.append(m.m)
+i2=m.t.nodes.new('ShaderNodeTexImage'); i2.image=bpy.data.images.load(OUT+'_t.png'); i2.image.colorspace_settings.name='Non-Color'; i2.interpolation='Cubic'; m.t.links.new(mp.outputs[0],i2.inputs[0]); TX=i2.outputs[0]
+m.set(Base_Color=m.mix(TX,srgb(E('WALL','#f4efe6')),srgb(COL)),Roughness=photo.mixf(m,TX,.60,.30),Coat_Weight=m.math('MULTIPLY',TX,float(E('TCOAT','1.0'))),Coat_Roughness=.03); m.t.links.new(photo.mixf(m,TX,.35,.10),m.b.inputs['Specular IOR Level']); m.bump(i.outputs[0],float(E('BUMP','.5')),HMM/1000*float(E('BREAL','1.0'))); pl.data.materials.append(m.m)
 ZS=.0
 if E('SHEET'):
     cx_,cy_,sw_,rt_=V('SHEET',''); im=cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)),'old',E('SHEETIMG','old-sheet.png'))).astype(np.float32)/255; ih,iw=im.shape[:2]; g_=im.mean(2,keepdims=True); im=g_+(im-g_)*.92; pap=np.array(srgb('#fbf9f3')[::-1])**(1/2.2); mott=1+(coat.fbm(ih,iw,iw/600,2,3)[...,None]-.5)*.05; fl=(coat.fbm(ih,iw,iw/260,3,6)[...,None]-.5)*.035; im=np.clip((.10+.90*im)*pap*mott+fl,0,1); wsh=np.exp(-((np.abs(np.linspace(-1,1,iw))-0)/.012)**2)[None,:,None]*.12+np.exp(-((np.linspace(-1,1,ih)-.0)/.010)**2)[:,None,None]*.12; im=im*(1-wsh)+pap*wsh
@@ -52,8 +62,10 @@ nr,nc=len(prof),360; uv=can.data.uv_layers.new(name='UVMap'); vi=np.empty(len(ca
 tin.set(Base_Color=tin.mix(K_,srgb('#d3d6d8'),srgb(COL)),Metallic=tin.math('SUBTRACT',1.0,K_),Roughness=tin.math('SUBTRACT',.20,tin.math('MULTIPLY',K_,.08)),Coat_Weight=tin.math('MULTIPLY',K_,.8),Coat_Roughness=.03); tin.bump(sp_.outputs[1],1.0,float(E('RIMT','.0022')))
 lab=Mat('label'); lab.set(Base_Color=srgb('#2d2a23'),Roughness=.4); lathe([(R+.4,8),(R+.4,Zt-14)],lab.m,name='label')
 # the paint: level, glossy, climbing a little at the wall, a slow fold where it was poured
-pm=Mat('paint'); pm.set(Base_Color=srgb(COL),Roughness=.30,Coat_Weight=float(E('PCOAT','1.0')),Coat_Roughness=float(E('PROUGH','.0'))); pm.b.inputs['Specular IOR Level'].default_value=float(E('PSPEC','.10')); lv=Zt-float(E('LEVEL','17')); n=700; g=np.linspace(-1,1,n); gx,gy=np.meshgrid(g,g); rr=np.hypot(gx,gy); q=np.minimum(1,1/np.maximum(rr,1e-6)*np.maximum(np.abs(gx),np.abs(gy))); X=gx*q*(R-3)/1000; Y=gy*q*(R-3)/1000; r_=np.hypot(X,Y)*1000; th_=np.arctan2(Y,X)
-wv=(coat.fbm(n,n,330,2,5)-.5)*1.1+.30*np.sin(r_*.085+th_*1.0+coat.fbm(n,n,300,2,9)*4)*np.exp(-((r_-30)/26)**2); Z=(lv+2.2*np.exp(-(R-3-r_)/2.6)+wv*float(E('FOLD','.16')))/1000; roller.grid_mesh('paint',np.stack([X,Y,Z],-1),pm.m)
+pm=Mat('paint'); pm.set(Base_Color=srgb(COL),Roughness=.30,Coat_Weight=float(E('PCOAT','1.0')),Coat_Roughness=float(E('PROUGH','.0'))); pm.b.inputs['Specular IOR Level'].default_value=float(E('PSPEC','.10')); lv=Zt-float(E('LEVEL','17'))
+# a smooth surface drawn round and out: every bend in it is a long one, so what it mirrors bends and never breaks
+nr_,na_=520,1440; u_=np.linspace(0,1,nr_); r_=(R-3)*(1-(1-u_)**1.6); a_=np.linspace(0,2*np.pi,na_,endpoint=False); RR,AA=np.meshgrid(r_,a_,indexing='ij'); X=RR*np.cos(AA); Y=RR*np.sin(AA); q_=X/(R-3); w_=Y/(R-3); wv=1.10*np.sin(1.9*q_+1.1*w_+.6)+.80*np.sin(-1.3*q_+2.3*w_+2.1)+.45*np.sin(3.1*q_+.7*w_+4.0)+.30*np.sin(1.2*q_-3.6*w_+1.0)
+Z=lv+2.2*np.exp(-(R-3-RR)/float(E('MENI','2.0')))+wv*float(E('FOLD','.16')); roller.grid_mesh('paint',np.stack([X,Y,Z],-1)[::-1]/1000,pm.m,True)
 # paint on the rim, runs down the outside, and a few drops on the board
 def blob(x,y,z,rx,ry,hz,mat=pm.m,s=1.0):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=32,radius=1,location=(x,y,z)); o=bpy.context.object; o.scale=(rx,ry,hz); [setattr(p,'use_smooth',True) for p in o.data.polygons]; o.data.materials.append(mat); return o
@@ -61,6 +73,14 @@ r=np.random.default_rng(4)
 x0,y0=pos(*V('AT','980,640')[:2]); rot=math.radians(float(E('TURN','20')))
 e=parent([o for o in bpy.data.objects if o.type=='MESH' and o!=pl and o.name!='sheet'],'canrig'); e.location=(x0,y0,ZS); e.rotation_euler=(0,0,rot)
 for dx,dy,rad in json.loads(E('DROPS','[[128,86,7],[150,60,3.2],[118,112,2.4]]')): blob(x0+dx/1000,y0-dy/1000,.0,rad/1000,rad/1000*.96,rad/1000*.32)
+def spill(name,shapes,z0,seed,hmax=1.5,res=float(E('SPR','.22'))):
+    """shapes: circles [x,y,r] in millimetres from the can's centre, y down as in css. They melt together"""
+    a_=np.array([[q[0],q[1],q[2]] for q in shapes],float); x0_,x1_=(a_[:,0]-a_[:,2]).min()-6,(a_[:,0]+a_[:,2]).max()+6; y0_,y1_=(a_[:,1]-a_[:,2]).min()-6,(a_[:,1]+a_[:,2]).max()+6; r_s=max(res,max(x1_-x0_,y1_-y0_)/900); xs_=np.arange(x0_,x1_,r_s); ys_=np.arange(y0_,y1_,r_s); GX,GY=np.meshgrid(xs_,ys_); f_=np.zeros_like(GX)
+    for x_,y_,r_ in a_: f_+=np.exp(-((GX-x_)**2+(GY-y_)**2)/(r_*.78)**2*1.0)
+    n_=coat.fbm(GX.shape[0],GX.shape[1],14/r_s,3,seed)-.5; m_=((f_+n_*.16)>.36).astype(np.uint8)
+    if not m_.any(): return
+    e_=cv2.distanceTransform(m_,cv2.DIST_L2,5)*r_s-cv2.distanceTransform(1-m_,cv2.DIST_L2,5)*r_s; e_=cv2.GaussianBlur(e_.astype(np.float32),(0,0),.5/r_s); h_=np.where(e_>0,hmax*(1-np.exp(-np.maximum(e_,0)/1.25)),-1.2*np.minimum(1,-e_/.5)); roller.grid_mesh(name,np.stack([x0+GX/1000,y0-GY/1000,z0+h_/1000],-1)[::-1],pm.m)
+for k_,q in enumerate(json.loads(E('SPILLS','[]'))): spill('spill%d'%k_,q[1],q[0]/1000,50+k_,q[2] if len(q)>2 else 1.5)
 photo.hdri(E('SKY','monochrome_studio_02'),float(E('SKYE','.45')),float(E('ROT','0')))
 # the room only shows in shiny things; everything matte gets an even light, so there is one shadow and not three
 _n=sc.world.node_tree; _bg=[q for q in _n.nodes if q.type=='BACKGROUND'][0]; _o=[q for q in _n.nodes if q.type=='OUTPUT_WORLD'][0]; _b2=_n.nodes.new('ShaderNodeBackground'); _b2.inputs[0].default_value=(1,.985,.955,1); _b2.inputs[1].default_value=float(E('FILL','.62')); _lp=_n.nodes.new('ShaderNodeLightPath'); _mx=_n.nodes.new('ShaderNodeMixShader'); _n.links.new(_lp.outputs['Is Glossy Ray'],_mx.inputs[0]); _n.links.new(_b2.outputs[0],_mx.inputs[1]); _b3=_n.nodes.new('ShaderNodeBackground'); _b3.inputs[0].default_value=(1,.99,.97,1); _b3.inputs[1].default_value=float(E('GLOSS','.16')); _ad=_n.nodes.new('ShaderNodeAddShader'); _n.links.new(_bg.outputs[0],_ad.inputs[0]); _n.links.new(_b3.outputs[0],_ad.inputs[1]); _n.links.new(_ad.outputs[0],_mx.inputs[2]); _n.links.new(_mx.outputs[0],_o.inputs[0])
@@ -72,7 +92,7 @@ def win(cx,cy,z,w,h,e,nx,ny,gap,col=(1,.97,.92)):
     for i in range(nx):
         for j in range(ny): pw,ph=w/nx-gap,h/ny-gap; o=light((cx+(i-(nx-1)/2)*w/nx,cy+(j-(ny-1)/2)*h/ny,z),(cx+(i-(nx-1)/2)*w/nx,cy+(j-(ny-1)/2)*h/ny,0),pw,e*pw*ph,col,ph); o.visible_diffuse=False
 if E('MIRROR'):
-    mx_,my_,mw_,mr_,me_=V('MIRROR',''); D_=float(E('CAMZ','3.2')); k_=2*D_/(D_-(Zt-17)/1000); iw_,ih_=1000,700; bpy.ops.mesh.primitive_plane_add(size=1,location=(2*x0+mx_*K*k_,2*y0-my_*K*k_,D_)); q=bpy.context.object; q.name='mirror'; q.scale=(mw_*K*k_,mw_*K*k_*ih_/iw_,1); q.rotation_euler=(0,0,math.radians(-mr_)); fm=bpy.data.materials.new('fresh'); fm.use_nodes=True; t_=fm.node_tree; t_.nodes.clear(); o_=t_.nodes.new('ShaderNodeOutputMaterial'); em=t_.nodes.new('ShaderNodeEmission'); i_=t_.nodes.new('ShaderNodeTexImage'); i_.image=bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'old','old-fresh.png')); i_.interpolation='Cubic'; t_.links.new(i_.outputs[0],em.inputs[0]); em.inputs[1].default_value=me_; t_.links.new(em.outputs[0],o_.inputs[0]); q.data.materials.append(fm); q.visible_camera=False; q.visible_diffuse=False; q.visible_shadow=False; q.visible_transmission=False
+    mx_,my_,mw_,mr_,me_=V('MIRROR',''); D_=float(E('CAMZ','3.2')); k_=2*D_/(D_-(Zt-17)/1000); iw_,ih_=1000,760; bpy.ops.mesh.primitive_plane_add(size=1,location=(2*x0+mx_*K*k_,2*y0-my_*K*k_,D_)); q=bpy.context.object; q.name='mirror'; q.scale=(mw_*K*k_,mw_*K*k_*ih_/iw_,1); q.rotation_euler=(0,0,math.radians(-mr_)); fm=bpy.data.materials.new('fresh'); fm.use_nodes=True; t_=fm.node_tree; t_.nodes.clear(); o_=t_.nodes.new('ShaderNodeOutputMaterial'); em=t_.nodes.new('ShaderNodeEmission'); i_=t_.nodes.new('ShaderNodeTexImage'); i_.image=bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'old','old-fresh.png')); i_.interpolation='Cubic'; t_.links.new(i_.outputs[0],em.inputs[0]); em.inputs[1].default_value=me_; t_.links.new(em.outputs[0],o_.inputs[0]); q.data.materials.append(fm); q.visible_camera=False; q.visible_diffuse=False; q.visible_shadow=False; q.visible_transmission=False
 w=V('REF','-.055,.075,.17,.23,60'); w[4]>0 and win(2*x0+w[0],2*y0+w[1],float(E('CAMZ','3.2')),w[2],w[3],w[4],2,3,.014)
 if float(E('SUN','2.4'))>0:
     l=bpy.data.lights.new('sun','SUN'); l.energy=float(E('SUN','2.4')); l.angle=math.radians(float(E('SOFT','1.0'))); l.color=(1,.95,.87); o=bpy.data.objects.new('sun',l); d=Vector(V('DIR','-1.5,.95,1.15')); o.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o)
