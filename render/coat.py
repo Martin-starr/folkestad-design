@@ -16,3 +16,8 @@ def smooth(a,b,x): t=np.clip((x-a)/(b-a+1e-9),0,1); return t*t*(3-2*t)
 def nap(h,w,ppm,seed=0,horizontal=True):
     """what the fleece prints: 2.5 to 6 mm pimples, a little longer along the way it rolled"""
     s=(1.35,1.0) if horizontal else (1.0,1.35); return .55*band(h,w,5.2*ppm,seed,*s)+.33*band(h,w,2.6*ppm,seed+5,*s)+.12*band(h,w,1.2*ppm,seed+9)
+def streaks(h,w,ppm,seed,horizontal=True):
+    """what decides where a roller that runs dry still leaves paint: fine fleece, streaks the way it rolled, clumps. Returns (press, across)"""
+    if not horizontal: a,b=streaks(w,h,ppm,seed); return a.T,b.T
+    ac=noise(1,h,26*ppm,seed+70)[0][:,None]*.6+noise(1,h,9*ppm,seed+71)[0][:,None]*.4
+    return band(h,w,1.15*ppm,seed+1,1.7,1.0)*.50+band(h,w,2.7*ppm,seed+2,2.4,1.0)*.55+band(h,w,9*ppm,seed+3,3.2,1.0)*.55+(noise(h,1,2.2*ppm,seed+4)-.5)*.56,ac

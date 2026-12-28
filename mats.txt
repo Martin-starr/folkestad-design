@@ -1,4 +1,4 @@
-4k ph:concrete_floor_02
+4k ph:dirty_concrete
 16k hdri:kloofendal_overcast_puresky
 4k ph:oak_veneer_01 model:wooden_ladder
 2k hdri:monochrome_studio_02
