@@ -2,6 +2,7 @@ name: Film render
 on:
   push:
     branches: [render-films]
+    paths: [jobs.json]      # a new job list is a render order. A change to anything else renders nothing
 permissions:
   contents: read
 jobs:

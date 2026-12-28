@@ -6,8 +6,8 @@
    --spp 40 samples: fewer is faster and grainier.
    The light: one large lamp on the camera's side, a tall one from behind that draws the edges, hardly any fill. The object keeps its camera,
    its place in the picture and its size, so the new frames drop in where the old ones were. assets.py makes the sets from them:
-   the film itself at its own width, s/ for phones, x/ at 1.6 times the width for the frame a film comes to rest on, and, when the frames
-   were rendered larger still (2.56 times fills a 5K screen), xx/ as rendered for the largest screens."""
+   the film itself at its own width, s/ for phones, x/ for the frame a film comes to rest on (1.6 to 1.76 times the width) and, when the
+   frames were rendered larger still (2.56 to 2.88 times fills a 5K screen), xx/ as rendered for the largest screens."""
 import sys,os,time,math,bpy
 from mathutils import Vector
 from studio import light,world,render

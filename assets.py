@@ -1,13 +1,14 @@
 """Blender PNGs to light WebP. Skips what is already done.
    RENDER=/path/to/render SITE=/path/to/site python3 assets.py [object ...]      add --test for small stand-ins while films render
-   A film: its own width, s/ at 75% for phones, and when it was rendered larger (render/relight.py) x/ at 1.6 times the width for the frame it
-   comes to rest on. Rendered larger than that, x/ is made from it and xx/ keeps the frames as rendered, for the largest screens.
+   A film: its own width, s/ at 75% for phones, and when it was rendered larger (render/relight.py) x/ for the frame it comes to rest on.
+   Up to 1.76 times the width, x/ is the frames as rendered. Rendered larger than that (the render farm: 2.56 to 2.88 times, which fills a 5K screen), x/ is made from it
+   at 1.76 times and xx/ keeps the frames as rendered, for the largest screens.
    A hero picture: as rendered. Rendered at BIG=2 (render/stills.py): its usual width, s/ at 60% for phones, m/ at 1.4 times for laptops
    and x/ as rendered for large screens. make.py offers them to the browser, which takes the smallest one that fills the screen."""
 import os,glob,sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-X=1.6      # the frame a laptop's screen rests on, in film widths
+X=1.76     # the frame a laptop's screen rests on, in film widths: the widest of the seven films is shown 1.75 film widths across on a 1440 point screen at 2 pixels a point
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.environ.get('RENDER',os.path.join(HERE,'render')); S=os.environ.get('SITE',os.path.join(HERE,'out')); O=S+'/assets/3d'; only=[a for a in sys.argv[1:] if a[0]!='-']
 LIFT={'profiles':1.0,'profiles-g':1.0}   # tinted live on the page, so its brightest metal must reach white or it looks darker than the ground
 def lift(n):
