@@ -1,1 +1,46 @@
-[{"n":"drop","c":"S=1 SPP=192 OUT=../out/drop.png python drop.py"}]
+[
+ {
+  "n": "hero-en-d",
+  "c": "python shots3.py hero-en-d 2.0 SPP=96 OUT=../out/hero-en-d && rm -f ../out/hero-en-d_h.png ../out/hero-en-d_t.png ../out/hero-en-d_s.png ../out/hero-en-d_l.png ../out/hero-en-d_r.png"
+ },
+ {
+  "n": "hero-en-p",
+  "c": "python shots3.py hero-en-p 1.25 SPP=96 OUT=../out/hero-en-p && rm -f ../out/hero-en-p_h.png ../out/hero-en-p_t.png ../out/hero-en-p_s.png ../out/hero-en-p_l.png ../out/hero-en-p_r.png"
+ },
+ {
+  "n": "hero-no-d",
+  "c": "python shots3.py hero-no-d 2.0 SPP=96 OUT=../out/hero-no-d && rm -f ../out/hero-no-d_h.png ../out/hero-no-d_t.png ../out/hero-no-d_s.png ../out/hero-no-d_l.png ../out/hero-no-d_r.png"
+ },
+ {
+  "n": "hero-no-p",
+  "c": "python shots3.py hero-no-p 1.25 SPP=96 OUT=../out/hero-no-p && rm -f ../out/hero-no-p_h.png ../out/hero-no-p_t.png ../out/hero-no-p_s.png ../out/hero-no-p_l.png ../out/hero-no-p_r.png"
+ },
+ {
+  "n": "ring",
+  "c": "python shots3.py ring 5.2 SPP=128 OUT=../out/ring && rm -f ../out/ring_h.png ../out/ring_t.png ../out/ring_s.png ../out/ring_l.png ../out/ring_r.png"
+ },
+ {
+  "n": "wall-bare-p",
+  "c": "python steel3.py p && python shots3.py wall-bare-p 1.25 SPP=96 OUT=../out/wall-bare-p && rm -f ../out/wall-bare-p_*.png"
+ },
+ {
+  "n": "wall-en-p",
+  "c": "python steel3.py p && python shots3.py wall-en-p 1.25 SPP=96 OUT=../out/wall-en-p && rm -f ../out/wall-en-p_*.png"
+ },
+ {
+  "n": "wall-no-p",
+  "c": "python steel3.py p && python shots3.py wall-no-p 1.25 SPP=96 OUT=../out/wall-no-p && rm -f ../out/wall-no-p_*.png"
+ },
+ {
+  "n": "xx-hero-en-d",
+  "c": "python shots3.py hero-en-d 1.2 SPP=64 OUT=../out/hero-en-d LABELF=label-x STAMP=halden  && rm -f ../out/hero-en-d_*.png"
+ },
+ {
+  "n": "xx-hero-en-p",
+  "c": "python shots3.py hero-en-p 1.0 SPP=64 OUT=../out/hero-en-p LABELF=label-x STAMP=halden  && rm -f ../out/hero-en-p_*.png"
+ },
+ {
+  "n": "xx-wall-xx-p",
+  "c": "python steel3.py p && python shots3.py wall-xx-p 1.0 SPP=64 OUT=../out/wall-xx-p LABELF=label-x STAMP=halden  && rm -f ../out/wall-xx-p_*.png"
+ }
+]
