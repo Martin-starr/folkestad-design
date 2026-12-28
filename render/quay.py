@@ -31,7 +31,7 @@ for f_ in pl.data.polygons:
     if f_.normal.z<.6: f_.material_index=1
 gv=Mat('galv'); gv.set(Base_Color=srgb(E('GALV','#a9adad')),Metallic=.75,Roughness=.46); g2=Mat('galv2'); g2.set(Base_Color=srgb('#8d9090'),Metallic=.8,Roughness=.5); LX=PW*.34
 for x in(-LX,LX):
-    cbox(x,DEP/2,LEG/2+.2,.12 if not POR else .09,.12 if not POR else .09,LEG+.4,gv.m,.008); cbox(x,DEP/2,.018,.30 if not POR else .22,.30 if not POR else .22,.020,g2.m,.003)
+    cbox(x,DEP/2,LEG/2+.2,.12 if not POR else .09,.12 if not POR else .09,LEG+.4,gv.m,.008); cbox(x,DEP/2,.010,.30 if not POR else .22,.30 if not POR else .22,.034,g2.m,.003)
     for a in(-1,1):
         for b in(-1,1): u=(.11 if not POR else .08); cyl((x+a*u,DEP/2+b*u,.030),.011,.034,g2.m,(0,0,0),6,.001)
 # ---------------------------------------------------------------- ground helpers
@@ -54,7 +54,7 @@ wet=np.clip(1-Z/F('WETZ',.009),0,1)**.8; sm=Mat('conc'); ge=sm.t.nodes.new('Shad
 def simg(p,col): i=sm.t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(p,check_existing=True); i.image.colorspace_settings.name='sRGB' if col else 'Non-Color'; sm.t.links.new(mp.outputs[0],i.inputs[0]); return i.outputs[0]
 wa=sm.t.nodes.new('ShaderNodeAttribute'); wa.attribute_name='wet'; w=wa.outputs['Fac']; ja=sm.t.nodes.new('ShaderNodeAttribute'); ja.attribute_name='joint'; hv=sm.t.nodes.new('ShaderNodeHueSaturation'); hv.inputs['Saturation'].default_value=F('CSAT',.45); hv.inputs['Value'].default_value=F('CVAL',1.32); bc_=sm.t.nodes.new('ShaderNodeMix'); bc_.data_type='RGBA'; bc_.inputs[0].default_value=F('CFLAT',.30); bc_.inputs[7].default_value=(*srgb(E('CMEAN','#8f8c86')),1); sm.t.links.new(simg(f'{MATS}/ph_{CN}/{CN}_Color.jpg',1),bc_.inputs[6]); sm.t.links.new(bc_.outputs[2],hv.inputs['Color'])
 dk=sm.t.nodes.new('ShaderNodeMix'); dk.data_type='RGBA'; dk.blend_type='MULTIPLY'; sm.t.links.new(w,dk.inputs[0]); sm.t.links.new(hv.outputs[0],dk.inputs[6]); dk.inputs[7].default_value=(.27,.268,.265,1); jk=sm.t.nodes.new('ShaderNodeMix'); jk.data_type='RGBA'; jk.blend_type='MULTIPLY'; sm.t.links.new(ja.outputs['Fac'],jk.inputs[0]); sm.t.links.new(dk.outputs[2],jk.inputs[6]); jk.inputs[7].default_value=(.22,.21,.20,1)
-sm.set(Base_Color=jk.outputs[2],Roughness=sm.math('SUBTRACT',.78,sm.math('MULTIPLY',w,.50)),Coat_Weight=sm.math('MULTIPLY',w,.35),Coat_Roughness=.20); sm.bump(simg(f'{MATS}/ph_{CN}/{CN}_Displacement.jpg',0),F('CBUMP',.35),.004); surf('quay',X,Y,Z,sm.m,{'wet':wet,'joint':joint})
+sm.set(Base_Color=jk.outputs[2],Roughness=sm.math('SUBTRACT',.78,sm.math('MULTIPLY',w,.50)),Coat_Weight=sm.math('MULTIPLY',w,F('WETC',.10)),Coat_Roughness=.20); sm.bump(simg(f'{MATS}/ph_{CN}/{CN}_Displacement.jpg',0),F('CBUMP',.35),.004); surf('quay',X,Y,Z,sm.m,{'wet':wet,'joint':joint})
 def watermat(name,rough,scale,strength,dist,refl,tint):
     wm=bpy.data.materials.new(name); wm.use_nodes=True; t=wm.node_tree; N=t.nodes; N.clear(); out=N.new('ShaderNodeOutputMaterial'); gl=N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=rough; tr=N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(*srgb(tint),1); fr=N.new('ShaderNodeFresnel'); fr.inputs[0].default_value=1.34; mx=N.new('ShaderNodeMixShader'); no=N.new('ShaderNodeTexNoise'); tc=N.new('ShaderNodeTexCoord'); mpw=N.new('ShaderNodeMapping'); mpw.inputs['Scale'].default_value=scale; t.links.new(tc.outputs['Object'],mpw.inputs[0]); t.links.new(mpw.outputs[0],no.inputs[0]); no.inputs['Detail'].default_value=1; bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=strength; bu.inputs['Distance'].default_value=dist; t.links.new(no.outputs[0],bu.inputs['Height']); t.links.new(bu.outputs[0],gl.inputs['Normal']); t.links.new(bu.outputs[0],fr.inputs['Normal'])
     fm=N.new('ShaderNodeMath'); fm.operation='MULTIPLY'; fm.use_clamp=True; fm.inputs[1].default_value=refl; t.links.new(fr.outputs[0],fm.inputs[0]); t.links.new(fm.outputs[0],mx.inputs[0]); t.links.new(tr.outputs[0],mx.inputs[1]); t.links.new(gl.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],out.inputs[0]); return wm
@@ -84,7 +84,7 @@ def hazed(M,amount):      # lay the air over a material
 hazed(sw,hz); surf('sea',Xs,Ys,Zs,sw.m)
 def land(d,base,amp_,seed,haze,col):
     xs=np.linspace(SHX-.62,SHX+.62,700)*W/f*d+CX; r=fb(xs[None,:].astype(np.float32),np.full((1,700),seed*9.,np.float32),d*.16,seed,5)[0]; hh=np.maximum(0,base+(r-.5)*2*amp_); lm=Mat('land'); lm.set(Base_Color=srgb(col),Roughness=1); hazed(lm,haze); v=[(x,d-DIST,SEA-3) for x in xs]+[(x,d-DIST,SEA+h_) for x,h_ in zip(xs,hh)]; mesh('land',v,[(i,i+1,701+i,700+i) for i in range(699)],lm.m)
-if E('LAND','1')=='1': land(8000,F('LANDH',26),40,4,.80,'#51605f'); land(5200,F('LANDH2',4),22,9,.66,'#46534f')
+if E('LAND','0')=='1': land(8000,F('LANDH',26),40,4,.80,'#51605f'); land(5200,F('LANDH2',4),22,9,.66,'#46534f')
 def ship(css,d,L=84,haze=.60):
     x0=CX+((css*k)-W*(.5-SHX))*d/f; y=d-DIST; hu=Mat('hull'); hu.set(Base_Color=srgb(E('HULL','#8c2f22')),Roughness=.6); wh=Mat('white'); wh.set(Base_Color=srgb('#e9e7e0'),Roughness=.6); dkm=Mat('glassy'); dkm.set(Base_Color=srgb('#23282b'),Roughness=.3)
     for M in(hu,wh,dkm): hazed(M,haze)
@@ -97,11 +97,11 @@ def ladder(x,y,rot,h):
     for o in new:
         if o.parent is None: o.parent=e
     e.scale=(kk,kk,kk); e.location=(x,y,-min(zs)*kk+.002); e.rotation_euler=(0,0,math.radians(rot)); return e
-def paintcan(x,y,z,R=.115,Hh=.235):
+def paintcan(x,y,z,R=.140,Hh=.270):
     from PIL import Image,ImageDraw,ImageFont
     tin=Mat('tin'); tin.set(Base_Color=srgb('#cfd2d3'),Metallic=1.0,Roughness=.24); pn=Mat('pn'); pn.set(Base_Color=srgb(E('COL','#2034cc')),Roughness=.16,Coat_Weight=1.0,Coat_Roughness=.03); cyl((x,y,z+Hh/2),R,Hh,tin.m,(0,0,0),128,.003)
     # the label: the colour by its real number, RAL 5002 is ultramarine
-    iw,ih=3600,int(3600*Hh*.70/(2*math.pi*R)); im=Image.new('RGB',(iw,ih),(246,242,234)); d=ImageDraw.Draw(im); FN=os.path.expanduser('~/fonts/sw/Switzer_Complete/Fonts/OTF/Switzer-Medium.otf'); k_=iw/(2*math.pi*R); f1=ImageFont.truetype(FN,int(.043*k_)); f2=ImageFont.truetype(FN,int(.0245*k_)); d.text((iw/2,ih*.70),E('LABEL','Folkestad'),(32,52,204),font=f1,anchor='ms'); d.rectangle((0,ih*.86,iw,ih),fill=(32,52,204)); im.save(OUT+'_l.png')
+    iw,ih=3600,int(3600*Hh*.70/(2*math.pi*R)); im=Image.new('RGB',(iw,ih),(246,242,234)); d=ImageDraw.Draw(im); FN=os.path.expanduser('~/fonts/sw/Switzer_Complete/Fonts/OTF/Switzer-Medium.otf'); k_=iw/(2*math.pi*R); f1=ImageFont.truetype(FN,int(.058*k_)); f2=ImageFont.truetype(FN,int(.0245*k_)); d.text((iw/2,ih*.66),E('LABEL','Folkestad'),(32,52,204),font=f1,anchor='ms'); d.rectangle((0,ih*.86,iw,ih),fill=(32,52,204)); im.save(OUT+'_l.png')
     n_=128; aa=np.linspace(0,2*np.pi,n_+1); lz=[z+Hh*.10,z+Hh*.80]; P_=np.stack([np.stack([x+np.cos(aa+math.radians(-119)+math.pi)*(R+.0009),y+np.sin(aa+math.radians(-119)+math.pi)*(R+.0009),np.full(n_+1,q_)],-1) for q_ in lz]); lb=Mat('lab'); ob=roller.grid_mesh('label',P_,lb.m); uv=ob.data.uv_layers.new(name='UVMap'); vi=np.empty(len(ob.data.loops),np.int32); ob.data.loops.foreach_get('vertex_index',vi); uv.data.foreach_set('uv',np.stack([(vi%(n_+1))/n_,vi//(n_+1)],-1).astype(np.float32).ravel()); i_=lb.t.nodes.new('ShaderNodeTexImage'); i_.image=bpy.data.images.load(OUT+'_l.png'); lb.t.links.new(lb.c.outputs['UV'],i_.inputs[0]); lb.set(Base_Color=i_.outputs[0],Roughness=.5)
     a=np.linspace(0,2*np.pi,420,endpoint=False); rg=np.random.default_rng(11); ln=np.full_like(a,.011)+.004*np.sin(a*3+1)+.003*np.sin(a*8)      # paint over the edge: long, narrow runs with round ends, no two alike
     for a0,w_,l_ in((-2.02,.050,.040),(-1.72,.040,.066),(-1.36,.062,.122),(-1.10,.030,.028),(-2.42,.046,.052),(-2.72,.055,.105),(.4,.05,.07),(1.6,.05,.09),(2.6,.05,.05)): dd=np.abs((a-a0+np.pi)%(2*np.pi)-np.pi)/w_; ln=np.maximum(ln,np.where(dd<1,.011+(l_-.011)*(1-dd**5)**.5,0)+.010*np.exp(-(dd/2.2)**2))

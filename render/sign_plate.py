@@ -10,10 +10,10 @@ g=o.mean(2,keepdims=True); o=g+(o-g)*.86; ch=np.clip(.16+(low-.5)*.9+(mid-.5)*.5
 # flakes: the paint has let go in places, primer first, then rust
 r=coat.rng(8); cs=float(os.environ.get('CELL','15')); n=int(PW*PH*1e6/(cs*cs)); sd=np.ones((h,w),np.uint8); sd[r.integers(0,h,n),r.integers(0,w,n)]=0; wx=(coat.fbm(h,w,22*ppm,3,61)-.5)*26*ppm; wy=(coat.fbm(h,w,22*ppm,3,71)-.5)*26*ppm
 _,lab=cv2.distanceTransformWithLabels(sd,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); lab=cv2.remap(lab.astype(np.float32),(xx+wx).astype(np.float32),(yy+wy).astype(np.float32),cv2.INTER_NEAREST).astype(np.int32); cell=r.random(lab.max()+2).astype(np.float32)[lab]
-BOLT=[(x,y) for x in((90,PW*1000-90) if POR else (90,1890,3700,PW*1000-90)) for y in(90,PH*1000-90)]+[(PW*1000-90,y) for y in(PH*340,PH*660)]
+BOLT=[(x,y) for x in((90,PW*1000-90) if POR else (90,1890,3700,PW*1000-90)) for y in(90,PH*1000-90)]
 edge=np.minimum.reduce([X,PW*1000-X,Y,PH*1000-Y]); nb=np.full((h,w),9e3,np.float32); fall=np.zeros((h,w),np.float32)
 for bx,by in BOLT:
-    dd=np.hypot(X-bx,Y-by); nb=np.minimum(nb,dd); r_=coat.rng(int(bx+by)); ln=260+r_.random()*520; sp=np.exp(-((X-bx-(coat.noise(h,1,260*ppm,int(bx))-.5)*7)/(9+Y*0+np.clip((Y-by)/ln,0,1)*16))**2)*np.clip(1-(Y-by)/ln,0,1)*(Y>by); fall=np.maximum(fall,sp)
+    dd=np.hypot(X-bx,Y-by); nb=np.minimum(nb,dd); r_=coat.rng(int(bx+by)); ln=260+r_.random()*520; sp=np.exp(-((X-bx-(coat.noise(h,1,260*ppm,int(bx))-.5)*7)/(9+Y*0+np.clip((Y-by)/ln,0,1)*16))**2)*np.clip(1-(Y-by)/ln,0,1)*(Y>by); fall=np.maximum(fall,sp*(.40+1.2*np.clip(fin-.35,0,1))*(.45 if bx>PW*1000-200 else 1))
 wear=(low-.5)*.9+(coat.fbm(h,w,120*ppm,4,91)-.5)*1.1-.95+.95*np.exp(-edge/38)+.55*np.exp(-(PH*1000-Y)/120)+1.15*np.exp(-nb/46)+.30*np.exp(-(((X-PW*1000)/420)**2+((Y-PH*1000)/300)**2)); gone=coat.smooth(-.03,.03,wear-cell*.45); core=coat.smooth(.05,.22,wear-cell*.45-.02+(fin-.5)*.22)
 prim=np.array([.60,.66,.70],np.float32); rust=np.array([.13,.24,.46],np.float32)*(.55+mid[...,None]*1.0)+np.array([.02,.05,.10],np.float32)*(fin[...,None]-.5)
 o=o*(1-gone[...,None])+prim*gone[...,None]; o=o*(1-core[...,None])+rust*core[...,None]
@@ -28,7 +28,7 @@ bl=np.array([int(os.environ.get('COL','2034cc')[i:i+2],16)/255 for i in(4,2,0)],
 cva=ALP[...,None]; c=o*(1-cva)+bl*(1+(low[...,None]-.5)*.06+TONE[...,None]*.035-WET[...,None]*.10+(N[...,None])*.016)*cva; H=np.where(cov>.02,hp+.2,ho); rough=np.where(cov>.5,.42-.32*WET,.62+(mid-.5)*.2); coatm=cov*(.10+.90*WET)
 # the words, painted
 if os.environ.get('WORDS','1')=='1':
-    F=os.path.expanduser('~/fonts/sw/Switzer_Complete/Fonts/OTF/Switzer-Medium.otf'); L=json.loads(os.environ.get('LINES') or ('["Fresh paint","for tired","websites."]' if LG=='EN' else '["Nytt str\\u00f8k","p\\u00e5 slitne","nettsider."]')); size,lh,x0,y0=[float(v) for v in (os.environ.get('TYPE') or ('648,582,300,768' if not POR else '366,326,112,462')).split(',')]
+    F=os.path.expanduser('~/fonts/sw/Switzer_Complete/Fonts/OTF/Switzer-Medium.otf'); L=json.loads(os.environ.get('LINES') or ('["Fresh paint","for tired","websites."]' if LG=='EN' else '["Nytt str\\u00f8k","p\\u00e5 slitne","nettsider."]')); size,lh,x0,y0=[float(v) for v in (os.environ.get('TYPE') or ('640,570,300,726' if not POR else '352,310,112,446')).split(',')]
     f=ImageFont.truetype(F,int(round(size*ppm))); im=Image.new('L',(w,h)); d=ImageDraw.Draw(im)
     AIR=dict(F=.058,N=.058,f=.004,w=.008,p=.052,n=.052,t=.006)
     for i,s in enumerate(L):
@@ -39,14 +39,14 @@ if os.environ.get('CTA','1')=='1':
     im=Image.new('RGBA',(w,h),(0,0,0,0)); d=ImageDraw.Draw(im); q=lambda *v:[int(a*ppm) for a in v]; f2=ImageFont.truetype(F,int(96*ppm)); f3=ImageFont.truetype(F,int(76*ppm)); cx,cy,cw,ch,cb=[float(v) for v in os.environ.get('CTABOX','300,2430,2760,276,1230').split(',')]
     P_=(251,248,243,255); K_=(45,42,35,255)
     def tr(x,y,s,f,fill,t_=-.018,an='l'):      # tracked text
-        wd=sum(f.getlength(ch_)+t_*f.size for ch_ in s); x=x*ppm-(wd/2 if an=='m' else (wd if an=='r' else 0))
-        for ch_ in s: d.text((x,y*ppm),ch_,fill,font=f,anchor='ls'); x+=f.getlength(ch_)+t_*f.size
+        wd=sum(f.getlength(ch_)+t_*f.size+(.035*f.size if ch_==' ' else 0) for ch_ in s); x=x*ppm-(wd/2 if an=='m' else (wd if an=='r' else 0))
+        for ch_ in s: d.text((x,y*ppm),ch_,fill,font=f,anchor='ls'); x+=f.getlength(ch_)+t_*f.size+(.035*f.size if ch_==' ' else 0)
     def arrow(xr,yb,em,fill):      # right end, baseline, size: a plain arrow in the weight of the letters
         w_=.092*em*ppm; y_=(yb-.345*em)*ppm; x1=xr*ppm; x0_=x1-.86*em*ppm; h_=.27*em*ppm; d.line([(x0_,y_),(x1-w_*.6,y_)],fill=fill,width=int(w_)); d.line([(x1-h_-w_*.2,y_-h_),(x1-w_*.35,y_),(x1-h_-w_*.2,y_+h_)],fill=fill,width=int(w_),joint='curve')
     if POR:
-        f2=ImageFont.truetype(F,int(97*ppm)); f3=ImageFont.truetype(F,int(124*ppm)); [tr(114,1284+i*118,s_,f2,P_) for i,s_ in enumerate(('The first coat is free:','a new design in two to three days.','The whole website: £1,500, paid once.'))]; d.rectangle(q(114,1606,1936,1900),fill=P_); tr(204,1797,'Get a free design',f3,K_); arrow(1850,1797,124,K_)
+        f2=ImageFont.truetype(F,int(95*ppm)); f3=ImageFont.truetype(F,int(124*ppm)); [tr(114,1228+i*113,s_,f2,P_) for i,s_ in enumerate(('I painted steel offshore for close to','fifteen years. Now I paint websites.','The first coat is free. The whole','website is £1,500, paid once.'))]; d.rectangle(q(114,1646,1936,1932),fill=P_); tr(204,1832,'Get a free design',f3,K_); arrow(1850,1832,124,K_)
     else:
-        f2=ImageFont.truetype(F,int(98*ppm)); f4=ImageFont.truetype(F,int(100*ppm)); f3=ImageFont.truetype(F,int(112*ppm)); f5=ImageFont.truetype(F,int(76*ppm)); tr(300,2140,'The first coat is free: a new design in two to three days.',f2,P_); tr(300,2258,'The whole website is £1,500, paid once.',f2,P_); cx,cy,cw,ch,cb=300,2436,2760,276,1250; tr(cx,2404,'Your website today',f5,P_); d.rectangle(q(cx,cy,cx+cw,cy+ch),outline=P_,width=int(9*ppm)); d.rectangle(q(cx+cw-cb,cy,cx+cw,cy+ch),fill=P_); yb=cy+ch/2+38; tr(cx+84,yb,'yourcompany.com',f4,(251,248,243,225)); tr(cx+cw-cb+84,yb,'Get a free design',f3,K_); arrow(cx+cw-82,yb,112,K_)
+        f2=ImageFont.truetype(F,int(98*ppm)); f4=ImageFont.truetype(F,int(100*ppm)); f3=ImageFont.truetype(F,int(112*ppm)); f5=ImageFont.truetype(F,int(76*ppm)); [tr(300,2064+i*117,s_,f2,P_) for i,s_ in enumerate(('I painted steel offshore for close to fifteen years.','Now I paint websites. The first coat is free.','The whole website is £1,500, paid once.'))]; cx,cy,cw,ch,cb=300,2474,2760,272,1250; tr(cx,2440,'Your current website',f5,P_); d.rectangle(q(cx,cy,cx+cw,cy+ch),outline=P_,width=int(9*ppm)); d.rectangle(q(cx+cw-cb,cy,cx+cw,cy+ch),fill=P_); yb=cy+ch/2+38; tr(cx+84,yb,'yourcompany.com',f4,(251,248,243,190)); tr(cx+cw-cb+84,yb,'Get a free design',f3,K_); arrow(cx+cw-82,yb,112,K_)
     a_=np.asarray(im,np.float32)/255; c=c*(1-a_[...,3:])+a_[...,2::-1]*a_[...,3:]; rough=rough*(1-a_[...,3])+.3*a_[...,3]
 # grime and sand low down, and round the holes
 low_=np.clip(1-(PH*1000-Y)/520,0,1)**2*(.35+mid*.6)*.55*(1-cov*.92); c=c*(1-low_[...,None])+np.array([.50,.60,.68],np.float32)*low_[...,None]; rough=np.clip(rough+low_*.5,0,1); coatm=coatm*(1-low_*1.4).clip(0,1)
