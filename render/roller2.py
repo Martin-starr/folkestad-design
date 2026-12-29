@@ -6,7 +6,7 @@ import coat,roller
 def tufts(L,R,seed,n_t):
     """where the tufts stand on the unrolled fleece (u = round, v = along), each with its own lean, height and size"""
     r=np.random.default_rng(seed); return r.random((n_t,2)),r.normal(0,1,(n_t,2)),r.random(n_t)
-def fleece(L=.23,R=.026,pile=.0085,phase=0.0,seed=3,count=150000,color='#2f45e0',tuft=.0024,rad=.00013,core=True,vis=1.15,press=.0,ro=.5,coat_w=.25,root=.30,lean_k=.24,sag=.16,spec=.35,varh=.30,lump=.42,tipk=.80,flat=False):
+def fleece(L=.23,R=.026,pile=.0085,phase=0.0,seed=3,count=150000,color='#2f45e0',tuft=.0024,rad=.00013,core=True,vis=1.15,press=.0,ro=.5,coat_w=.25,root=.30,lean_k=.24,sag=.16,spec=.35,varh=.30,lump=.42,tipk=.80,flat=False,corei=.001):
     """fibres as hair curves. Only the half that can be seen is made. phase = how far it has rolled (0..1 of a turn)"""
     C=2*math.pi*(R-pile*.35); rg=np.random.default_rng(seed)
     # tufts on a jittered grid that closes round the roller
@@ -32,7 +32,7 @@ def fleece(L=.23,R=.026,pile=.0085,phase=0.0,seed=3,count=150000,color='#2f45e0'
     m=Mat('fibre'); t=m.t; hi=t.nodes.new('ShaderNodeHairInfo'); g=m.ramp(hi.outputs['Intercept'],[(.0,(root*.55,root*.55,root*.75)),(.45,(.5+root*.5,.5+root*.5,.6+root*.4)),(1.0,(1,1,1))]); mul=t.nodes.new('ShaderNodeMix'); mul.data_type='RGBA'; mul.blend_type='MULTIPLY'; mul.inputs[0].default_value=1.0; mul.inputs[6].default_value=(*srgb(color),1); t.links.new(g,mul.inputs[7]); m.set(Base_Color=mul.outputs[2],Roughness=ro,Coat_Weight=coat_w,Coat_Roughness=.16); m.b.inputs['Specular IOR Level'].default_value=spec; hc.materials.append(m.m)
     obs=[o]
     if core:      # what is under and between the fibres: wet paint
-        nz,nt=int(L/.00045),420; z=np.linspace(-L/2+.001,L/2-.001,nz); th_=np.linspace(0,2*np.pi,nt,endpoint=False); b=coat.band(nz,nt+60,5,seed+5); bw=np.linspace(0,1,60)[None,:]; g_=b[:,:nt].copy(); g_[:,:60]=b[:,:60]*bw+b[:,nt:nt+60]*(1-bw); g_=np.roll(g_,int(round(phase*nt)),1); rr_=R-pile*.42+g_*.0007; T,Zg=np.meshgrid(th_ if not flat else np.linspace(-.9,2*np.pi+.9,nt),z); pm=Mat('wetcore'); pm.set(Base_Color=tuple(c*.62 for c in srgb(color)),Roughness=.34,Coat_Weight=.6,Coat_Roughness=.08); obs.append(roller.grid_mesh('wetcore',np.stack([np.cos(T)*rr_,Zg,np.sin(T)*rr_+R*.985],-1) if not flat else np.stack([-(T-math.pi)*R,Zg,rr_-(R-pile)+.0002],-1)[:,::-1],pm.m,not flat))
+        nz,nt=int(L/.00045),420; z=np.linspace(-L/2+corei,L/2-corei,nz); th_=np.linspace(0,2*np.pi,nt,endpoint=False); b=coat.band(nz,nt+60,5,seed+5); bw=np.linspace(0,1,60)[None,:]; g_=b[:,:nt].copy(); g_[:,:60]=b[:,:60]*bw+b[:,nt:nt+60]*(1-bw); g_=np.roll(g_,int(round(phase*nt)),1); rr_=R-pile*.42+g_*.0007; T,Zg=np.meshgrid(th_ if not flat else np.linspace(-.9,2*np.pi+.9,nt),z); pm=Mat('wetcore'); pm.set(Base_Color=tuple(c*.62 for c in srgb(color)),Roughness=.34,Coat_Weight=.6,Coat_Roughness=.08); obs.append(roller.grid_mesh('wetcore',np.stack([np.cos(T)*rr_,Zg,np.sin(T)*rr_+R*.985],-1) if not flat else np.stack([-(T-math.pi)*R,Zg,rr_-(R-pile)+.0002],-1)[:,::-1],pm.m,not flat))
     return obs
 def frame(L,R,reach=.085,drop=.0,wire=.0034,H0=.185,color='#2f45e0'):
     """caps, rod and handle"""
