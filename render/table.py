@@ -18,26 +18,34 @@ def text(d,s,f,x,y,tr,fill=255,an='l',S=1):
     for i,c in enumerate(s):
         d.text((x,y),c,fill,font=f,anchor='ls'); x+=adv[i]+((f.getlength(s[i:i+2])-f.getlength(c)-f.getlength(s[i+1])) if i<len(s)-1 else 0)
 def coatmask(k,v):
-    g=GEOM[v]; S=g['z']; w,h=int(g['W']*S),int(g['H']*S); x0,y0,pw,ph=[g[q]*S for q in('x','y','w','h')]; yy,xx=np.mgrid[0:h,0:w].astype(np.float32); n=lambda c,o,s:coat.fbm(h,w,c*S,o,s)
-    if v=='d':      # one stroke of the roller from the right to the left, a little taller than the paper
-        L_,R_,T_,B_=x0-44*S,x0+pw+64*S,y0-20*S,y0+ph+20*S; A=(coat.noise(1,w,90*S,3)[0]-.5)*2.6*S+(coat.noise(1,w,9*S,4)[0]-.5)*1.5*S; C=(coat.noise(1,w,110*S,5)[0]-.5)*2.6*S+(coat.noise(1,w,8*S,6)[0]-.5)*1.5*S; e1=np.minimum(yy-T_-A[None,:],B_+C[None,:]-yy)
-        lane=(coat.noise(h,1,26*S,7)-.5)*24*S+(coat.noise(h,1,5*S,8)-.5)*13*S; f=n(5.0,3,9); e2=np.minimum(R_+lane-xx+(f-.5)*30*S,xx-L_-lane*.5+(f-.5)*18*S); dry=np.clip((xx-(R_-40*S))/(46*S),0,1)
-    else:           # from the top down
-        L_,R_,T_,B_=x0-13*S,x0+pw+13*S,y0-40*S,y0+ph+26*S; A=(coat.noise(h,1,60*S,3)-.5)*1.6*S+(coat.noise(h,1,6*S,4)-.5)*.9*S; C=(coat.noise(h,1,70*S,5)-.5)*1.6*S+(coat.noise(h,1,5*S,6)-.5)*.9*S; e1=np.minimum(xx-L_-A,R_+C-xx)
-        lane=(coat.noise(1,w,16*S,7)-.5)*14*S+(coat.noise(1,w,3*S,8)-.5)*8*S; f=n(3.2,3,9); e2=np.minimum(yy-T_-lane+(f-.5)*18*S,B_+lane*.5-yy+(f-.5)*12*S); dry=np.clip(((T_+26*S)-yy)/(30*S),0,1)
-    e=np.minimum(e1+(n(1.6,2,11)-.5)*1.3*S,e2); br=coat.fbm(h,w,(3.4 if v=='d' else 2.2)*S,3,13,sx=2.6 if v=='d' else 1.0,sy=1.0 if v=='d' else 2.6)*.72+(coat.noise(h,1,7*S,17) if v=='d' else coat.noise(1,w,4*S,17))*.28; e=np.where(dry>0,np.minimum(e,(br-.20-.36*dry**1.5)*11*S),e); out=np.clip(e/(.55*S)+.5,0,1)
+    """one stroke of a loaded roller. It leaves a straight edge where it lands, grainy, because the nap touches the tops of the threads first; where the nap was dry the first hand's breadth stays streaky. -a outline, -s paper, -r the ridges the ends of the roller push up"""
+    g=GEOM[v]; S=g['z']; w,h=int(g['W']*S),int(g['H']*S); x0,y0,pw,ph=[g[q]*S for q in('x','y','w','h')]; yy,xx=np.mgrid[0:h,0:w].astype(np.float32); D=v=='d'; n=lambda c,o,s,**q:coat.fbm(h,w,c*S,o,s,**q)
+    L_,R_,T_,B_=(x0-44*S,x0+pw+58*S,y0-20*S,y0+ph+20*S) if D else (x0-13*S,x0+pw+13*S,y0-38*S,y0+ph+26*S); N=h if D else w; ax=lambda a:a[:,None] if D else a[None,:]
+    nz=lambda c,s:(coat.noise(N,1,c*S,s)[:,0]); al=lambda c,s:(coat.noise(1,w if D else h,c*S,s)[0]-.5)
+    # the long sides: nearly straight
+    k1=1.0 if D else .62; A=al(130,3)*2.4*k1*S+al(9,4)*1.1*k1*S; C=al(150,5)*2.4*k1*S+al(8,6)*1.1*k1*S; e1=np.minimum(yy-T_-A[None,:],B_+C[None,:]-yy) if D else np.minimum(xx-L_-A[:,None],R_+C[:,None]-xx)
+    # the start: U runs in from the edge, V along the roller
+    U=((R_-xx) if D else (yy-T_))/S; Vv=np.arange(N,dtype=np.float32)/S; v0,v1=((T_,B_) if D else (L_,R_)); ends=np.minimum(Vv-v0/S,v1/S-Vv); kk=1.0 if D else .62
+    U=U-ax((nz(60*kk,21)-.5)*5*kk+(nz(5*kk,22)-.5)*2.2*kk)
+    ld=np.clip((nz(38*kk,23)*.62+nz(12*kk,24)*.38-.36)/.30,0,1); ld=np.clip(ld+.8*np.exp(-np.maximum(ends,0)/(9*kk)),0,1); LEN=(5+118*(1-ld)**1.7)*kk; cm=.50+.42*ld      # how long the dry part is, and how thin it starts
+    sm=lambda q:np.clip(q,0,1)**2*(3-2*np.clip(q,0,1)); base=sm(U/(2.6*kk)); cv=base*(ax(cm)+(1-ax(cm))*sm(U/ax(LEN))**.8); cv=np.minimum(cv,1-.026*np.exp(-np.maximum(U,0)/(95*kk))*base-.0002)
+    # the grain: long along the way the roller goes, and the weave: tops of threads take the paint first
+    mm=(.42837 if D else .70625)/S; X_=xx*mm; Y_=yy*mm; jx=(n(20*kk,3,31)-.5)*2.2; jy=(n(20*kk,3,32)-.5)*2.2; p_=1.2; a_=np.sin((X_+jx)*np.pi/p_); b_=np.sin((Y_+jy)*np.pi/p_); wv=np.maximum(np.abs(a_)*(a_*b_>0),np.abs(b_)*(a_*b_<=0))
+    long_=n(2.3*kk,3,33,sx=7.0 if D else 1.0,sy=1.0 if D else 7.0); mid=n(4.2*kk,3,34,sx=2.2 if D else 1.0,sy=1.0 if D else 2.2); fin=n(1.0*kk+.25,2,35); st=lambda q:(q-q.mean())/q.std(); G=st(st(long_)*.80+st(mid)*.62+st(fin)*.30-st(wv)*.42)
+    # painted where the grain is lower than the coverage says
+    c=np.clip(cv,1e-4,1-1e-4); t_=np.sqrt(-2*np.log(np.minimum(c,1-c))); z=t_-(2.515517+.802853*t_+.010328*t_*t_)/(1+1.432788*t_+.189269*t_*t_+.001308*t_**3); z=np.where(c>.5,z,-z); out=np.clip((z-G)/.42+.5,0,1); out=np.where(cv<=2e-4,0,out)
+    # the far end, under the roller
+    UE=((xx-L_) if D else (B_-yy))/S-ax((nz(60*kk,41)-.5)*5*kk); out=np.minimum(out,np.clip((UE+G*1.5*kk)/.8+.5,0,1)); out=np.minimum(out,np.clip((e1+(n(1.4,2,11)-.5)*1.1*S)/(.55*S)+.5,0,1))
+    # specks without company are not paint
+    b=(out>.5).astype(np.uint8); m_=round((1.5 if D else 1.0)*S*S*.9)
+    for inv in(0,1):
+        cnt,lb,sts,_=cv2.connectedComponentsWithStats((b if not inv else 1-b),connectivity=4); small=sts[:,cv2.CC_STAT_AREA]<m_; small[0]=False; mk=small[lb]; out=np.where(mk,1.0 if inv else 0.0,out)
+    # the ridges at the ends of the roller, broken here and there
+    e_=e1/S; rb=al(46*kk,51)+.5; rb=(rb[None,:] if D else rb[:,None]); rdg=(np.exp(-((e_-2.6*kk)/(1.25*kk))**2)*(.35+.65*rb)+.35*np.exp(-((e_-8.5*kk)/(2.6*kk))**2)*(1-rb))*out
     # the new page, left bare in the paint
-    im=Image.new('L',(w,h),0); d=ImageDraw.Draw(im); P=lambda a,b:(x0+a*S,y0+b*S); a,b,c=WORDS[k]
-    fm=lambda z:ImageFont.truetype(H+'/tex/Manrope-800.ttf',int(z*S)); btn=dict(en='Book a visit',no='Bestill time',xx='Book a visit')[k]
-    def pill(cx,cy,z,tx):      # a button: white, with the words in paint
-        f=fm(z); tr=-.03; tw=sum(f.getlength(c)+tr*f.size for c in tx)-tr*f.size; X,Y=P(cx,cy); hw,hh=tw/2+z*1.15*S,z*1.22*S; d.rounded_rectangle([X-hw,Y-hh,X+hw,Y+hh],hh,fill=255); text(d,tx,f,X,Y+z*.355*S,tr,fill=0,an='m')
-    if v=='d':
-        z=100 if k!='no' else 90; fs=ImageFont.truetype(F,int(25*S)); fb=ImageFont.truetype(F,int(z*S)); cx=432; text(d,a,fs,*P(cx,76),-.03,an='m'); text(d,b,fb,*P(cx,192),-.045,an='m'); text(d,c,fb,*P(cx,192+z*.9),-.045,an='m'); pill(cx,357,16.5,btn)
-    else:
-        z=60 if k!='no' else 53; fs=ImageFont.truetype(F,int(17*S)); fb=ImageFont.truetype(F,int(z*S)); cx=131; text(d,a,fs,*P(cx,40),-.03,an='m'); text(d,b,fb,*P(cx,104),-.045,an='m'); text(d,c,fb,*P(cx,104+z*.9),-.045,an='m'); pill(cx,206,12,btn)
-    t=np.asarray(im,np.float32)/255; ed=(cv2.distanceTransform((t>.5).astype(np.uint8),cv2.DIST_L2,5)-cv2.distanceTransform((t<=.5).astype(np.uint8),cv2.DIST_L2,5))/S+(n(1.5,2,21)-.5)*.42; t=np.clip(ed/.35+.5,0,1)
+    t=cv2.imread(f'{H}/tex/art-{"en" if k=="xx" else k}-{v}.png',0).astype(np.float32)/255; ed=(cv2.distanceTransform((t>.5).astype(np.uint8),cv2.DIST_L2,5)-cv2.distanceTransform((t<=.5).astype(np.uint8),cv2.DIST_L2,5))/S+(n(1.5,2,21)-.5)*.30; t=np.clip(ed/.35+.5,0,1)
     pm=out*(1-t); sh=np.clip(np.minimum(np.minimum(xx-x0,x0+pw-xx),np.minimum(yy-y0,y0+ph-yy))/(.9*S)+.5,0,1)
-    for q,s in((pm,''),(out,'-a'),(sh,'-s')): cv2.imwrite(f'{H}/tex/coat-{k}-{v}{s}.png',(q*255+.5).astype(np.uint8))
+    for q,s in((pm,''),(out,'-a'),(sh,'-s'),(rdg,'-r')): cv2.imwrite(f'{H}/tex/coat-{k}-{v}{s}.png',(np.clip(q,0,1)*255+.5).astype(np.uint8))
     print(k,v,w,h)
 if __name__=='__main__':
     for k in('en','no'): paper(k).save(f'{H}/old/land-{k}.png'); paper(k,False).save(f'{H}/old/port-{k}.png')

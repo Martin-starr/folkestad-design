@@ -30,14 +30,20 @@ def make(E,pos,K,W,H,VW,VH,CSS,BL,BLY,D,CM,COL,blob,paint,OUT):
     col=steel*(1-kP[...,None])+pr*kP[...,None]; met=float(E('STM','.85'))*(1-kP); rou=(float(E('STR','.34'))+ln_*.02)*(1-kP)+.58*kP+(cl-.5)*.05+grit*.015; bare=1-kP; cw=np.zeros_like(kP); hh=kP*.10+grit*.012+coat.band(h,w,max(1.3,2.0*ppm),36)*kP*.012+(1-kP)*ln_*.0016
     if wet:
         Yl=json.loads(E('LANES','[-60,207,400,609,870]')); A=np.full((h,w),-99,np.float32)      # inside of the strokes, mm
+        # a roller lands in a straight, grainy line and lifts off dry: streaks along the way it goes. z: how much is covered, G: the grain that decides where
+        st_=lambda a:(a-a.mean())/a.std(); s1=lambda a:np.clip(a,0,1)**2*(3-2*np.clip(a,0,1)); nz=lambda c,s:coat.noise(*((1,w) if P else (h,1)),c*ppm,s); al=dict(sx=1.0,sy=7.0) if P else dict(sx=7.0,sy=1.0); al2=dict(sx=1.0,sy=2.2) if P else dict(sx=2.2,sy=1.0)
+        G=st_(st_(n(.95,3,33,**al))*.80+st_(n(1.8,3,34,**al2))*.62+st_(n(.5,2,35))*.34)
+        def pro(c): c=np.clip(c,1e-4,1-1e-4); q_=np.sqrt(-2*np.log(np.minimum(c,1-c))); z=q_-(2.515517+.802853*q_+.010328*q_*q_)/(1+1.432788*q_+.189269*q_*q_+.001308*q_**3); return np.where(c>.5,z,-z)
+        def rolled(U,s,L0,L1,c0,c1):
+            U=U-((nz(26,s)-.5)*2.0+(nz(2.2,s+1)-.5)*.9); ld=np.clip((nz(16,s+2)*.62+nz(5,s+3)*.38-.36)/.30,0,1); LEN=L0+(L1-L0)*(1-ld)**1.7; cm=c0+(c1-c0)*ld; cv=s1(U/1.1)*(cm+(1-cm)*s1(U/LEN)**.8); return np.where(cv>.9998,99.,np.where(cv<3e-4,-9.,(pro(cv)-G)*.42)).astype(np.float32)
         if not P:
             for i in range(4):
                 a,b=Yl[i],Yl[i+1]; a=max(a,y0+float(E('PMT','13'))) if i==0 else a-9; b=min(b,y1-float(E('PMB','13'))) if i==3 else b+9
-                wa=(coat.noise(1,w,90*ppm,60+i)[0]-.5)*2.4+(coat.noise(1,w,9*ppm,70+i)[0]-.5)*1.1; e1=np.minimum((Y-a)*mm-wa[None,:],(b-Y)*mm+wa[None,::-1]); r=np.random.default_rng(i+int(E('SEEDL','3'))); lf=x0+13+r.uniform(0,9); rt=x1-15-r.uniform(0,20)
-                ln=(coat.noise(h,1,11*ppm,80+i)-.5)*9+(coat.noise(h,1,2.4*ppm,90+i)-.5)*5; f=n(2.2,3,9+i); e2=np.minimum((rt-X)*mm+ln+(f-.5)*9,(X-lf)*mm-ln*.45+(f-.5)*5); dry=np.clip((X*mm-(rt*mm-13))/15,0,1); e=np.minimum(e1+(n(.8,2,11)-.5)*.5,e2); br=n(1.5,3,13+i,sx=2.6)*.72+coat.noise(h,1,3*ppm,17+i)*.28; e=np.where(dry>0,np.minimum(e,(br-.20-.36*dry**1.5)*5),e); A=np.maximum(A,e)
+                wa=(coat.noise(1,w,90*ppm,60+i)[0]-.5)*1.7+(coat.noise(1,w,9*ppm,70+i)[0]-.5)*.7; e1=np.minimum((Y-a)*mm-wa[None,:],(b-Y)*mm+wa[None,::-1]); r=np.random.default_rng(i+int(E('SEEDL','3'))); lf=x0+13+r.uniform(0,9); rt=x1-13-r.uniform(0,16)
+                e=np.minimum(e1+(n(.8,2,11)-.5)*.5,np.minimum(rolled((X-lf)*mm,200+10*i,1.5,9,.72,.95),rolled((rt-X)*mm,300+10*i,3,42,.40,.90))); A=np.maximum(A,e)
             seam=sum(np.exp(-((Y-Yl[i]-(coat.noise(1,w,70*ppm,100+i)[0][None,:]-.5)*5)*mm/1.1)**2) for i in(1,2,3))
         else:
-            r=np.random.default_rng(3); a,b=y0+7,y1-7; lx,rx=x0+4,x1-4.5; wa=(coat.noise(h,1,60*ppm,60)-.5)*1.5+(coat.noise(h,1,7*ppm,70)-.5)*.8; e1=np.minimum((X-lx)*mm-wa,(rx-X)*mm+wa[::-1]); ln=(coat.noise(1,w,8*ppm,80)-.5)*4+(coat.noise(1,w,2*ppm,90)-.5)*2.4; f=n(1.6,3,9); e2=np.minimum((Y-a)*mm-ln*.5+(f-.5)*3,(b-Y)*mm+ln+(f-.5)*4.5); dry=np.clip((Y*mm-(b*mm-7))/8,0,1); e=np.minimum(e1+(n(.8,2,11)-.5)*.5,e2); br=n(1.3,3,13,sy=2.6)*.72+coat.noise(1,w,2.4*ppm,17)*.28; A=np.where(dry>0,np.minimum(e,(br-.20-.36*dry**1.5)*5),e); seam=0
+            a,b=y0+7,y1-6; lx,rx=x0+4,x1-4.5; wa=(coat.noise(h,1,60*ppm,60)-.5)*1.3+(coat.noise(h,1,7*ppm,70)-.5)*.7; e1=np.minimum((X-lx)*mm-wa,(rx-X)*mm+wa[::-1]); A=np.minimum(e1+(n(.8,2,11)-.5)*.5,np.minimum(rolled((Y-a)*mm,200,2,16,.62,.94),rolled((b-Y)*mm,300,3,20,.42,.90))); seam=0
         e=np.minimum(A,-d-.02+(n(1.1,2,43)-.5)*.16); kC=sm(-.09,.11,e); lip=np.exp(-np.maximum(e,0)/.55); film=(1-np.exp(-np.maximum(e,0)/.35)); pe=coat.nap(h,w,ppm*float(E('PNS','1.0')),91,not P)
         hc=kC*(float(E('PTH','.34'))*film*(1+lip*.55)+pe*float(E('PNAP','.050'))*film+(n(24,3,131)-.5)*.30*film+seam*.07)
         blue=lin(COL)[None,None]*(1+(n(60,3,51)-.5)*.05)[...,None]; col=col*(1-kC[...,None])+blue*kC[...,None]; met=met*(1-kC); bare=bare*(1-kC); rou=rou*(1-kC)+float(E('PRG','.34'))*kC; cw=kC; hh=hh*(1-kC)+hc+kC*.10
