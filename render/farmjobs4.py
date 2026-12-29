@@ -3,7 +3,7 @@ import json,sys,os
 q=float(sys.argv[1]); fin=q>=1; J=[]; f=lambda v:round(v*(1 if fin else .13),3)
 def tin(n,s,sp=96,x='',o=None): o=o or n; J.append(dict(n=o,c=f"python shots3.py {n} {f(s)} SPP={sp if fin else 4} OUT=../out/{o} {x} && rm -f ../out/{o}_?.png"))
 for k in('en','no'):
-    for w in('steel','inked'): tin(f'{w}-{k}-d',2.0,128); tin(f'{w}-{k}-p',1.25,160)
+    for w in('steel','inked'): tin(f'{w}-{k}-d',2.0,96); tin(f'{w}-{k}-p',1.25,160)
     for w in('paper','coat'): tin(f'{w}-{k}-d',2.0,160); tin(f'{w}-{k}-p',1.25,160)
 tin('cloth-d',2.0,96); tin('cloth-p',1.25,128)
 for n,s,sp in(('roll-m',2.0,128),('roll-w',2.0,160),('roll-p',1.25,128),('nap-d',2.0,96),('fleece-d',2.0,96),('nap-p',1.25,96),('fleece-p',1.25,96)): tin(n,s,sp)

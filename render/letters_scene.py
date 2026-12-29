@@ -8,10 +8,11 @@ def plate(js,pos,mat,t,bev,name='keep-letters'):
     obs=[]
     for n,rings in enumerate(js['pieces']):
         cu=bpy.data.curves.new(name,'CURVE'); cu.dimensions='2D'; cu.fill_mode='BOTH'; cu.extrude=t/2-bev; cu.bevel_depth=bev; cu.bevel_resolution=3; cu.offset=-bev
+        A=np.array([pos(x,y) for ring in rings for x,y in ring]); cx,cy=(A.min(0)+A.max(0))/2      # each letter turns about its own middle
         for ring in rings:
             s=cu.splines.new('POLY'); s.points.add(len(ring)-1); s.use_cyclic_u=True
-            for q,(x,y) in zip(s.points,ring): X,Y=pos(x,y); q.co=(X,Y,0,1)
-        o=bpy.data.objects.new(f'{name}-{n}',cu); bpy.context.collection.objects.link(o); cu.materials.append(mat); o.location.z=t/2; obs.append(o)
+            for q,(x,y) in zip(s.points,ring): X,Y=pos(x,y); q.co=(X-cx,Y-cy,0,1)
+        o=bpy.data.objects.new(f'{name}-{n}',cu); bpy.context.collection.objects.link(o); cu.materials.append(mat); o.location=(cx,cy,t/2); obs.append(o)
     return obs
 def letters(E,pos,K,paint,COL,blob):
     js=json.load(open(f'{HERE}/type/{E("LETTERS")}.json')); T=float(E('LT','9'))/1000; bev=float(E('LBEV','.45'))/1000; wet=E('PAINT')=='1'; r=np.random.default_rng(7)
@@ -69,4 +70,4 @@ def letters(E,pos,K,paint,COL,blob):
         if kind=='steel': o=cyl((X,Y,T/2),R,T,m.m,(0,0,0),160,bev); o.name='keep-dot'; obs.append(o)
         elif wet or E('DROPDOT','0')=='1': o=blob(X,Y,0,R,R,R*float(E('DOTH','.30')),paint); o.name='keep-drop'
     for o in obs:      # laid out by hand: hardly off, but off
-        o.rotation_euler=(float(r.normal(0,.0016)),float(r.normal(0,.0016)),0)
+        q_=float(E('LTILT','.0016')); o.rotation_euler=(float(r.normal(0,q_*.6)),float(r.normal(0,q_)),0)
