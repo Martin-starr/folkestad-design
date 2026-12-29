@@ -1,14 +1,130 @@
 [
  {
-  "n": "wall-en-p",
-  "c": "python steel3.py p && python shots3.py wall-en-p 1.25 SPP=96 OUT=../out/wall-en-p && rm -f ../out/wall-en-p_*.png"
+  "n": "steel-en-d",
+  "c": "python shots3.py steel-en-d 2.0 SPP=128 OUT=../out/steel-en-d  && rm -f ../out/steel-en-d_?.png"
  },
  {
-  "n": "wall-no-p",
-  "c": "python steel3.py p && python shots3.py wall-no-p 1.25 SPP=96 OUT=../out/wall-no-p && rm -f ../out/wall-no-p_*.png"
+  "n": "steel-en-p",
+  "c": "python shots3.py steel-en-p 1.25 SPP=160 OUT=../out/steel-en-p  && rm -f ../out/steel-en-p_?.png"
  },
  {
-  "n": "xx-wall-xx-p",
-  "c": "python steel3.py p && python shots3.py wall-xx-p 1.0 SPP=64 OUT=../out/wall-xx-p LABELF=label-x STAMP=halden  && rm -f ../out/wall-xx-p_*.png"
+  "n": "inked-en-d",
+  "c": "python shots3.py inked-en-d 2.0 SPP=128 OUT=../out/inked-en-d  && rm -f ../out/inked-en-d_?.png"
+ },
+ {
+  "n": "inked-en-p",
+  "c": "python shots3.py inked-en-p 1.25 SPP=160 OUT=../out/inked-en-p  && rm -f ../out/inked-en-p_?.png"
+ },
+ {
+  "n": "paper-en-d",
+  "c": "python shots3.py paper-en-d 2.0 SPP=160 OUT=../out/paper-en-d  && rm -f ../out/paper-en-d_?.png"
+ },
+ {
+  "n": "paper-en-p",
+  "c": "python shots3.py paper-en-p 1.25 SPP=160 OUT=../out/paper-en-p  && rm -f ../out/paper-en-p_?.png"
+ },
+ {
+  "n": "coat-en-d",
+  "c": "python shots3.py coat-en-d 2.0 SPP=160 OUT=../out/coat-en-d  && rm -f ../out/coat-en-d_?.png"
+ },
+ {
+  "n": "coat-en-p",
+  "c": "python shots3.py coat-en-p 1.25 SPP=160 OUT=../out/coat-en-p  && rm -f ../out/coat-en-p_?.png"
+ },
+ {
+  "n": "steel-no-d",
+  "c": "python shots3.py steel-no-d 2.0 SPP=128 OUT=../out/steel-no-d  && rm -f ../out/steel-no-d_?.png"
+ },
+ {
+  "n": "steel-no-p",
+  "c": "python shots3.py steel-no-p 1.25 SPP=160 OUT=../out/steel-no-p  && rm -f ../out/steel-no-p_?.png"
+ },
+ {
+  "n": "inked-no-d",
+  "c": "python shots3.py inked-no-d 2.0 SPP=128 OUT=../out/inked-no-d  && rm -f ../out/inked-no-d_?.png"
+ },
+ {
+  "n": "inked-no-p",
+  "c": "python shots3.py inked-no-p 1.25 SPP=160 OUT=../out/inked-no-p  && rm -f ../out/inked-no-p_?.png"
+ },
+ {
+  "n": "paper-no-d",
+  "c": "python shots3.py paper-no-d 2.0 SPP=160 OUT=../out/paper-no-d  && rm -f ../out/paper-no-d_?.png"
+ },
+ {
+  "n": "paper-no-p",
+  "c": "python shots3.py paper-no-p 1.25 SPP=160 OUT=../out/paper-no-p  && rm -f ../out/paper-no-p_?.png"
+ },
+ {
+  "n": "coat-no-d",
+  "c": "python shots3.py coat-no-d 2.0 SPP=160 OUT=../out/coat-no-d  && rm -f ../out/coat-no-d_?.png"
+ },
+ {
+  "n": "coat-no-p",
+  "c": "python shots3.py coat-no-p 1.25 SPP=160 OUT=../out/coat-no-p  && rm -f ../out/coat-no-p_?.png"
+ },
+ {
+  "n": "cloth-d",
+  "c": "python shots3.py cloth-d 2.0 SPP=96 OUT=../out/cloth-d  && rm -f ../out/cloth-d_?.png"
+ },
+ {
+  "n": "cloth-p",
+  "c": "python shots3.py cloth-p 1.25 SPP=128 OUT=../out/cloth-p  && rm -f ../out/cloth-p_?.png"
+ },
+ {
+  "n": "roll-m",
+  "c": "python shots3.py roll-m 2.0 SPP=128 OUT=../out/roll-m  && rm -f ../out/roll-m_?.png"
+ },
+ {
+  "n": "roll-w",
+  "c": "python shots3.py roll-w 2.0 SPP=160 OUT=../out/roll-w  && rm -f ../out/roll-w_?.png"
+ },
+ {
+  "n": "roll-p",
+  "c": "python shots3.py roll-p 1.25 SPP=128 OUT=../out/roll-p  && rm -f ../out/roll-p_?.png"
+ },
+ {
+  "n": "nap-d",
+  "c": "python shots3.py nap-d 2.0 SPP=96 OUT=../out/nap-d  && rm -f ../out/nap-d_?.png"
+ },
+ {
+  "n": "fleece-d",
+  "c": "python shots3.py fleece-d 2.0 SPP=96 OUT=../out/fleece-d  && rm -f ../out/fleece-d_?.png"
+ },
+ {
+  "n": "nap-p",
+  "c": "python shots3.py nap-p 1.25 SPP=96 OUT=../out/nap-p  && rm -f ../out/nap-p_?.png"
+ },
+ {
+  "n": "fleece-p",
+  "c": "python shots3.py fleece-p 1.25 SPP=96 OUT=../out/fleece-p  && rm -f ../out/fleece-p_?.png"
+ },
+ {
+  "n": "xx-steel-d",
+  "c": "python shots3.py steel-xx-d 1.2 SPP=64 OUT=../out/xx-steel-d  && rm -f ../out/xx-steel-d_?.png"
+ },
+ {
+  "n": "xx-steel-p",
+  "c": "python shots3.py steel-xx-p 1.0 SPP=64 OUT=../out/xx-steel-p  && rm -f ../out/xx-steel-p_?.png"
+ },
+ {
+  "n": "xx-inked-d",
+  "c": "python shots3.py inked-xx-d 1.2 SPP=64 OUT=../out/xx-inked-d  && rm -f ../out/xx-inked-d_?.png"
+ },
+ {
+  "n": "xx-inked-p",
+  "c": "python shots3.py inked-xx-p 1.0 SPP=64 OUT=../out/xx-inked-p  && rm -f ../out/xx-inked-p_?.png"
+ },
+ {
+  "n": "xx-roll-m",
+  "c": "python shots3.py roll-m 2.0 SPP=64 OUT=../out/xx-roll-m STAMP=halden && rm -f ../out/xx-roll-m_?.png"
+ },
+ {
+  "n": "xx-roll-w",
+  "c": "python shots3.py roll-w 2.0 SPP=64 OUT=../out/xx-roll-w STAMP=halden && rm -f ../out/xx-roll-w_?.png"
+ },
+ {
+  "n": "xx-roll-p",
+  "c": "python shots3.py roll-p 1.0 SPP=64 OUT=../out/xx-roll-p STAMP=halden && rm -f ../out/xx-roll-p_?.png"
  }
 ]

@@ -19,13 +19,29 @@ CUT=dict(BASE,CUT='1',WALL='#fbf8f3',GROUND='plain',NAPA='0',WINDOW='0,0,9,9',NX
 for k in('en','no'): SHOTS[f'print-{k}']=dict(CUT,VW='.82247',HIDE='can',AT='-900,2600',CAMD='0,0',SHEET='920,500,470,0',SHEETIMG=f'old-sheet-{k}-obj.png',SPILLS='[]',TILE='.350,.236,.700,.830')
 SHOTS['can']=dict(LID,CUT='1',WALL='#fbf8f3',GROUND='plain',VW='.82247',AT='1152,556',CAMD='-.09,-.52',WINDOW='0,0,9,9',NX='1',NY='0',TILE='.4875,.26,.900,.900')
 SHOTS['handset']=dict(CUT,VW='.41',HIDE='can',PHONE='1',PHCOL='#a3a5a9',AT='920,500',CAMD='0,0',SPILLS='[]',TILE='.375,.13,.670,.92')
-K=2083/1920; ROL=dict(VIEW='Khronos PBR Neutral',LOOK='None',OVERK='.10',EXP='.62',COL='#2f45e0',THIN='#4256ea',SKYE='1.0',SUN='1.2',DIR='-1.5,1.0,1.1',WIN='-2.4,2.0,1.6,3.2,2.2,26',REF='.90,-.95,3.1,.60,.60,0',NAPW='6',MASKED='1',OLD=H+'/old/steel3-d.jpg',STEELH=H+'/old/steel3-d-h.png',WINDOW='.22,.06,1.95,1.22,0')
-LANES=json.dumps([[-40,2150,round((200*i+200)*K,1),117,30+i,{'end':'x','rope':.05,'wet':[.26,.34]}] if i%2 else [2150,-40,round((200*i+200)*K,1),117,30+i,{'end':'x','rope':.05,'wet':[.26,.34]}] for i in range(-1,6)])
-ROP=dict(ROL,PORTRAIT='1',OLD=H+'/old/steel3-p.jpg',STEELH=H+'/old/steel3-p-h.png',WINDOW='0,0,9,9,0',NX='1',NY='1',EXP='.70',NAP='.19'); LANEP=json.dumps([[-20,480,115,134,2,{'end':'x','v':1,'rope':0,'wet':[.28,.36]}]])
-WALLB=1
-SHOTS['wall-bare-d']=dict(ROL,PROG='wall3.py'); SHOTS['wall-bare-p']=dict(ROP,PROG='wall3.py')
-for k in('en','no','xx'): SHOTS[f'wall-{k}-d']=dict(ROL,PROG='wall3.py',PASS=LANES,LINE=f'wall-{k}-d'); SHOTS[f'wall-{k}-p']=dict(ROP,PROG='wall3.py',PASS=LANEP,LINE=f'wall-{k}-p')
-SHOTS['roll-d']=dict(ROL,PROG='wall3.py',SPRITE='1',STEELH='',RELIEF='0',ROLL='800,650,0',STAMP='folkestad',WINDOW='0,0,9,9,0',NX='1',NY='1'); SHOTS['roll-p']=dict(ROP,PROG='wall3.py',SPRITE='1',STEELH='',RELIEF='0',ROLL='115,80,-90',FLIP='-1',STAMP='folkestad',WINDOW='0,0,9,9,0',NX='1',NY='1')
+SHOTS['linen']=dict(HD,HIDE='can',AT='-900,2600',CAMD='0,0',SPILLS='[]',TREF='[]',FOLDS='[]',SOFTA='1.2',WINDOW='0,0,9,9',NX='1',NY='0',TILE='.36,.36,.60,.744')
+# the story, cut from steel, on the same cloth in the same window light. 1920 x 1600 stage pixels, the first line of type starts 40,400 inside. Upright: 480 x 960, 30,100 inside
+STL=dict(BASE,SIZE='2400,2000',ORG='40,400',VW='.82247',HIDE='can',AT='-900,3600',CAM='0,-.28',GROUND='canvas',WTYPE='2',WEAVE='1.2',WVA='.50',FDA='4.2',WINDOW='.10,.00,.66,.86',FILL='.72',SUN='2.45',SOFT='1.3',WROT='-9',SVAL='.95',SPILLS='[]',SMEAR='[]',WALLRUNS='[]',MIRROR='',
+ LT='6.5',PEELH='1.0',PEEL='300',PCR='.03',PRG='.4',CPEEL='.09',TREF='[[430,300,520,110,9,6,1,-8],[1000,640,380,90,8,5,1,-8]]',FOLDS='[[62,0.22,0.16,0.7,0.8],[71,0.80,0.24,0.6,1.0],[28,0.86,0.70,0.6,0.9],[118,0.30,0.88,0.5,0.7],[84,0.02,0.60,0.6,0.7],[8,0.62,0.07,0.5,0.6]]')
+STP=dict(STL,PORTRAIT='1',SIZE='1240,2480',ORG='30,100',VW='.33900',CAM='0,-.20',WINDOW='.025,.0,.29,.60',LT='5.2',PEEL='330',TREF='[[120,190,150,40,9,4,1],[250,470,120,34,8,3,1]]',FOLDS='[[62,0.30,0.12,0.7,0.8],[71,0.86,0.30,0.6,0.9],[118,0.40,0.90,0.5,0.8],[20,0.10,0.55,0.5,0.6]]')
+for k in('en','no','xx'):
+    for v,q in(('d',STL),('p',STP)): SHOTS[f'steel-{k}-{v}']=dict(q,LETTERS=f'wall-{k}-{v}',**(dict(TREF='[[300,160,640,300,3.6,3,1],[1150,560,420,260,3.2,3,1]]') if v=='d' else dict(TREF='[[110,150,190,90,3.6,3,1],[270,430,150,90,3.2,3,1]]'))); SHOTS[f'inked-{k}-{v}']=dict(q,LETTERS=f'wall-{k}-{v}',PAINT='1')
+# the second scene: a print-out of the tired page on the same cloth, and the coat that covers it. The paper is 610 x 431 stage pixels, middle at 960,599.5 of 1920 x 1200 (upright 262 x 370, middle 240,425 of 480 x 960)
+SHOTS['cloth-d']=dict(STL,TREF='[]',FOLDS='[[66,0.10,0.30,0.8,1.0],[22,0.70,0.14,0.6,0.9],[74,0.93,0.66,0.7,1.0],[112,0.46,0.90,0.6,0.8],[150,0.26,0.72,0.5,0.6]]',WINDOW='-.02,.03,.62,.80'); SHOTS['cloth-p']=dict(STP,TREF='[]',FOLDS='[[66,0.16,0.20,0.8,1.0],[22,0.80,0.10,0.6,0.9],[112,0.70,0.86,0.6,0.8]]',WINDOW='.0,.0,.30,.56')
+FLAT=dict(CUT='1',WALL='#ece8df',GROUND='plain',NAPA='0',FOLDS='[]',WINDOW='0,0,9,9',NX='1',NY='0',TREF='[]')
+TBL=dict(STL,SIZE='2400,1500',ORG='0,0',CAM='0,0',AT='-900,2600',**{q:v for q,v in FLAT.items() if q not in('CUT','GROUND','NAPA','WALL')},SOFTA='1.2'); TBP=dict(TBL,PORTRAIT='1',SIZE='1240,2480',VW='.33900')
+PAINTD=dict(TTHICK='.42',TEDGE='.55',TWAVE='.12',TPEEL='.05',NAPT='.10',TROUGH='.36',TCOAT='1.0',TCOVER='.62',CPEELT='.075',BUMP='1.0')
+for k in('en','no'):
+    PP=dict(FLAT,SHSAT='.62',SHINK='.86',RINGS='[]')
+    SHOTS[f'paper-{k}-d']=dict(TBL,**{**PP,'SHEET':'960,599.5,610,0','SHEETIMG':f'land-{k}.png','CURL':'.010','CURLS':'[[-1,1,1.0],[-1,-1,0.45],[1,1,0.2]]','TILE':'.30,.27,.71,.75'}); SHOTS[f'paper-{k}-p']=dict(TBP,**{**PP,'SHEET':'240,425,262,0','SHEETIMG':f'old-sheet-{k}.png','CURL':'.008','CURLS':'[[-1,-1,1.0],[1,-1,0.4],[1,1,0.2]]','TILE':'.17,.225,.84,.67'})
+    SHOTS[f'coat-{k}-d']=dict(TBL,LINE=f'coat-{k}-d',PAPER=f'coat-{k}-d-s',**PAINTD,TILE='.30,.27,.72,.73'); SHOTS[f'coat-{k}-d'].update(TREF='[[790,600,230,330,3.0,2,3,14]]'); SHOTS[f'coat-{k}-p']=dict(TBP,LINE=f'coat-{k}-p',PAPER=f'coat-{k}-p-s',**{**PAINTD,'NAPDIR':'v'},TILE='.17,.19,.83,.68'); SHOTS[f'coat-{k}-p'].update(TREF='[[300,500,120,170,3.0,2,3,14]]')
+# the roller. ghost: the fleece throws its shadow but is drawn by the page, which turns it: fleece-* is one turn of it laid out flat, nap-* tells how the light falls round it
+RKW='{"rad":0.00007,"pile":0.0050,"coat_w":0.35,"varh":0.35,"tuft":0.0019,"tipk":0.70,"root":0.75,"ro":0.45,"lean_k":1.4,"sag":0.3,"lump":0.6'
+RO=dict(TBL,**{**FLAT,'RCOL':'#3550ea'}); GH=RKW+',"ghost":true}'
+SHOTS['roll-m']=dict(RO,ROLL2='990,599.5,472,0,-1',FIBRES='400000',RKW=GH,TILE='.13,.23,.66,.80'); SHOTS['roll-w']=dict(RO,ROLL2='960,600,223,0,1',FIBRES='300000',RKW=GH,TILE='.455,.365,.72,.66')
+SHOTS['roll-p']=dict(RO,PORTRAIT='1',SIZE='2400,3000',CSS='960',VW='.41123',ROLL2='480,300,480,90,1',FIBRES='400000',RKW=GH,TILE='.14,.10,.97,.92')
+SHOTS['nap-d']=dict(RO,ROLL2='960,600,472,0,1',NAPONLY='1',FIBRES='900000',RKW=RKW+'}',TILE='.45,.27,.55,.73'); SHOTS['fleece-d']=dict(RO,ROLL2='960,600,472,0,1',NAPONLY='1',FIBRES='1400000',RKW=RKW+',"flat":true}',TILE='.39,.27,.61,.73')
+SHOTS['nap-p']=dict(RO,PORTRAIT='1',SIZE='2400,1500',CSS='960',VW='.41123',ROLL2='480,300,480,90,1',NAPONLY='1',FIBRES='900000',RKW=RKW+'}',TILE='.22,.35,.78,.65'); SHOTS['fleece-p']=dict(RO,PORTRAIT='1',SIZE='2400,1500',CSS='960',VW='.41123',ROLL2='480,300,480,90,1',NAPONLY='1',FIBRES='1400000',RKW=RKW+',"flat":true}',TILE='.22,.10,.78,.90')
 if __name__=='__main__':
     n,s=sys.argv[1],sys.argv[2]; env=dict(os.environ,MATS=os.environ.get('MATS',os.path.expanduser('~/mats')),S=s,SPP='24',OUT='/tmp/'+n,**{k:v for k,v in SHOTS[n].items() if k!='PROG'}); env.update(a.split('=',1) for a in sys.argv[3:])
     r=subprocess.run([py,os.path.join(H,SHOTS[n].get('PROG','tin.py'))],env=env,capture_output=True,text=True); print((r.stdout.strip().splitlines() or [''])[-1],r.stderr[-1800:] if r.returncode else ''); sys.exit(r.returncode)
