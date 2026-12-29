@@ -29,6 +29,9 @@ if E('LINE'):
     hb=(hb+lay*TXT) if E('GROUND')=='steel' else hb*(1-float(E('TCOVER','.86'))*TXT)+lay*TXT
 if E('GROUND')=='paint':
     TXT[:]=1.0; hb=coat.nap(th,tw,ppm*1.0,77)*float(E('NAPA','.10'))+(coat.fbm(th,tw,70*ppm,4,5)-.5)*float(E('SOFTA','1.6'))+(coat.fbm(th,tw,9*ppm,3,6)-.5)*float(E('PEELA','.10'))
+if E('RIPPLE'):      # liquid: long slow waves, and the rings where something has just gone in. x, y in stage pixels; millimetres for the rest
+    yy,xx=np.mgrid[0:th,0:tw].astype(np.float32); X_=(xx-tw/2)/ppm; Y_=(yy-th/2)/ppm; cx_r,cy_r,lm_,am_,rd_,sw_r=[float(v) for v in E('RIPPLE').split(',')]; rx_=(cx_r-CSS/2)*K*1000; ry_=(cy_r-CSS*H/W/2)*K*1000; r_=np.hypot(X_-rx_,Y_-ry_); hb=am_*np.sin(2*np.pi*r_/lm_*(1-.10*np.minimum(r_/400,1)))*np.exp(-r_/rd_)*(1-np.exp(-(r_/(lm_*.35))**2)); q=[(.0061,.0032,.4,1.0),(-.0043,.0074,2.1,.8),(.0098,-.0021,4.0,.42),(.0035,.0121,1.2,.30)]
+    for a_,b_,c_,d_ in q: hb=hb+sw_r*d_*np.sin(6.2832*(a_*X_+b_*Y_)*float(E('SWELLK','.55'))+c_)
 hb=hb-hb.min(); HMM=float(hb.max()); hb=hb/HMM; cv2.imwrite(OUT+'_h.png',(hb*65535).astype(np.uint16)); cv2.imwrite(OUT+'_t.png',(TXT*65535).astype(np.uint16))
 bpy.ops.mesh.primitive_plane_add(size=1); pl=bpy.context.object; pl.scale=(VW*1.6,VH*1.6,1); m=Mat('board'); i=m.t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(OUT+'_h.png'); i.image.colorspace_settings.name='Non-Color'; i.interpolation='Cubic'; mp=m.t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.6/1.06,1.6/1.06,1); mp.inputs['Location'].default_value=(-(1.6/1.06-1)/2,-(1.6/1.06-1)/2,0); m.t.links.new(m.c.outputs['UV'],mp.inputs[0]); m.t.links.new(mp.outputs[0],i.inputs[0])
 i2=m.t.nodes.new('ShaderNodeTexImage'); i2.image=bpy.data.images.load(OUT+'_t.png'); i2.image.colorspace_settings.name='Non-Color'; i2.interpolation='Cubic'; m.t.links.new(mp.outputs[0],i2.inputs[0]); TX=i2.outputs[0]
@@ -121,6 +124,12 @@ def spill(name,shapes,z0,seed,hmax=1.5,res=float(E('SPR','.22'))):
 for k_,q in enumerate(json.loads(E('SPILLS','[]'))): spill('spill%d'%k_,q[1],q[0]/1000,50+k_,q[2] if len(q)>2 else 1.5)
 if E('LETTERS'):      # words cut from plate steel, lying on the cloth. PAINT=1: the roller has been over them
     from letters_scene import letters; letters(E,pos,K,pm.m,COL,blob)
+if E('POOL'):      # wet paint from close by: slow folds, as when it has just been stirred. wave length, height and turn in millimetres and degrees; quiet where the words stand
+    lm_,am_,tu_,seed_,qy_=[float(v) for v in E('POOL').split(',')]; nx_,ny_=(1300,820) if not POR else (820,1300); gx_=np.linspace(-.54,.54,nx_)*VW*1000; gy_=np.linspace(.54,-.54,ny_)*VH*1000; GX_,GY_=np.meshgrid(gx_,gy_); c_,s_=math.cos(math.radians(tu_)),math.sin(math.radians(tu_)); a_=GX_*c_+GY_*s_; b_=-GX_*s_+GY_*c_; L_=lm_
+    w_=.42*L_*np.sin(b_/L_*2.1+seed_)+.30*L_*np.sin(b_/L_*3.7+a_/L_*.9+seed_*2.3)+.16*L_*np.sin(b_/L_*6.1-a_/L_*1.7+seed_*.7); q_=np.sin((a_+w_)/L_*2*np.pi)*.5+.5; f_=q_**1.35+.34*(np.sin((a_*1.7+w_*1.4+b_*.5)/L_*2*np.pi+1.3)*.5+.5)**2; am2=.35+.65*(.5+.5*np.sin(a_/L_*1.1+b_/L_*.8+seed_*1.9)); v_=(gy_[0]-GY_)/(gy_[0]-gy_[-1]); v_,qy_=(v_,qy_) if qy_>0 else (1-v_,-qy_); calm_=1-coat.smooth(qy_-.22,qy_+.12,v_)*.86
+    roller.grid_mesh('keep-pool',np.stack([GX_,GY_,am_*f_*am2*calm_],-1)/1000,pm.m,False); pl.hide_render=True
+if E('PLATE'):      # the story painted on a ship's plate that lies on the cloth
+    import plate_scene; plate_scene.make(E,pos,K,W,H,VW,VH,CSS,BL,BLY,float(E('CAMZ','3.2')),(CMX,CMY),COL,blob,pm.m,OUT)
 if E('ROLL2'):      # the roller: css x, y of the middle of the fleece, its length in css pixels, turn in degrees, side (1: handle to the right)
     import roller2; rx,ry,rl,ra,rs_=V('ROLL2',''); RS=rl*K/.23; o=roller2.make(color=E('RCOL',COL),stamp=E('STAMP','folkestad'),phase=float(E('PHASE','0')),count=int(E('FIBRES','150000')),side=int(rs_),nap_only=E('NAPONLY')=='1',**json.loads(E('RKW','{}'))); X_r,Y_r=pos(rx,ry); o.location=(X_r,Y_r,float(E('RZ','0'))/1000); o.scale=(RS,)*3; o.rotation_euler=(0,0,o.rotation_euler[2]+math.radians(-ra))
 photo.hdri(E('SKY','monochrome_studio_02'),float(E('SKYE','.45')),float(E('ROT','0')))

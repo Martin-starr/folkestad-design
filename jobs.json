@@ -32,6 +32,14 @@
   "c": "python shots3.py inked-no-p 1.25 SPP=128 OUT=../out/inked-no-p  && rm -f ../out/inked-no-p_?.png"
  },
  {
+  "n": "pool-d",
+  "c": "python shots3.py pool-d 2.0 SPP=96 OUT=../out/pool-d  && rm -f ../out/pool-d_?.png"
+ },
+ {
+  "n": "pool-p",
+  "c": "python shots3.py pool-p 3.0 SPP=96 OUT=../out/pool-p  && rm -f ../out/pool-p_?.png"
+ },
+ {
   "n": "xx-steel-d",
   "c": "python shots3.py steel-xx-d 1.2 SPP=64 OUT=../out/xx-steel-d  && rm -f ../out/xx-steel-d_?.png"
  },
