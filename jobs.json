@@ -1,10 +1,10 @@
 [
  {
-  "n": "coat-en-d",
-  "c": "python shots3.py coat-en-d 2.0 SPP=160 OUT=../out/coat-en-d  && rm -f ../out/coat-en-d_?.png"
+  "n": "pool-d",
+  "c": "python shots3.py pool-d 2.0 SPP=96 OUT=../out/pool-d  && rm -f ../out/pool-d_?.png"
  },
  {
-  "n": "coat-no-d",
-  "c": "python shots3.py coat-no-d 2.0 SPP=160 OUT=../out/coat-no-d  && rm -f ../out/coat-no-d_?.png"
+  "n": "pool-p",
+  "c": "python shots3.py pool-p 3.0 SPP=96 OUT=../out/pool-p  && rm -f ../out/pool-p_?.png"
  }
 ]
