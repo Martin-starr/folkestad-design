@@ -1,117 +1,92 @@
 [
  {
-  "n": "r2hu-d-white",
-  "s": "surepowder",
-  "c": "S=1.6 SPP=64 RES=2k CR=.52 CS=.35 GIOR=2.6 LAMP=10 CEILE=.55 SUND=.86,.34,-.42 SUN=6.2 TREES= SKYN=kloofendal_misty_morning_puresky ROT=200 N=5 POLE=-6.2,-5.5,7.2 FROM=-8.5,-17,1.7 TO=6.0,0,13.2 LENS=26 SH=-.25,0 WHAT=white OUT=../out/r2hu-d python surepowder.py"
+  "n": "r2mo-d-old",
+  "s": "moray2",
+  "c": "S=1.6 SPP=48 RES=2k HEAD=1 WHAT=old OUT=../out/r2mo-d python moray2.py"
  },
  {
-  "n": "r2fi-d-white",
-  "s": "surepowder2",
-  "c": "S=1.6 SPP=56 RES=2k PIC=fin WHAT=white OUT=../out/r2fi-d python surepowder2.py"
+  "n": "r2mo-d-steel",
+  "s": "moray2",
+  "c": "S=1.6 SPP=48 RES=2k HEAD=1 WHAT=steel OUT=../out/r2mo-d python moray2.py"
  },
  {
-  "n": "r2mi-d-white",
-  "s": "micro2",
-  "c": "S=1.6 SPP=72 RES=2k WHAT=white OUT=../out/r2mi-d python micro2.py"
+  "n": "r2mo-d-coat",
+  "s": "moray2",
+  "c": "S=1.6 SPP=48 RES=2k HEAD=1 WHAT=coat OUT=../out/r2mo-d python moray2.py"
  },
  {
-  "n": "r2te-d-white",
-  "s": "surepowder3",
-  "c": "S=1.6 SPP=56 RES=2k SUND=.80,-.34,-.34 WIN=16 SUN=4.3 WHAT=white OUT=../out/r2te-d python surepowder3.py"
+  "n": "r2mo-d-data",
+  "s": "moray2",
+  "c": "S=1.6 SPP=48 RES=2k HEAD=1 WHAT=data OUT=../out/r2mo-d python moray2.py"
  },
  {
-  "n": "r2ra-d-white",
-  "s": "surepowder4",
-  "c": "S=1.6 SPP=64 RES=2k PIC=rail WHAT=white OUT=../out/r2ra-d python surepowder4.py"
+  "n": "r2mc-d-old",
+  "s": "moray2",
+  "c": "S=1.6 SPP=56 RES=2k DET=1 CAMV=2.2,17.2,3.5,9.4,20.6,3.5 LENS=25 SH=-.15,0 WHAT=old OUT=../out/r2mc-d python moray2.py"
  },
  {
-  "n": "r2hu-d-black",
-  "s": "surepowder",
-  "c": "S=1.6 SPP=64 RES=2k CR=.52 CS=.35 GIOR=2.6 LAMP=10 CEILE=.55 SUND=.86,.34,-.42 SUN=6.2 TREES= SKYN=kloofendal_misty_morning_puresky ROT=200 N=5 POLE=-6.2,-5.5,7.2 FROM=-8.5,-17,1.7 TO=6.0,0,13.2 LENS=26 SH=-.25,0 WHAT=black OUT=../out/r2hu-d python surepowder.py"
+  "n": "r2mc-d-steel",
+  "s": "moray2",
+  "c": "S=1.6 SPP=56 RES=2k DET=1 CAMV=2.2,17.2,3.5,9.4,20.6,3.5 LENS=25 SH=-.15,0 WHAT=steel OUT=../out/r2mc-d python moray2.py"
  },
  {
-  "n": "r2fi-d-black",
-  "s": "surepowder2",
-  "c": "S=1.6 SPP=56 RES=2k PIC=fin WHAT=black OUT=../out/r2fi-d python surepowder2.py"
+  "n": "r2mc-d-coat",
+  "s": "moray2",
+  "c": "S=1.6 SPP=56 RES=2k DET=1 CAMV=2.2,17.2,3.5,9.4,20.6,3.5 LENS=25 SH=-.15,0 WHAT=coat OUT=../out/r2mc-d python moray2.py"
  },
  {
-  "n": "r2mi-d-black",
-  "s": "micro2",
-  "c": "S=1.6 SPP=72 RES=2k WHAT=black OUT=../out/r2mi-d python micro2.py"
+  "n": "r2mo-p-old",
+  "s": "moray2",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k HEAD=1 WHAT=old OUT=../out/r2mo-p python moray2.py"
  },
  {
-  "n": "r2te-d-black",
-  "s": "surepowder3",
-  "c": "S=1.6 SPP=56 RES=2k SUND=.80,-.34,-.34 WIN=16 SUN=4.3 WHAT=black OUT=../out/r2te-d python surepowder3.py"
+  "n": "r2mo-p-steel",
+  "s": "moray2",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k HEAD=1 WHAT=steel OUT=../out/r2mo-p python moray2.py"
  },
  {
-  "n": "r2ra-d-black",
-  "s": "surepowder4",
-  "c": "S=1.6 SPP=64 RES=2k PIC=rail WHAT=black OUT=../out/r2ra-d python surepowder4.py"
+  "n": "r2mo-p-coat",
+  "s": "moray2",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k HEAD=1 WHAT=coat OUT=../out/r2mo-p python moray2.py"
  },
  {
-  "n": "r2he-d",
-  "s": "surepowder4",
-  "c": "S=1.6 SPP=72 RES=2k PIC=heaps OUT=../out/r2he-d python surepowder4.py"
+  "n": "r2mo-p-data",
+  "s": "moray2",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k HEAD=1 WHAT=data OUT=../out/r2mo-p python moray2.py"
  },
  {
-  "n": "r2hu-p-white",
-  "s": "surepowder",
-  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k CR=.52 CS=.35 GIOR=2.6 LAMP=10 CEILE=.55 SUND=.86,.34,-.42 SUN=6.2 TREES= SKYN=kloofendal_misty_morning_puresky ROT=200 FROM=-9.5,-20,1.7 TO=3.2,0,15.8 LENS=25 SH=0,.24 WHAT=white OUT=../out/r2hu-p python surepowder.py"
+  "n": "r2mc-p-old",
+  "s": "moray2",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k DET=1 P0=15.5,14 P1=-46,150 CAMV=2.2,17.2,3.55,9.4,20.6,3.55 LENS=24.5 SH=-.20,0 WHAT=old OUT=../out/r2mc-p python moray2.py"
  },
  {
-  "n": "r2fi-p-white",
-  "s": "surepowder2",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=fin WHAT=white OUT=../out/r2fi-p python surepowder2.py"
+  "n": "r2mc-p-steel",
+  "s": "moray2",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k DET=1 P0=15.5,14 P1=-46,150 CAMV=2.2,17.2,3.55,9.4,20.6,3.55 LENS=24.5 SH=-.20,0 WHAT=steel OUT=../out/r2mc-p python moray2.py"
  },
  {
-  "n": "r2mi-p-white",
-  "s": "micro2",
-  "c": "PORTRAIT=1 S=1.25 SPP=72 RES=2k WHAT=white OUT=../out/r2mi-p python micro2.py"
+  "n": "r2mc-p-coat",
+  "s": "moray2",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k DET=1 P0=15.5,14 P1=-46,150 CAMV=2.2,17.2,3.55,9.4,20.6,3.55 LENS=24.5 SH=-.20,0 WHAT=coat OUT=../out/r2mc-p python moray2.py"
  },
  {
-  "n": "r2te-p-white",
-  "s": "surepowder3",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k TY=.30 LENS=52 SUND=.80,-.34,-.34 WIN=16 SUN=4.3 WHAT=white OUT=../out/r2te-p python surepowder3.py"
+  "n": "r2pl-d-dirty",
+  "s": "moray3",
+  "c": "S=1.6 SPP=56 RES=2k WHAT=dirty OUT=../out/r2pl-d python moray3.py"
  },
  {
-  "n": "r2ra-p-white",
-  "s": "surepowder4",
-  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k PIC=rail WHAT=white OUT=../out/r2ra-p python surepowder4.py"
+  "n": "r2pl-d-clean",
+  "s": "moray3",
+  "c": "S=1.6 SPP=56 RES=2k WHAT=clean OUT=../out/r2pl-d python moray3.py"
  },
  {
-  "n": "r2hu-p-black",
-  "s": "surepowder",
-  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k CR=.52 CS=.35 GIOR=2.6 LAMP=10 CEILE=.55 SUND=.86,.34,-.42 SUN=6.2 TREES= SKYN=kloofendal_misty_morning_puresky ROT=200 FROM=-9.5,-20,1.7 TO=3.2,0,15.8 LENS=25 SH=0,.24 WHAT=black OUT=../out/r2hu-p python surepowder.py"
+  "n": "r2pl-p-dirty",
+  "s": "moray3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k WHAT=dirty OUT=../out/r2pl-p python moray3.py"
  },
  {
-  "n": "r2fi-p-black",
-  "s": "surepowder2",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=fin WHAT=black OUT=../out/r2fi-p python surepowder2.py"
- },
- {
-  "n": "r2mi-p-black",
-  "s": "micro2",
-  "c": "PORTRAIT=1 S=1.25 SPP=72 RES=2k WHAT=black OUT=../out/r2mi-p python micro2.py"
- },
- {
-  "n": "r2te-p-black",
-  "s": "surepowder3",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k TY=.30 LENS=52 SUND=.80,-.34,-.34 WIN=16 SUN=4.3 WHAT=black OUT=../out/r2te-p python surepowder3.py"
- },
- {
-  "n": "r2ra-p-black",
-  "s": "surepowder4",
-  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k PIC=rail WHAT=black OUT=../out/r2ra-p python surepowder4.py"
- },
- {
-  "n": "r2he-p",
-  "s": "surepowder4",
-  "c": "PORTRAIT=1 S=1.25 SPP=72 RES=2k PIC=heaps OUT=../out/r2he-p python surepowder4.py"
- },
- {
-  "n": "r2ba",
-  "s": "surepowder4",
-  "c": "S=1.6 SPP=80 RES=2k PIC=baths OUT=../out/r2ba python surepowder4.py && S=3.2 SPP=48 RES=2k PIC=load OUT=../out/r2ba python surepowder4.py"
+  "n": "r2pl-p-clean",
+  "s": "moray3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k WHAT=clean OUT=../out/r2pl-p python moray3.py"
  }
 ]
