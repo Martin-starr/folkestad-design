@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex,nofollow">
+<title>Test: ny forside for Verminord</title>
+<meta name="description" content="Testside. Den ekte siden er verminord.no.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231B2B4A'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%23F7F4EF' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" href="f/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'calm':'js')</script>
+<style>
+/* Fonts and colours: the Verminord design system. IBM Plex, navy, white, gold. Square corners, no gradients, no shadows, no italics. */
+@font-face{font-family:Plex;src:url(f/ibm-plex-sans-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Plex;src:url(f/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(f/ibm-plex-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:PlexMono;src:url(f/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:PlexMono;src:url(f/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:only light;--navy:#1B2B4A;--navy2:#16243D;--navy3:#101A30;--cream:#F7F4EF;--gold:#C9A055;--goldh:#D4AE6A;--body:#586378;--bodyi:#B5B8BE;--eb:#616B7F;--line:#1b2b4a29;--linei:#2E3F60;
+ --e:cubic-bezier(.22,1,.36,1);--g:clamp(20px,4.45vw,88px);--bar:68px;
+ --d:clamp(46px,min(9.7vw,17.5svh),196px);--h:clamp(38px,min(6.1vw,11.4svh),120px);--m:clamp(21px,1.75vw,32px);--t:clamp(18px,1.4vw,24px);--s:15px;--num:clamp(38px,min(4.5vw,8.4svh),88px)}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;background:#fff;overflow-x:clip}
+p{text-wrap:pretty}body{font:400 var(--t)/1.5 Plex,"Segoe UI",system-ui,sans-serif;color:var(--body);background:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+h1,h2,h3{font-weight:700;color:var(--navy);letter-spacing:-.035em;line-height:1;text-wrap:balance}h2{font-size:var(--h)}img,video{display:block}a{color:inherit}ul,ol{list-style:none}button,input{font:inherit;color:inherit;border-radius:0}fieldset{border:0;min-width:0}
+.ey{font:400 13px/1.4 PlexMono,ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--eb);margin-bottom:clamp(14px,2.2svh,22px)}
+/* every level of the dig is one step darker, until the sky opens */
+#liv .stage{background:var(--navy2)!important}#inn,#tall,#om{background:var(--navy3)!important}
+.navy{background:var(--navy);color:var(--bodyi)}.navy :is(h2,h3,strong){color:var(--cream)}.navy .ey{color:var(--gold)}#inn .lead{color:var(--cream)}
+.lead{font-weight:300;font-size:var(--m);line-height:1.4}
+.pic{display:block}.pic img{width:100%;height:100%;object-fit:cover}
+:focus-visible{outline:2px solid var(--navy);outline-offset:3px}.navy :focus-visible,.dark :focus-visible{outline-color:var(--gold)}
+.k{letter-spacing:.012em}u{text-decoration:none}
+
+/* one button: gold, dark navy text, the thin navy line inside */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:0;background:var(--gold);color:var(--navy3);font-weight:700;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer;outline:2px solid var(--navy3);outline-offset:-6px;transition:background-color .2s}
+.btn:hover{background:var(--goldh)}.btn:active{background:#A67F3D}.btn:focus-visible{outline:2px solid var(--navy3);outline-offset:-6px;box-shadow:0 0 0 2px var(--navy3),0 0 0 5px var(--gold)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:15px;outline-offset:-5px;outline-width:1.5px}
+.lk{color:var(--navy);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:.28em;display:inline-block;padding:9px 0}.navy .lk{color:var(--cream)}.lk:hover{text-decoration-thickness:4px}
+
+/* text arrives once: 16 px up, soft landing */
+.js .f{opacity:0;transform:translateY(16px)}.js .f.in{opacity:1;transform:none;transition:opacity .7s var(--e),transform .7s var(--e);transition-delay:calc(var(--i,0)*90ms)}
+
+/* the bar: open on the first screen, then it takes the colour of what lies under it */
+.bar{position:fixed;inset:0 0 auto;z-index:20;height:var(--bar);padding:0 var(--g);display:flex;align-items:center;gap:clamp(20px,2.3vw,40px);color:var(--navy);transition:background-color .3s,color .3s}.bar a{text-decoration:none}
+.logo{position:relative;margin-right:auto;display:block;height:44px;width:96px;transition:none}.logo img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .3s}.logo img+img{opacity:0}
+.bar nav{display:flex;gap:inherit;transition:transform .45s var(--e)}.bar.open nav{transform:translateX(calc(126px + clamp(20px,2.3vw,40px)))}.bar nav a{font-weight:700;font-size:16px;padding:12px 0;background:linear-gradient(currentColor,currentColor) 0 74%/0 2px no-repeat;transition:background-size .35s var(--e)}.bar nav a:hover{background-size:100% 2px}
+.bar .btn{width:126px;padding:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,background-color .2s}.bar:not(.open) .btn{opacity:1;visibility:visible}
+.bar.light{background:#fff}.bar.dark{background:var(--navy3);color:var(--cream)}.bar.dark .logo img{opacity:0}.bar.dark .logo img+img{opacity:1}
+
+/* 1. the bag. The page is white, the bag is white, and the headline is cut by its edge */
+.dig{position:relative;background:#fff}.dig{--vh:max(100svh,520px)}.dig .stage{position:relative;padding-top:var(--vh);overflow:clip;background:var(--navy3)}.foot{position:absolute;inset:0 0 auto;height:var(--vh);z-index:6;pointer-events:none}.foot *{pointer-events:auto}.paper{position:absolute;inset:0;background:#fff}
+.dig{--bw:max(108.4vw,80svh);--by:29svh;--so:calc(var(--bw)*.0959)}
+.bag{position:absolute;z-index:2;left:1.4vw;top:var(--by);width:var(--bw);transform-origin:48.9% 37%;pointer-events:none}.bag img{position:relative;width:100%;height:auto}.bag::before{content:"";position:absolute;left:33%;right:0;top:9%;bottom:0;background:var(--navy3)}
+.dig h1{font-size:var(--d)}.dig h1 span{position:absolute;white-space:nowrap}.dig .a{z-index:1;background:#fff;left:calc(var(--g) - .05em);top:calc(var(--bar) + 5.6svh)}.dig .b{z-index:4;left:calc(38vw - .05em);top:calc(var(--by) + var(--so) + 3.4svh);color:var(--cream)}
+.say{position:absolute;z-index:4;left:38vw;top:calc(var(--by) + var(--so) + 3.4svh + var(--d)*1.16);color:var(--cream)}.say p{font-size:var(--m);line-height:1.36;font-weight:400;margin-bottom:clamp(16px,2.7svh,26px)}.say .n{font-size:17px;margin:clamp(10px,1.8svh,16px) 0 0}
+.cue{position:absolute;z-index:4;right:var(--g);bottom:0;color:var(--cream);font-weight:700;font-size:16px;text-decoration:none;padding:18px 0 22px;display:flex;gap:10px}
+.note{position:absolute;z-index:6;left:var(--g);bottom:18px;font-size:13px;line-height:1.35;color:var(--navy);background:#fff;padding:5px 10px 6px}
+.deep{display:none}.under{position:relative;z-index:7;background:var(--navy);color:var(--bodyi);padding:18svh var(--g)}.under h2{color:var(--cream);font-size:var(--d)}.under h2 span{display:block}.under .ey{color:var(--gold)}.under .lead{max-width:27em;margin-top:clamp(20px,4svh,40px)}
+.js .dig{height:calc(100svh*3.4)}.js .dig .stage{position:sticky;top:0;padding:0;height:var(--vh)}.js .bag{will-change:transform}
+.js .deep{display:block;position:absolute;inset:0;z-index:5;background:var(--navy);opacity:0;pointer-events:none}
+.js .under{position:absolute;inset:0;z-index:6;background:none;display:flex;flex-direction:column;justify-content:center;padding:var(--bar) var(--g) 0;visibility:hidden}
+
+/* 2. it lives. A sheet that slides over the dark, and the only thing on the page that moves by itself */
+#liv{position:relative;z-index:7}.js #liv{margin-top:-100svh;height:160svh}#liv .stage{position:relative;height:100svh;min-height:560px;overflow:clip;background:var(--navy)}.js #liv .stage{position:sticky;top:0}
+.win{position:absolute;right:0;top:0;width:55.4%;height:100%;overflow:clip;background:var(--navy2)}.win img{width:100%;height:100%}.win>*{position:absolute;inset:0;width:100%;height:100%}.win :is(img,video){object-fit:cover;object-position:50% 22%}.win video{opacity:0;transition:opacity .6s}.win video.on{opacity:1}
+#liv h2{position:absolute;z-index:2;left:calc(var(--g) - .05em);top:50svh;font-size:min(14.5vw,27svh);line-height:.94;white-space:nowrap}
+#liv .ey{position:absolute;left:var(--g);top:calc(var(--bar) + 7svh)}#liv .tx{position:absolute;left:var(--g);bottom:clamp(26px,6svh,56px);width:min(23em,34vw)}
+.cap{position:absolute;z-index:3;right:0;bottom:0;display:flex;align-items:center;gap:18px;background:var(--navy3);color:var(--cream);font-size:14px;padding:0 0 0 16px}.cap button{min-height:44px;min-width:92px;padding:0 16px;border:0;border-left:1px solid var(--linei);background:none;font-weight:700;cursor:pointer}.cap button:hover{background:var(--navy)}
+
+/* 3. what went in: four layers, as thick as their share of the mix. No white until the sky opens */
+#inn{position:relative;z-index:7;padding-top:clamp(80px,13svh,150px)}.two{padding:0 var(--g);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:end}.two>:first-child{grid-column:1/9}.two>:last-child{grid-column:9/13;padding-bottom:.4em}
+.lag{margin-top:clamp(36px,7svh,76px);--u:15svh}.lag li{position:relative;height:calc(var(--n)*var(--u));overflow:clip;background:var(--navy2)}.lag figure,.lag .pic{height:100%}.lag figcaption{position:absolute;left:0;bottom:0;background:var(--navy3);padding:14px 30px 16px var(--g);display:grid;grid-template-columns:calc(var(--num)*1.05 + 3.2em) auto;justify-content:start;align-items:center;min-width:calc(var(--g) + 25em)}.lag b{font:500 var(--num)/1 PlexMono,monospace;letter-spacing:-.04em;color:var(--cream);white-space:nowrap}.lag b small{font:400 14px/1 PlexMono,monospace;letter-spacing:.04em;margin-left:.55em;color:var(--bodyi)}.lag h3{font-size:clamp(21px,1.75vw,32px);letter-spacing:-.02em;line-height:1.15}.lag p{font-size:16px;line-height:1.4;margin-top:3px}
+
+/* 4. at the bottom of the bag: Jæren */
+#jaren{position:relative;z-index:7;background:#5B94B4}#jaren .pic{background:#5B94B4;height:112svh;min-height:600px;overflow:clip}#jaren .pic img{object-position:50% 56.4%}
+#jaren h2{position:absolute;left:calc(var(--g) - .05em);bottom:46.8%;font-size:var(--d);color:var(--navy)}.sky{position:relative}
+.ribbon{display:flex;justify-content:space-between;align-items:baseline;gap:12px 40px;padding:clamp(24px,4svh,40px) var(--g);background:#fff}.ribbon .lead{color:var(--navy);font-weight:400}.ribbon span{font-size:var(--s)}
+
+/* 5. one part in ten */
+#bruk{padding:clamp(96px,16svh,180px) var(--g) clamp(40px,6svh,70px);background:#fff}.ten{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:clamp(34px,6svh,64px) calc(var(--g)*-1) clamp(30px,5svh,54px)}.ten li{height:clamp(96px,min(10vw,17svh),200px);background:var(--navy);display:grid;place-content:center;font:400 clamp(15px,1.25vw,22px)/1.2 PlexMono,monospace;color:var(--cream);text-align:center}.ten li:first-child{background:url(p/soil-800.avif) 50%/cover;background-image:image-set(url(p/soil-800.avif) type("image/avif"),url(p/soil-800.webp) type("image/webp"));box-shadow:inset 0 0 0 5px var(--gold);font-weight:500}.ten li:first-child span{background:var(--navy3);padding:5px 9px 6px}
+.ask{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:start}.ask .l{grid-column:1/7;padding-top:14px}.ask .r{grid-column:8/13}.ask .big{font:500 clamp(84px,min(9.6vw,17svh),190px)/.86 PlexMono,monospace;letter-spacing:-.06em;color:var(--navy);margin-left:-.05em}.ask .big u{font:700 .26em/1 Plex,sans-serif;letter-spacing:-.02em;margin-left:.45em}.ask label{display:flex;justify-content:space-between;align-items:baseline;gap:20px;color:var(--navy);font-weight:700;font-size:var(--m);line-height:1.2}.ask output{white-space:nowrap}
+.ask .l output{font-weight:700}.ans{font-weight:300;font-size:var(--m);line-height:1.3;color:var(--navy);margin-top:18px;max-width:17em}.ans strong{white-space:nowrap}#bruk .fine{max-width:46em;margin-top:clamp(30px,5svh,50px)}.ans output{font-weight:700}.fine{font-size:16px;line-height:1.5;margin-top:18px}
+input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:56px;background:none;cursor:grab;touch-action:pan-y}input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(var(--navy),var(--navy)) 0/var(--v,20%) 100% no-repeat,#1b2b4a33}input[type=range]::-moz-range-track{height:4px;background:#1b2b4a33}input[type=range]::-moz-range-progress{height:4px;background:var(--navy)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-20px;border:2px solid var(--navy3);background:var(--gold);outline:0}input[type=range]::-moz-range-thumb{width:40px;height:40px;border:2px solid var(--navy3);border-radius:0;background:var(--gold)}
+.ends{display:flex;justify-content:space-between;font-size:14px}
+
+/* 6. the numbers. The screen is the chart: one per cent organic matter is one per cent of its height */
+.meter{position:relative;height:100svh;min-height:580px;overflow:clip}.meter .hd{position:absolute;left:var(--g);top:calc(var(--bar) + 5.6svh);z-index:1}.meter .lead{max-width:18.5em;margin-top:clamp(12px,2.2svh,22px);font-weight:400;font-size:var(--t);line-height:1.45}
+.soil{position:absolute;left:0;right:0;bottom:0;height:43.6%}.soil img{width:100%;height:100%;object-fit:cover}.fig{position:absolute;z-index:1;right:var(--g);bottom:43.6%;font:500 min(20.4vw,34svh)/.71 PlexMono,monospace;letter-spacing:-.085em;color:var(--gold);white-space:nowrap}.fig b{font-weight:500}.fig s{text-decoration:none;margin:0 -.17em 0 -.13em}.fig u{letter-spacing:0;margin-left:.06em}
+.six{position:absolute;z-index:1;left:0;right:0;bottom:0;height:6%;padding:0 var(--g);background:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:clamp(15px,1.25vw,21px);line-height:1.2}.six span{font-size:16px;color:var(--cream)}
+.facts{padding:clamp(64px,11svh,120px) var(--g) clamp(64px,11svh,120px)}.facts>p{font-weight:300;font-size:clamp(25px,2.75vw,52px);line-height:1.24;letter-spacing:-.018em;color:var(--cream);max-width:25em}
+.src{margin-top:clamp(30px,5svh,56px);display:flex;justify-content:space-between;align-items:baseline;gap:8px 40px;font-size:var(--s)}.src p{max-width:44em}
+
+/* 7. the testers */
+#testere{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#fff}#testere figure{position:relative;min-height:100svh}#testere .pic{background:#B24B5D;position:sticky;top:var(--bar);height:calc(100svh - var(--bar));overflow:clip}#testere figcaption{position:absolute;z-index:1;left:0;bottom:0;background:#fff;color:var(--body);font-size:14px;line-height:1.4;padding:10px 16px 10px var(--g)}
+.voices{padding:clamp(90px,14svh,160px) var(--g) clamp(80px,12svh,140px) clamp(28px,4.4vw,88px)}.voices blockquote{border-top:1.5px solid var(--navy);padding:22px 0 0;margin-top:clamp(30px,5svh,48px)}.voices blockquote p{font-weight:300;font-size:clamp(20px,1.62vw,28px);line-height:1.42;color:var(--navy)}.voices blockquote.first{border:0;padding:0;margin-top:0}.voices h2{font-size:clamp(34px,min(4.5vw,8.4svh),88px);line-height:1.03;text-indent:-.42em;text-wrap:balance}.voices cite{display:block;font:400 13px/1.4 PlexMono,monospace;letter-spacing:.1em;margin-top:14px;color:var(--eb)}.voices>.fine{margin-top:clamp(30px,5svh,48px)}
+
+/* 8. one person, under his own bed */
+#om{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 20px;min-height:100svh}#om .tx{grid-column:1/8;padding:calc(var(--bar) + 6svh) 0 clamp(60px,9svh,100px) var(--g);align-self:center}#om .tx p:not(.ey){max-width:25em;margin-top:20px}#om .tx p.lead{color:var(--cream);margin-top:clamp(22px,4svh,40px);max-width:21em}#om figure{grid-column:8/13;position:relative;background:#4a3d2c}#om .pic{position:absolute;inset:0}#om .cap{padding:12px 18px}
+
+/* 9. your turn */
+#venteliste{position:relative;background:#fff;overflow:clip;min-height:100svh;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;padding-left:var(--g);align-items:end}#venteliste .turn{grid-column:1/6;align-self:center;padding:clamp(80px,12svh,130px) 0}.turn h2{font-size:clamp(46px,min(7.2vw,13.4svh),142px)}.turn .lead{margin-top:clamp(16px,2.8svh,28px);max-width:22em}#venteliste .pic{grid-column:6/13;margin-left:3vw;align-self:end}#venteliste .pic img{height:auto}
+form{margin-top:clamp(28px,5svh,50px);max-width:34em}legend,.fl{font-weight:700;color:var(--navy);font-size:17px;margin-bottom:10px;display:block}.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:26px}.opt label{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:1px solid #7A8496;color:var(--navy);font-size:17px;line-height:1.25;cursor:pointer}.opt input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;border:2px solid var(--navy);border-radius:50%}.opt input:checked{border-width:6px}.opt label:has(:checked){border-color:var(--navy);box-shadow:inset 0 3px var(--gold),inset 0 0 0 1px var(--navy)}
+.sum{margin-bottom:22px;color:var(--navy);font-size:17px;line-height:1.4}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.row input{height:56px;border:1px solid #7A8496;background:#fff;color:var(--navy);padding:0 16px;font-size:17px;width:100%}.row input[aria-invalid=true]{border:2px solid #A3412F}.err{color:#A3412F;font-size:15px;margin-top:8px}.done{border-top:4px solid var(--gold);padding-top:20px;color:var(--navy);margin-top:clamp(28px,5svh,50px);max-width:34em}.done strong{display:block;font-size:var(--m);letter-spacing:-.02em;line-height:1.2;margin-bottom:8px}
+
+footer{position:relative;background:var(--navy3);color:var(--bodyi);padding:clamp(48px,8svh,84px) var(--g) 24px;font-size:16px}footer .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:30px 20px;align-items:start}footer img{width:140px;height:auto;grid-column:1/4}footer nav{grid-column:4/8;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}footer nav a,footer .k a{color:var(--cream);font-weight:700;text-decoration:none;padding:9px 0;display:inline-block}footer nav a:hover,footer .k a:hover{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:.28em}footer .k{grid-column:8/10}footer .o{grid-column:10/13;font-size:15px;line-height:1.6;padding-top:9px}footer .z{border-top:1px solid var(--linei);margin-top:36px;padding-top:18px;font-size:14px;display:flex;justify-content:space-between;gap:6px 30px;flex-wrap:wrap}footer .z a{padding:10px 0;margin:-10px 0}
+/* the menu on a phone */
+.mn{display:none;min-height:44px;padding:0 4px;border:0;background:none;font-weight:700;font-size:16px;cursor:pointer;transition:transform .45s var(--e)}
+dialog{border:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;padding:0 var(--g) 24px;background:var(--navy3);color:var(--cream)}dialog::backdrop{background:var(--navy3)}.mh{height:var(--bar);display:flex;align-items:center;justify-content:space-between}.mh img{height:44px;width:auto}.mh button{min-height:44px;padding:0 4px;border:0;background:none;font-weight:700;font-size:16px;cursor:pointer}dialog nav a{display:block;padding:15px 0 17px;border-top:1px solid var(--linei);font-weight:700;font-size:clamp(30px,9.4vw,46px);line-height:1.08;letter-spacing:-.03em;text-decoration:none}dialog nav{margin-top:20px;border-bottom:1px solid var(--linei)}
+.veil{position:fixed;inset:0;z-index:30;background:var(--navy3);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}.veil.on{opacity:1;visibility:visible}
+section[id]{scroll-margin-top:0}
+
+@media(min-width:601px) and (max-height:700px) and (orientation:landscape){.say p br{display:none}.say .n{display:none}}
+@media (max-width:600px),(max-width:1180px) and (orientation:portrait){:root{--bar:60px;--d:clamp(42px,min(12.9vw,8.6svh),96px);--h:clamp(38px,11.4vw,78px);--num:44px}
+.bar nav{display:none}
+.dig{--bw:115.4vw;--by:17.2svh;--so:55vw}.bag{left:-5.5vw;transform-origin:49.2% 46.4%}.bag::before{left:3%;top:24.5%;bottom:26%}.dig .a{top:calc(var(--bar) + 2.6svh)}.dig .b{left:calc(var(--g) - .05em);top:calc(var(--by) + var(--so) + 3.6svh)}.say{left:var(--g);right:var(--g);top:calc(var(--by) + var(--so) + 3.6svh + var(--d)*1.26)}.say p{font-size:19px}.say .n{font-size:16px}.cue{display:none}.note{left:0;right:0;bottom:0;text-align:center;padding:7px 10px 8px;font-size:12.5px}
+.under h2{font-size:clamp(40px,12vw,88px)}
+#liv .stage{min-height:600px}.win{width:100%;height:50%;top:calc(var(--bar) + 112px)}.win :is(img,video){object-position:50% 48%}#liv .ey{top:calc(var(--bar) + 24px)}#liv h2{top:calc(var(--bar) + 112px - .66em);font-size:min(15.4vw,104px)}.cap{font-size:13.5px}#liv .cap{left:0;right:0;bottom:auto;top:calc(var(--bar) + 112px + 50%);justify-content:space-between;padding-left:var(--g)}#liv .tx{top:calc(var(--bar) + 112px + 50% + 66px);bottom:auto;width:auto;right:var(--g);font-size:18px;line-height:1.45}
+.two{display:block}.two>:last-child{padding:20px 0 0}.lag{--u:10svh}.lag figcaption{min-width:0;grid-template-columns:82px auto;padding:9px 18px 11px var(--g)}.lag b{font-size:34px}.lag b small{font-size:13px}.lag h3{font-size:20px}.lag p{font-size:15px;line-height:1.3;margin-top:1px}
+#jaren .pic{height:100svh}#jaren h2{font-size:clamp(40px,11.9vw,92px);bottom:54.6%}#jaren .pic img{object-position:50% 47%}.ribbon{display:block}.ribbon span{display:block;margin-top:8px}
+.ten{grid-template-columns:repeat(5,minmax(0,1fr))}.ten li{height:19vw}.ask{display:block}.ask label{font-size:19px}.ask .r{margin-top:34px}.ask .big{font-size:min(30vw,190px)}.ans{font-size:22px}
+.meter .hd{top:calc(var(--bar) + 26px);right:var(--g)}.meter .lead{font-size:17px;line-height:1.4;max-width:none}.fig{right:auto;left:calc(var(--g) - .04em);font-size:min(27.5vw,13.2svh)}.six span{display:none}.facts{padding:56px var(--g) 64px}.src{display:block}.src a{margin-top:10px}
+#testere,#venteliste,#om{display:block}#testere figure{min-height:0}#testere .pic{position:relative;top:0;height:78vw}.voices{padding:56px var(--g) 80px}
+#om{min-height:0}#om .tx{padding:88px var(--g) 52px}#om figure{aspect-ratio:1.06}
+#venteliste{padding:0;min-height:0}#venteliste .turn{padding:84px var(--g) 40px}#venteliste .pic{margin:0 0 0 5vw}.row{grid-template-columns:minmax(0,1fr)}.row .btn{width:100%}
+footer .g{display:block}footer nav{margin:26px 0 14px}footer .o{padding-top:14px}.mn{display:block}.bar.open .mn{transform:translateX(calc(126px + 20px))}}
+@media(min-width:601px) and (max-width:1180px) and (orientation:portrait){.win{top:calc(var(--bar) + 190px)}#liv h2{top:calc(var(--bar) + 190px - .66em)}#liv .cap{top:calc(var(--bar) + 190px + 50%)}#liv .tx{top:calc(var(--bar) + 190px + 50% + 74px)}#liv .ey{top:calc(var(--bar) + 40px)}.dig{--bw:150vw;--by:18svh;--so:29vw}.bag{left:-20vw;transform-origin:48.9% 37%}.bag::before{left:18%;top:20%;bottom:0}.say p{font-size:26px}.say .n{font-size:18px}.voices{padding-top:96px}#venteliste .pic{margin-left:12vw}#liv .tx{font-size:22px;max-width:30em}}
+@media(max-height:500px) and (min-width:600px){:root{--bar:52px;--d:clamp(40px,14.5svh,72px)}.logo{height:40px;width:87px}.dig{--vh:100svh;--by:31svh;--so:11vw}.dig .a{top:calc(var(--bar) + 1svh)}.dig .b{left:calc(38vw - .05em);top:calc(var(--by) + var(--so))}.say{left:38vw;right:auto;top:calc(var(--by) + var(--so) + var(--d)*1.1)}.say p{font-size:17px;margin-bottom:10px}.say .n,.cue{display:none}.btn{min-height:44px}.note{left:0;right:auto;bottom:0;text-align:left}#liv .stage{min-height:0}#liv .tx{font-size:16px;line-height:1.35;bottom:14px}.lag{--u:24svh}}
+.calm .win video{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="bar open"><a class="logo" href="#top" aria-label="Verminord, til toppen"><img src="p/logo-svart.webp" alt="" width="522" height="240"><img src="p/logo-hvit.webp" alt="" width="522" height="240"></a>
+<nav aria-label="Hovedmeny"><a href="#tall">Tallene</a><a href="#om">Om</a><a href="#testere">Testere</a><a href="#bruk">Bruk</a></nav><button type="button" class="mn" aria-haspopup="dialog">Meny</button><a class="btn sm" href="#venteliste">Ventelisten</a></header>
+<dialog id="meny" class="dark" aria-label="Meny"><div class="mh"><img src="p/logo-hvit.webp" alt="Verminord" width="522" height="240"><button type="button">Lukk</button></div><nav><a href="#tall">Tallene</a><a href="#om">Om</a><a href="#testere">Testere</a><a href="#bruk">Bruk</a><a href="#venteliste">Ventelisten</a></nav></dialog>
+<main>
+
+<section class="dig" id="top" data-bar="open"><div class="stage"><i class="paper" aria-hidden="true"></i>
+ <h1><span class="a">Det er ikke deg.</span> <span class="b">Det er jorda.</span></h1>
+ <picture class="bag"><source media="(max-width:600px)" type="image/avif" srcset="p/bag-p.avif"><source media="(max-width:600px)" srcset="p/bag-p.webp"><source type="image/avif" srcset="p/bag-2048.avif 2048w,p/bag-3024.avif 3024w" sizes="(max-width:1180px) and (orientation:portrait) 150vw,109vw"><img src="p/bag-2048.webp" srcset="p/bag-2048.webp 2048w,p/bag-3024.webp 3024w" sizes="(max-width:1180px) and (orientation:portrait) 150vw,109vw" width="3024" height="3000" alt="Åpen sekk med ferdig, mørk vermikompost" fetchpriority="high" data-zoom></picture>
+ <div class="say"><p>Levende vermikompost fra Jæren.<br> Bland den inn i jorda du har.</p><a class="btn" href="#venteliste">Skriv deg på ventelisten</a><p class="n">VermiCast, 5 liter. Ikke i salg ennå.</p></div>
+ <div class="foot"><a class="cue" href="#under">Grav deg ned <span aria-hidden="true">↓</span></a>
+ <p class="note">Testside. Den ekte siden er <a href="https://www.verminord.no/">verminord.no</a></p></div>
+ <i class="deep" aria-hidden="true"></i>
+ <div class="under" id="under"><p class="ey">Under overflaten</p><h2><span>Vanlig pottejord <br>har næring.</span> <span>Men nesten ikke liv.</span></h2><p class="lead">Den er mest torv. Nok til å holde planten i live. Ikke nok til at den trives.</p></div>
+</div></section>
+
+<section id="liv" class="navy" data-bar="dark"><div class="stage">
+ <div class="win"><picture><source media="(max-width:600px),(max-width:1180px) and (orientation:portrait)" type="image/avif" srcset="p/mark-p.avif"><source media="(max-width:600px),(max-width:1180px) and (orientation:portrait)" srcset="p/mark-p.webp"><source type="image/avif" srcset="p/mark-1440.avif"><img src="p/mark-1440.webp" width="1440" height="1700" alt="Kompostmeitemark i arbeid i bedet. En mark drar et blad ned i jorda." loading="lazy" decoding="async"></picture><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+ <p class="ey f">Lenger ned</p><h2 class="f">Denne lever.</h2>
+ <div class="tx f" style="--i:1"><p>Meitemarken bryter ned maten, sakte og stabilt, i&nbsp;3–5&nbsp;måneder. Marken blir i bedet. Livet følger med i sekken.</p></div>
+ <p class="cap"><span>Ekte opptak fra bedet. Dobbel fart.</span><button type="button" id="pause">Pause</button></p>
+</div></section>
+
+<section id="inn" class="navy" data-bar="dark">
+ <div class="two"><div><p class="ey f">Enda lenger ned</p><h2 class="f">Fire råvarer. <br>Ingen tilsetninger.</h2></div><p class="lead f" style="--i:1">Hvert lag er like tykt som andelen i blandingen.</p></div>
+ <ol class="lag">
+  <li style="--n:3"><figure><picture class="pic"><source media="(max-width:600px)" type="image/avif" srcset="p/lag-lama-p.avif"><source media="(max-width:600px)" srcset="p/lag-lama-p.webp"><source type="image/avif" srcset="p/lag-lama-m.avif 1600w,p/lag-lama-d.avif 2880w" sizes="100vw"><img src="p/lag-lama-m.webp" srcset="p/lag-lama-m.webp 1600w,p/lag-lama-d.webp 2880w" sizes="100vw" alt="Lamagjødsel, tett på" loading="lazy" decoding="async"></picture><figcaption><b>3<small>deler</small></b><div><h3>Lamagjødsel</h3><p>Fra lamagård i nærheten.</p></div></figcaption></figure></li>
+  <li style="--n:3"><figure><picture class="pic"><source media="(max-width:600px)" type="image/avif" srcset="p/lag-sopp-p.avif"><source media="(max-width:600px)" srcset="p/lag-sopp-p.webp"><source type="image/avif" srcset="p/lag-sopp-m.avif 1600w,p/lag-sopp-d.avif 2880w" sizes="100vw"><img src="p/lag-sopp-m.webp" srcset="p/lag-sopp-m.webp 1600w,p/lag-sopp-d.webp 2880w" sizes="100vw" alt="Brukt soppsubstrat med hvite sopptråder" loading="lazy" decoding="async"></picture><figcaption><b>3<small>deler</small></b><div><h3>Brukt soppsubstrat</h3><p>Brukte dyrkingsblokker fra soppdyrker.</p></div></figcaption></figure></li>
+  <li style="--n:2"><figure><picture class="pic"><source media="(max-width:600px)" type="image/avif" srcset="p/lag-lauv-p.avif"><source media="(max-width:600px)" srcset="p/lag-lauv-p.webp"><source type="image/avif" srcset="p/lag-lauv-m.avif 1600w,p/lag-lauv-d.avif 2880w" sizes="100vw"><img src="p/lag-lauv-m.webp" srcset="p/lag-lauv-m.webp 1600w,p/lag-lauv-d.webp 2880w" sizes="100vw" alt="Våte, brune lønneblader" loading="lazy" decoding="async"></picture><figcaption><b>2<small>deler</small></b><div><h3>Løvmold</h3><p>Løv fra gravplasser på Jæren.</p></div></figcaption></figure></li>
+  <li style="--n:1"><figure><picture class="pic"><source media="(max-width:600px)" type="image/avif" srcset="p/lag-flis-p.avif"><source media="(max-width:600px)" srcset="p/lag-flis-p.webp"><source type="image/avif" srcset="p/lag-flis-m.avif 1600w,p/lag-flis-d.avif 2880w" sizes="100vw"><img src="p/lag-flis-m.webp" srcset="p/lag-flis-m.webp 1600w,p/lag-flis-d.webp 2880w" sizes="100vw" alt="Lys sagflis strødd over mørk kompost" loading="lazy" decoding="async"></picture><figcaption><b>1<small>del</small></b><div><h3>Sagflis</h3><p>Ubehandlet tre.</p></div></figcaption></figure></li>
+ </ol>
+</section>
+
+
+
+<section id="tall" class="navy" data-bar="dark">
+ <div class="meter"><div class="hd"><p class="ey f">Lab-dokumentasjon · ALS Norge</p><h2 class="f">Tallene li<span class="k">g</span>ger <br>på bordet.</h2><p class="lead f" style="--i:1">Så mye av tørrstoffet i VermiCast er organisk materiale. Det er mat for livet i jorda.</p></div>
+  <p class="fig"><b>43<s>,</s>6<u>%</u></b></p>
+  <picture class="soil"><source media="(max-width:600px)" type="image/avif" srcset="p/jord-p.avif"><source media="(max-width:600px)" srcset="p/jord-p.webp"><source type="image/avif" srcset="p/jord-m.avif 1600w,p/jord-d.avif 2620w" sizes="100vw"><img src="p/jord-m.webp" srcset="p/jord-m.webp 1600w,p/jord-d.webp 2620w" sizes="100vw" alt="Ferdig vermikompost" loading="lazy" decoding="async"></picture>
+  <p class="six"><strong>3–6 % i vanlig hagejord</strong><span>Tegnet i riktig forhold. Jorda dekker 43,6 % av skjermen.</span></p></div>
+ <div class="facts"><p class="f">Fullt moden, rottegrad V, så den brenner ikke røtter. Tungmetaller godt under grensen for klasse I. Salmonella ikke påvist. pH 7,1.</p>
+ <div class="src"><p>Tallene gjelder én prøve, tatt 03.03.2026, før råvarelisten og kravet til hygienisering ble lagt om i juni 2026. Rapport NO2604972.</p><a class="lk" href="https://www.verminord.no/dokumenter/analyseresultater.html">Les hele analysen</a></div></div>
+</section>
+
+<section id="om" class="navy" data-bar="dark">
+ <div class="tx"><p class="ey f">Under bedet, på Klepp</p><h2 class="f">Dyrker, ikke <br>forretningsmann.</h2><p class="lead f">Verminord drives av én person. Ingenting går ut herfra uten at jeg har sett på det selv.</p><p class="f">Jeg har dyrket med vermikompost i rundt 17 år. Det startet med rundt hundre mark i en kasse. Verminord er det som ble av det.</p><p class="f"><strong>Martin Folkestad, Klepp Stasjon</strong></p></div>
+ <figure><picture class="pic"><source media="(max-width:600px)" type="image/avif" srcset="p/bedet-p.avif"><source media="(max-width:600px)" srcset="p/bedet-p.webp"><source type="image/avif" srcset="p/bedet-1536.avif"><img src="p/bedet-1536.webp" width="1536" height="1700" alt="Sett opp under bedet: rista øverst, ferdig mørk kompost under" loading="lazy" decoding="async"></picture><figcaption class="cap"><span>Ferdig kompost tas ut her, nederst i bedet.</span></figcaption></figure>
+</section>
+
+<section id="jaren" data-bar="light">
+ <div class="sky"> <picture class="pic"><source media="(max-width:600px),(max-width:1180px) and (orientation:portrait)" type="image/avif" srcset="p/jaeren-p.avif"><source media="(max-width:600px),(max-width:1180px) and (orientation:portrait)" srcset="p/jaeren-p.webp"><source type="image/avif" srcset="p/jaeren-1800.avif 1800w,p/jaeren-3024.avif 3024w" sizes="max(100vw,165svh)"><img src="p/jaeren-1800.webp" srcset="p/jaeren-1800.webp 1800w,p/jaeren-3024.webp 3024w" sizes="max(100vw,165svh)" alt="Vid himmel over rimdekte jorder og en grusvei på Jæren" loading="lazy" decoding="async"></picture><h2 class="f">Nederst i sekken <br>li<span class="k">g</span>ger Jæren.</h2></div>
+ <div class="ribbon"><p class="lead">Rester fra naboene blir til levende jord.</p><span>Utsikten fra anlegget på Klepp, en morgen i november.</span></div>
+</section>
+<section id="testere" data-bar="light">
+ <figure><picture class="pic"><source media="(max-width:600px),(max-width:1180px) and (orientation:portrait)" type="image/avif" srcset="p/dahlia-p.avif"><source media="(max-width:600px),(max-width:1180px) and (orientation:portrait)" srcset="p/dahlia-p.webp"><source type="image/avif" srcset="p/dahlia-1500.avif"><img src="p/dahlia-1500.webp" alt="Rosa dahlia av sorten Feline Yvonne med regndråper på bladene" loading="lazy" decoding="async"></picture><figcaption>Feline Yvonne i Tonjes hage. Foto: @psykologenogspirene</figcaption></figure>
+ <div class="voices"><p class="ey f">Opp i lyset · Fire testere</p>
+  <blockquote class="first f"><h2>«Flotte store blomster, fine tykke stilker og flott bladverk.»</h2><cite>TONJE · STAVANGER</cite></blockquote>
+  <blockquote class="f"><p>«Det vokser så det knaker i de nylagde snittblomstbedene.»</p><cite>YLVA · STAVANGER</cite></blockquote>
+  <blockquote class="f"><p>«Både inne og ute har jeg plantet to like planter: én med vermikompost blandet i vanlig hagejord og den andre bare med hagejord. Stor forskjell på størrelsen allerede etter kort tid.»</p><cite>ELI · STAVANGER</cite></blockquote>
+  <blockquote class="f"><p>«Jeg synes det har hjulpet med vermikompost-te og å blande i plantehull. Plantene er kraftige og fine.»</p><cite>JULIANNE</cite></blockquote>
+  <p class="fine">Testerne fikk VermiCast gratis mot ærlig tilbakemelding, og har godkjent at vi bruker ordene deres.</p></div>
+</section>
+
+
+<section id="bruk" data-bar="light">
+ <div class="two" style="padding:0"><div><p class="ey f">Til din jord</p><h2 class="f">Én del i ti.</h2></div><p class="f" style="--i:1">Ti like store deler. Én er VermiCast. Ni er jorda du har.</p></div>
+ <ol class="ten" aria-hidden="true"><li><span>4 L</span></li><li>4 L</li><li>4 L</li><li>4 L</li><li>4 L</li><li>4 L</li><li>4 L</li><li>4 L</li><li>4 L</li><li>4 L</li></ol>
+ <div class="ask"><div class="l"><label for="liter"><span>Hvor mye skal du fylle?</span><output for="liter" id="lo">40 liter</output></label><input type="range" id="liter" min="10" max="300" step="10" value="40"><p class="ends"><span>En potte, 10 liter</span><span>Flere kasser, 300 liter</span></p></div>
+ <div class="r" aria-live="polite"><p class="big"><output id="vo">4</output><u>liter</u></p><p class="ans">VermiCast til <output id="jo">36 liter</output> av jorda du har. <strong id="so">Én sekk holder.</strong></p></div></div>
+ <p class="fine">Én sekk er 5 liter og rekker til 50 liter ferdig blandet jord. Plant som vanlig, med den gjødsla du allerede bruker. VermiCast er jordforbedring og erstatter ikke gjødsel.</p>
+</section>
+
+<section id="venteliste" data-bar="light">
+ <div class="turn"><p class="ey f">Venteliste</p><h2 class="f">Din tur <br>å grave.</h2><p class="lead f">Ikke i salg ennå. Du får én e-post den dagen salget åpner.</p>
+ <form novalidate><fieldset><legend>Hvor vil du kjøpe?</legend><div class="opt"><label><input type="radio" name="hvor" value="nett" checked>På nett</label><label><input type="radio" name="hvor" value="henting">Hent på Jæren</label></div></fieldset>
+ <p class="sum" hidden></p><label class="fl" for="ep">E-postadresse</label><div class="row"><input id="ep" type="email" name="epost" autocomplete="email" inputmode="email" aria-describedby="er"><button class="btn">Skriv meg opp</button></div><p class="err" id="er" role="alert" hidden>Skriv inn en gyldig e-postadresse.</p></form>
+ <div class="done" role="status" tabindex="-1" hidden><strong>Dette er en testside.</strong>Ingenting ble sendt. Den ekte ventelisten finner du på <a class="lk" href="https://www.verminord.no/#venteliste">verminord.no</a></div>
+ <p class="fine">Salget åpner når anleggsgodkjenningen er på plass. Søknaden er til behandling hos Mattilsynet.</p></div>
+ <picture class="pic"><source media="(max-width:600px)" type="image/avif" srcset="p/front-p.avif"><source media="(max-width:600px)" srcset="p/front-p.webp"><source type="image/avif" srcset="p/front-1800.avif"><img src="p/front-1800.webp" width="1800" height="1414" alt="En lukket sekk VermiCast, 5 liter" loading="lazy" decoding="async"></picture>
+</section>
+</main>
+<footer class="dark" data-bar="dark"><div class="g"><img src="p/logo-hvit.webp" width="522" height="240" alt="Verminord" loading="lazy">
+ <nav aria-label="Bunnmeny"><a href="#tall">Tallene</a><a href="#om">Om</a><a href="#testere">Testere</a><a href="#bruk">Bruk</a><a href="#venteliste">Ventelisten</a><a href="https://www.verminord.no/personvern.html">Personvern</a></nav>
+ <p class="k"><a href="mailto:Martin@verminord.no">Martin@verminord.no</a><br><a href="tel:+4741316774">+47 413 16 774</a></p><p class="o">Verminord AS<br>Orstadvegen 229, 4353 Klepp Stasjon<br>Org.nr. 935 948 878</p></div>
+ <p class="z"><span>Av dyrkere, for dyrkere. Alle bilder og film er ekte. Foto: Martin Folkestad og Tonje.</span><span>Testside. Den ekte siden er <a href="https://www.verminord.no/">verminord.no</a></span></p></footer>
+<div class="veil" aria-hidden="true"></div>
+<script>
+(()=>{const $=(s,r=document)=>r.querySelector(s),A=(s,r=document)=>[...r.querySelectorAll(s)],R=document.documentElement,calm=R.classList.contains('calm'),small=matchMedia('(max-width:600px),(max-width:1180px) and (orientation:portrait)'),fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const c01=v=>v<0?0:v>1?1:v,map=(p,a,b)=>c01((p-a)/(b-a)),io=t=>t*t*(3-2*t);
+
+/* text and pictures arrive once */
+const seen=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){seen.unobserve(e.target);e.target.classList.add('in')}},{rootMargin:'0px 0px -6% 0px'});
+if(!calm)A('.f').forEach(e=>seen.observe(e));
+
+/* the dig: the camera goes from the whole bag down into the soil. One transform, tied to the visitor's own scroll */
+const dig=$('.dig'),bag=$('.bag'),a=$('.dig .a'),b=$('.dig .b'),say=$('.say'),cue=$('.cue'),note=$('.note'),deep=$('.deep'),under=$('.under'),[u1,u2]=A('.under h2 span'),ue=$('.under .ey'),ul=$('.under .lead'),bar=$('.bar');
+let G={},p=-1,want=0,raf=0,last=0;
+const phone=matchMedia('(max-width:600px)');function size(){bag.style.transform='none';const vw=R.clientWidth,vh=$('.dig .stage').offsetHeight,s=phone.matches,w=bag.offsetWidth,x=bag.offsetLeft,y=bag.offsetTop,k=w/(s?1260:3024),f=s?[.492,.464]:[.489,.37],h=w*(s?2500/1260:3000/3024);
+ G={len:Math.max(1,dig.offsetHeight-2*vh),top:dig.offsetTop,tx:vw/2-(x+w*f[0]),ty:vh/2-(y+h*f[1]),S:Math.max(vw/(k*(s?1000:1880)),vh/(k*(s?960:1020)))*1.03,vh,rim:y+w*(s?.476:.0959)};p=-1;}
+const put=(e,o,y)=>{e.style.opacity=o;e.style.transform=y?`translateY(${y}px)`:'none'};
+function draw(q){const t=io(map(q,.03,.66)),s=Math.exp(Math.log(G.S)*t);bag.style.transform=`translate3d(${G.tx*t}px,${G.ty*t}px,0) scale(${s})`;
+ const o=1-map(q,.27,.44);put(b,o,-G.vh*.12*t);put(say,o,-G.vh*.12*t);say.style.visibility=o<.02?'hidden':'visible';cue.style.opacity=note.style.opacity=1-map(q,.04,.16);cue.style.visibility=note.style.visibility=q>.16?'hidden':'visible';
+ deep.style.opacity=io(map(q,.33,.70));under.style.visibility=q>.50?'visible':'hidden';const r=(e,i,j)=>{const v=io(map(q,i,j));put(e,v,16*(1-v))};r(ue,.52,.64);r(u1,.54,.66);r(u2,.54,.66);r(ul,.66,.78)}
+/* which colour has the bar */
+const zones=A('[data-bar]');let tone='';
+function head(){let z='open';if(scrollY>G.top+4||calm){const y=30;for(const e of zones){const r=e.getBoundingClientRect();if(r.top<=y&&r.bottom>y){z=e.dataset.bar;break}}}
+ if(z==='open'&&!calm){if(p>.33)z='dark'}else if(z==='open'&&scrollY>40)z=$('.under').getBoundingClientRect().top<30?'dark':'light';
+ if(z!==tone){tone=z;bar.classList.remove('open','light','dark');bar.classList.add(z)}}
+function frame(n){raf=0;const dt=Math.min(50,n-(last||n-16));last=n;want=c01((scrollY-G.top)/G.len);
+ if(!calm){const d=want-p;if(p<0||fine||Math.abs(d)<.0005)p=want;else p+=d*(1-Math.exp(-dt/60));if(scrollY<G.top+dig.offsetHeight+G.vh)draw(p);if(p!==want)kick()}head();if(!raf)last=0}
+function kick(){raf||(raf=requestAnimationFrame(frame))}
+addEventListener('scroll',kick,{passive:true});let rw=0;const re=()=>{if(R.clientWidth===rw&&!fine)return;rw=R.clientWidth;size();kick()};addEventListener('resize',re);if(calm)G={top:0,len:1};else{rw=R.clientWidth;size();$('.bag img').addEventListener('load',()=>{size();kick()});document.fonts?.ready.then(()=>{size();kick()})}kick();
+
+/* the film: fetched one screen early, plays only while it is seen */
+const v=$('.win video'),pb=$('#pause');let ready=0,paused=calm;const load=()=>{if(ready)return;ready=1;const s=small.matches?'p':'d';v.innerHTML=`<source src="p/mark-${s}-av1.mp4" type='video/mp4; codecs="av01.0.08M.10"'><source src="p/mark-${s}.mp4" type="video/mp4">`;v.load()};
+v.addEventListener('playing',()=>v.classList.add('on'));const go=()=>{if(!paused)v.play().catch(e=>{if(e.name==='NotAllowedError'){paused=true;label()}})},label=()=>pb.textContent=paused?'Spill av':'Pause';label();
+new IntersectionObserver(e=>{if(e[0].isIntersecting&&!calm)load()},{rootMargin:'120% 0px'}).observe($('.win'));let vis=0;new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis?go():v.pause()},{threshold:.15}).observe($('.win'));
+pb.addEventListener('click',()=>{paused=!paused;label();if(paused)v.pause();else{load();go()}});
+
+/* one part in ten */
+const r=$('#liter'),T=A('.ten li'),nf=n=>String(n).replace('.',',');const W=['','Én sekk holder.','To sekker.','Tre sekker.','Fire sekker.','Fem sekker.','Seks sekker.'],sum=$('.sum');function dose(e){const L=+r.value,x=L/10,n=Math.ceil(x/5);r.style.setProperty('--v',(L-10)/290*100+'%');$('#lo').textContent=L+' liter';$('#vo').textContent=nf(x);$('#jo').textContent=(L-x)+' liter';$('#so').textContent=W[n];if(e){sum.hidden=false;sum.textContent='Regnestykket ditt: '+nf(x)+' liter VermiCast, '+(n===1?'én sekk':n+' sekker')+'.'}T.forEach((t,i)=>{(i?t:t.firstElementChild).textContent=nf(x)+' L'});r.setAttribute('aria-valuetext',L+' liter jord, '+nf(x)+' liter VermiCast')}r.addEventListener('input',dose);dose();
+
+/* the menu on a phone */
+const M=$('#meny');$('.mn').addEventListener('click',()=>M.showModal());$('.mh button').addEventListener('click',()=>M.close());
+
+/* the form sends nothing, and says so */
+const f=$('form'),em=$('#ep'),er=$('#er');f.addEventListener('submit',e=>{e.preventDefault();const ok=/^\S+@\S+\.\S{2,}$/.test(em.value.trim());er.hidden=ok;em.setAttribute('aria-invalid',!ok);if(!ok){em.focus();return}f.hidden=true;const d=$('.done');d.hidden=false;d.focus({preventScroll:true})});em.addEventListener('input',()=>{er.hidden=true;em.removeAttribute('aria-invalid')});
+
+/* links inside the page: a short dark blink instead of flying past ten screens */
+const veil=$('.veil');function jump(h,push){const e=$(h);if(!e)return;let y=e.getBoundingClientRect().top+scrollY;if(h==='#under'&&!calm)y=G.top+G.len*.95;const w=()=>{scrollTo({top:y,behavior:'instant'});stop();kick()};if(push)history.pushState(null,'',h);if(calm){w();return}veil.classList.add('on');setTimeout(()=>{w();setTimeout(()=>veil.classList.remove('on'),90)},230)}
+document.addEventListener('click',e=>{const l=e.target.closest('a[href^="#"]');if(!l)return;const h=l.getAttribute('href');e.preventDefault();if(M.open)M.close();if(h==='#under'){glide(G.top+G.len*.95,2200);return}jump(h,1)});addEventListener('popstate',()=>jump(location.hash||'#top'));if(location.hash&&$(location.hash))addEventListener('load',()=>jump(location.hash));
+
+/* a mouse wheel lands softly: 750 ms over exactly the distance the browser would have gone. Touch, trackpad and keys are native */
+let run=0,to=0,from=0,t0=0,ms=750,wheel=0,lt=0;const end=()=>R.scrollHeight-innerHeight,out=t=>t>=1?1:1-2**(-10*t),soft=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;let ez=out;
+function stop(){if(run){cancelAnimationFrame(run);run=0}}function step(n){const u=Math.min(1,(n-t0)/ms);scrollTo(0,from+(to-from)*ez(u));run=u<1?requestAnimationFrame(step):0}
+function glide(y,t){if(calm){scrollTo(0,y);return}ez=soft;from=scrollY;to=y;t0=performance.now();ms=t;run||(run=requestAnimationFrame(step))}
+if(!calm&&fine)addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.deltaX||e.defaultPrevented)return;const n=performance.now(),d=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?innerHeight:1);if(n-lt>160)wheel=Math.abs(d)>=50;lt=n;if(!wheel){stop();return}e.preventDefault();ez=out;from=scrollY;to=Math.max(0,Math.min(end(),(run?to:from)+d));t0=n;ms=750;run||(run=requestAnimationFrame(step))},{passive:false});
+for(const t of['keydown','pointerdown','touchstart'])addEventListener(t,stop,{passive:true});
+})();
+</script>
+</body>
+</html>
