@@ -1,42 +1,10 @@
 [
  {
-  "n": "inked-en-d",
-  "c": "python shots3.py inked-en-d 2.0 SPP=64 OUT=../out/inked-en-d  && rm -f ../out/inked-en-d_?.png"
- },
- {
-  "n": "inked-en-p",
-  "c": "python shots3.py inked-en-p 1.25 SPP=128 OUT=../out/inked-en-p  && rm -f ../out/inked-en-p_?.png"
- },
- {
   "n": "coat-en-d",
   "c": "python shots3.py coat-en-d 2.0 SPP=160 OUT=../out/coat-en-d  && rm -f ../out/coat-en-d_?.png"
  },
  {
-  "n": "coat-en-p",
-  "c": "python shots3.py coat-en-p 1.5 SPP=160 OUT=../out/coat-en-p  && rm -f ../out/coat-en-p_?.png"
- },
- {
-  "n": "inked-no-d",
-  "c": "python shots3.py inked-no-d 2.0 SPP=64 OUT=../out/inked-no-d  && rm -f ../out/inked-no-d_?.png"
- },
- {
-  "n": "inked-no-p",
-  "c": "python shots3.py inked-no-p 1.25 SPP=128 OUT=../out/inked-no-p  && rm -f ../out/inked-no-p_?.png"
- },
- {
   "n": "coat-no-d",
   "c": "python shots3.py coat-no-d 2.0 SPP=160 OUT=../out/coat-no-d  && rm -f ../out/coat-no-d_?.png"
- },
- {
-  "n": "coat-no-p",
-  "c": "python shots3.py coat-no-p 1.5 SPP=160 OUT=../out/coat-no-p  && rm -f ../out/coat-no-p_?.png"
- },
- {
-  "n": "xx-inked-d",
-  "c": "python shots3.py inked-xx-d 1.2 SPP=64 OUT=../out/xx-inked-d  && rm -f ../out/xx-inked-d_?.png"
- },
- {
-  "n": "xx-inked-p",
-  "c": "python shots3.py inked-xx-p 1.0 SPP=64 OUT=../out/xx-inked-p  && rm -f ../out/xx-inked-p_?.png"
  }
 ]

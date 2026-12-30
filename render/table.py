@@ -45,7 +45,10 @@ def coatmask(k,v):
     # the new page, left bare in the paint
     t=cv2.imread(f'{H}/tex/art-{"en" if k=="xx" else k}-{v}.png',0).astype(np.float32)/255; ed=(cv2.distanceTransform((t>.5).astype(np.uint8),cv2.DIST_L2,5)-cv2.distanceTransform((t<=.5).astype(np.uint8),cv2.DIST_L2,5))/S+(n(1.5,2,21)-.5)*.30; t=np.clip(ed/.35+.5,0,1)
     pm=out*(1-t); sh=np.clip(np.minimum(np.minimum(xx-x0,x0+pw-xx),np.minimum(yy-y0,y0+ph-yy))/(.9*S)+.5,0,1)
-    for q,s in((pm,''),(out,'-a'),(sh,'-s'),(rdg,'-r')): cv2.imwrite(f'{H}/tex/coat-{k}-{v}{s}.png',(np.clip(q,0,1)*255+.5).astype(np.uint8))
+    # where the page is white there is nothing to miss: a speck that touches the type or the picture is no hole
+    th=cv2.imread(f'{H}/tex/thin-{v}.png',0).astype(np.float32)/255; ko=lambda r:np.ones((2*int(r)+1,)*2,np.uint8); near=cv2.dilate(((t>.2)|(th>.10)).astype(np.uint8),ko(2*S)); cnt,lb,_,_=cv2.connectedComponentsWithStats((out<.98).astype(np.uint8),connectivity=8); big=np.bincount(lb.ravel(),minlength=cnt); hit=np.zeros(cnt,bool); hit[np.unique(lb[near>0])]=True; hit[0]=False; hit&=big<(60*S)**2
+    al_=np.maximum(out,np.maximum(cv2.dilate(hit[lb].astype(np.uint8),ko(2)).astype(np.float32),near*np.clip(th*4,0,1))); al_=np.maximum(al_,t)
+    for q,s in((pm,''),(al_,'-a'),(sh,'-s'),(rdg,'-r')): cv2.imwrite(f'{H}/tex/coat-{k}-{v}{s}.png',(np.clip(q,0,1)*255+.5).astype(np.uint8))
     print(k,v,w,h)
 if __name__=='__main__':
     for k in('en','no'): paper(k).save(f'{H}/old/land-{k}.png'); paper(k,False).save(f'{H}/old/port-{k}.png')

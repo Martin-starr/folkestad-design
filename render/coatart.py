@@ -8,10 +8,10 @@ CSS=f'''@font-face{{font-family:M;src:url({R}fonts/web/manrope.woff2);font-weigh
 def page(k,v,what):
     d=W[k]; g=G[v]; a,b=d['h']; st=f'left:{g["x"]}px;top:{g["y"]}px;width:{g["w"]}px;height:{g["h"]}px'
     if what=='thin':
-        rad=(f'<img src="{R}work/tex/rad.png" style="left:296px;top:232px;width:330px">' if v=='d' else f'<img src="{R}work/tex/rad.png" style="left:-17px;top:234px;width:286px">'); return f'<style>{CSS}</style><div id="p" style="{st}">{rad}</div>'
+        rad=(f'<img src="{R}work/tex/rad.png" style="left:342px;top:262px;width:287px">' if v=='d' else f'<img src="{R}work/tex/rad.png" style="left:-17px;top:234px;width:286px">'); return f'<style>{CSS}</style><div id="p" style="{st}">{rad}</div>'
     if v=='d':
-        z=100 if k!='no' else 92
-        b_=f'<p class="nm" style="left:20px;top:20px;font-size:23px">{d["nm"]}</p><p style="right:20px;top:25px;font-size:13.5px;display:flex;gap:22px">{"".join(f"<span>{q}</span>" for q in d["nav"])}<b style="font-weight:800">{d["ph"]}</b></p><h1 style="left:18px;top:86px;font-size:{z}px">{a}<br>{b}</h1><p style="left:21px;top:290px;font-size:16.5px;font-weight:600">{d["t"]}</p><p class="b" style="left:20px;top:330px;height:46px;padding:0 23px 1px;font-size:16.5px">{d["b"]}</p>'
+        z=98 if k!='no' else 92      # the roller comes to rest on the first 105 of the 610
+        b_=f'<p class="nm" style="left:138px;top:20px;font-size:22px">{d["nm"]}</p><p style="right:15px;top:24px;font-size:13.5px;display:flex;gap:20px">{"".join(f"<span>{q}</span>" for q in d["nav"])}<b style="font-weight:800">{d["ph"]}</b></p><h1 style="left:135px;top:84px;font-size:{z}px">{a}<br>{b}</h1><p style="left:139px;top:287px;font-size:16px;font-weight:600">{d["t"]}</p><p class="b" style="left:138px;top:326px;height:45px;padding:0 22px 1px;font-size:16px">{d["b"]}</p>'
     else:
         z=58 if k!='no' else 52
         b_=f'<p class="nm" style="left:12px;top:12px;font-size:16px">{d["nm"]}</p><i style="right:13px;top:16px;width:17px;height:2px;background:#fff"></i><i style="right:13px;top:22px;width:17px;height:2px;background:#fff"></i><h1 style="left:11px;top:50px;font-size:{z}px">{a}<br>{b}</h1><p style="left:13px;top:167px;font-size:12px;font-weight:600">{d["t"]}</p><p class="b" style="left:12px;top:190px;height:31px;padding:0 15px 1px;font-size:12px">{d["b"]}</p>'
