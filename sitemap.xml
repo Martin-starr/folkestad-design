@@ -3,49 +3,25 @@
   <url>
     <loc>https://folkestad.design/</loc>
     <lastmod>2026-12-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://folkestad.design/no/</loc>
     <lastmod>2026-12-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://folkestad.design/case/verminord</loc>
-    <lastmod>2026-05-29</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://folkestad.design/case/verminord/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://folkestad.design/case/ese-solution</loc>
-    <lastmod>2026-05-29</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://folkestad.design/case/ese-solution/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://folkestad.design/blogg</loc>
-    <lastmod>2026-05-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://folkestad.design/blogg/slik-bygde-vi-verminord-merkevare-fra-bunnen-av/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://folkestad.design/blogg/byraa-vs-jaeren-designer</loc>
-    <lastmod>2026-05-29</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://folkestad.design/blogg/slik-bygde-vi-verminord-merkevare-fra-bunnen-av</loc>
-    <lastmod>2026-05-29</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://folkestad.design/personvern</loc>
-    <lastmod>2026-05-29</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <loc>https://folkestad.design/personvern/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
 </urlset>
