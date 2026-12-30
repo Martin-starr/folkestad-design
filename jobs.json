@@ -15,6 +15,16 @@
   "c": "BAY=0 S=1.6 SPP=56 OUT=../out/night python night.py"
  },
  {
+  "n": "line-0",
+  "s": "line",
+  "c": "PART=0 STATE=old S=1.4 SPP=48 OUT=../out/line python line.py && PART=0 STATE=steel S=1.4 SPP=48 OUT=../out/line python line.py && PART=0 STATE=coat S=1.4 SPP=48 OUT=../out/line python line.py && PART=0 STATE=hot S=1.4 SPP=48 OUT=../out/line python line.py"
+ },
+ {
+  "n": "line-1",
+  "s": "line",
+  "c": "PART=1 STATE=old S=1.4 SPP=48 OUT=../out/line python line.py && PART=1 STATE=steel S=1.4 SPP=48 OUT=../out/line python line.py && PART=1 STATE=coat S=1.4 SPP=48 OUT=../out/line python line.py && PART=1 STATE=hot S=1.4 SPP=48 OUT=../out/line python line.py"
+ },
+ {
   "n": "sure-d-parts",
   "s": "sureline",
   "c": "S=1.6 SPP=1 RES=2k ROT=112 WHAT=parts OUT=../out/sure-d python sureline.py"
@@ -23,5 +33,25 @@
   "n": "sure-p-parts",
   "s": "sureline",
   "c": "PORTRAIT=1 S=1.25 SPP=1 RES=2k ROT=112 WHAT=parts OUT=../out/sure-p python sureline.py"
+ },
+ {
+  "n": "sp-d-micro-white",
+  "s": "surepowder2",
+  "c": "S=1.6 SPP=56 RES=2k PIC=micro WHAT=white OUT=../out/sp-d python surepowder2.py"
+ },
+ {
+  "n": "sp-d-micro-black",
+  "s": "surepowder2",
+  "c": "S=1.6 SPP=56 RES=2k PIC=micro WHAT=black OUT=../out/sp-d python surepowder2.py"
+ },
+ {
+  "n": "sp-p-micro-white",
+  "s": "surepowder2",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=micro WHAT=white OUT=../out/sp-p python surepowder2.py"
+ },
+ {
+  "n": "sp-p-micro-black",
+  "s": "surepowder2",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=micro WHAT=black OUT=../out/sp-p python surepowder2.py"
  }
 ]

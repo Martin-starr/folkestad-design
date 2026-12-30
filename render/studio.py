@@ -116,4 +116,6 @@ def paint_all(objs,m):
     for o in objs:
         o.data.materials.clear(); o.data.materials.append(m)
 def render(path):
-    s=bpy.context.scene; s.render.filepath=os.path.abspath(path); bpy.ops.render.render(write_still=True)
+    s=bpy.context.scene; B_=os.environ.get('BORDER')
+    if B_: s.render.use_border=True; s.render.use_crop_to_border=True; s.render.border_min_x,s.render.border_min_y,s.render.border_max_x,s.render.border_max_y=[float(v) for v in B_.split(',')]
+    s.render.filepath=os.path.abspath(path); bpy.ops.render.render(write_still=True)

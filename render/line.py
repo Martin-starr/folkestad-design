@@ -14,6 +14,7 @@ def norm(objs,h,x,rot=0,top=3.86,tilt=0):
     k=h/(b.z-a.z); e.scale=(k,)*3; e.rotation_euler=(0,math.radians(tilt),math.radians(rot)); e.location=(x,0,top); refresh(); return objs
 def hang(x,w,top=3.86,wire=True):
     for q in(-w/2,w/2): J.append(([tube([(x+q,0,TOPZ+.02),(x+q,0,top+.16),(x+q+.045,0,top+.10),(x+q+.03,0,top+.02),(x+q-.01,0,top+.0)],.010)],None))
+def hook(x,top): J.append(([tube([(x,0,TOPZ+.02),(x,0,top+.16),(x+.045,0,top+.10),(x+.03,0,top+.02),(x-.01,0,top+.0)],.010)],None))      # one hook, where the thing really is
 def rodp(a,b,r,seg=20): a,b=Vector(a),Vector(b); d=b-a; o=cyl((0,0,0),r,d.length,None,(0,0,0),seg,0,'r'); o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); o.location=(a+b)/2; return o
 # 1 a bike frame
 def bike():
@@ -74,19 +75,19 @@ def monkey():
 def bollard(): return [join([cyl((0,0,.55),.075,1.10,None,(0,0,0),48,.004),cyl((0,0,1.115),.082,.05,None,(0,0,0),48,.018),cyl((0,0,.92),.079,.012,None,(0,0,0),48,.003),cyl((0,0,.78),.079,.012,None,(0,0,0),48,.003),cyl((0,0,.006),.13,.012,None,(0,0,0),48,.002)],'bol')]
 X=lambda x:x      # x along the line, first out is at the right
 if PART==0 or E('ALL'):      # 0 to 14
-    J.append((norm(slide(),2.55,1.85,20),'#c1121c')); hang(1.85,.8)
+    J.append((norm(slide(),2.55,1.85,20),'#c1121c')); hook(1.85,3.86); hook(2.72,3.72)
     for i in range(3): J.append((norm(bollard(),1.12,4.35+i*.52,0,3.4),'#0e0e10' if i!=1 else '#f3a505')); hang(4.35+i*.52,.0,3.4)
     ch=bring('outdoor_table_chair_set_01',RES); c1=[o for o in ch if 'chair_01' in o.name]; c2=[o for o in ch if 'chair_02' in o.name]; [D.objects.remove(o,do_unlink=True) for o in ch if 'table' in o.name.split('_01_')[-1]]
-    J.append((norm(c1,1.05,7.0,62,3.5),'#f3a505')); hang(7.0,.34,3.5); J.append((norm(c2,1.05,8.0,-10,3.5),'#f3a505')); hang(8.0,.34,3.5)
+    J.append((norm(c1,1.05,7.0,62,3.5),'#f3a505')); hook(7.33,3.51); hook(6.68,2.90); J.append((norm(c2,1.05,8.0,-10,3.5),'#f3a505')); hang(8.0,.34,3.5)
     h=unicorn(); a,b=bounds([h]); k=(b.z-a.z); E_=lambda *f:Vector((a.x+(b.x-a.x)*f[0],a.y+(b.y-a.y)*f[1],a.z+k*f[2])); hb,ht=[Vector([float(v) for v in E(n,d).split(',')]) for n,d in(('HB','0,0,0'),('HT','0,0,0'))]
     print('HORSE',tuple(round(v,3) for v in a),tuple(round(v,3) for v in b)); hz=[]
     if E('HORN','1')=='1': hz=[horn((-.0445,-.0115,.1985),(-.0865,-.0160,.2415),r=.0044)]
-    J.append((norm([h]+hz,2.52,11.1,float(E('HR','180')),3.60),'#efe9da')); hang(10.62,.0,3.30)
+    J.append((norm([h]+hz,2.52,11.1,float(E('HR','180')),3.47),'#efe9da')); hook(11.19,3.20); hook(10.50,1.97)
 if PART==1 or E('ALL'):      # 14 to 28
     o=-14*PART if not E('ALL') else 0
-    g=[q for q in bring('large_iron_gate',RES) if not q.name.endswith('gate')]; [D.objects.remove(q,do_unlink=True) for q in list(D.objects) if q.name=='large_iron_gate']; J.append((norm(g,2.75,16.1+o),'#1f5f45')); hang(16.1+o,2.0,3.80)
+    g=[q for q in bring('large_iron_gate',RES) if not q.name.endswith('gate')]; [D.objects.remove(q,do_unlink=True) for q in list(D.objects) if q.name=='large_iron_gate']; J.append((norm(g,2.75,16.1+o),'#1f5f45')); hang(16.1+o,2.0,3.55)
     J.append((norm(radiator(),1.0,19.0+o,0,3.45),'#383e42')); hang(19.0+o,.5,3.45); J.append((norm(radiator(7),1.0,20.0+o,0,3.45),'#383e42')); hang(20.0+o,.3,3.45)
-    J.append((norm(bike(),.78,21.7+o,0,3.55),'#e75b12')); hang(21.7+o,.5,3.52); J.append((norm(bike(),.78,22.95+o,0,3.30),'#2a78b8')); hang(22.95+o,.5,3.28)
+    J.append((norm(bike(),.78,21.7+o,0,3.55),'#e75b12')); hook(21.45+o,3.47); hook(21.95+o,3.50); J.append((norm(bike(),.78,22.95+o,0,3.30),'#2a78b8')); hook(22.70+o,3.21); hook(23.20+o,3.25)
     J.append((norm(monkey(),1.85,25.9+o,0,3.75),'#2a78b8')); hang(25.9+o,2.2,3.75)
 def coat(c,r=.24): m=Mat('coat'); m.set(Base_Color=srgb(c),Roughness=r); m.bump(m.noise(120,2,.4),.05,.003); return m.m
 hk=Mat('hook'); hk.set(Base_Color=srgb('#50585a'),Metallic=.9,Roughness=.4)

@@ -50,17 +50,17 @@ else:      # 100 microns = 1 unit: a block of aluminium, blasted top, .60 of coa
     # one human hair, 70 microns, lying on the finished surface, with its scales
     path=[Vector(p) for p in((-11,3.6,.985),(-6.5,2.7,.985),(-2.6,1.75,.985),(1.2,1.55,.985),(4.6,2.3,.985),(7.4,3.8,.985),(11,6.2,.985))]; from mathutils.geometry import interpolate_bezier
     pts=[]; 
-    for i in range(len(path)-1): p0,p1=path[i],path[i+1]; t0=(path[i+1]-path[max(0,i-1)])/6*(1 if i else 1.0); t1=(path[min(len(path)-1,i+2)]-path[i])/6; pts+=interpolate_bezier(p0,p0+t0,p1-t1,p1,60)[:-1]
-    m_=72; v=[];f=[]; L=0; rs=.35; prev=None
+    for i in range(len(path)-1): p0,p1=path[i],path[i+1]; t0=(path[i+1]-path[max(0,i-1)])/6*(1 if i else 1.0); t1=(path[min(len(path)-1,i+2)]-path[i])/6; pts+=interpolate_bezier(p0,p0+t0,p1-t1,p1,480)[:-1]
+    m_=240; v=[];f=[]; L=0; rs=.35; prev=None; sw_=[]
     for i,p in enumerate(pts):
         d=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized(); up=Vector((0,0,1)); sx=d.cross(up).normalized(); uz=sx.cross(d); L+=(p-prev).length if prev is not None else 0; prev=p
-        for k in range(m_): a=k/m_*2*math.pi; sc=.012*(((L/.16+.35*math.sin(a*3+1)+.2*math.sin(a*7))%1)); q=p+(sx*math.cos(a)+uz*math.sin(a))*(rs-sc); v.append(tuple(q))
+        for k in range(m_): a=k/m_*2*math.pi; t_=(L/.21+.42*math.sin(a*2+.6)+.26*math.sin(a*5+L*1.1)+.15*math.sin(a*11-L*2.3)+.07*math.sin(a*23+L*3))%1; sw_.append(t_); sc=.0095*t_; q=p+(sx*math.cos(a)+uz*math.sin(a))*(rs-sc); v.append(tuple(q))
     for i in range(len(pts)-1):
         for k in range(m_): f.append((i*m_+k,i*m_+(k+1)%m_,(i+1)*m_+(k+1)%m_,(i+1)*m_+k))
-    f.append(tuple(range(m_))[::-1]); ha=mesh('hair',v,f); hm=Mat('hair'); hm.set(Base_Color=hm.ramp(hm.noise(3,4,.6),[(.3,srgb('#3a2416')),(.7,srgb('#6b4529'))]),Roughness=.34); ha.data.materials.append(hm.m); [setattr(p,'use_smooth',True) for p in ha.data.polygons]
+    f.append(tuple(range(m_))[::-1]); ha=mesh('hair',v,f); hm=Mat('hair'); at_=ha.data.attributes.new('sw','FLOAT','POINT'); at_.data.foreach_set('value',np.array(sw_,dtype='f4')); an=hm.t.nodes.new('ShaderNodeAttribute'); an.attribute_name='sw'; sv=an.outputs['Fac']; mp_=hm.t.nodes.new('ShaderNodeMapping'); mp_.inputs['Scale'].default_value=(.35,2.2,5.5); hm.t.links.new(hm.c.outputs['Object'],mp_.inputs[0]); st_=hm.noise(3.2,5,.6,vec=mp_.outputs[0]); base_=hm.ramp(st_,[(.32,srgb('#4a2f1d')),(.68,srgb('#7f5535'))]); eg=hm.ramp(sv,[(0.0,(.22,.22,.22)),(.10,(.80,.80,.80)),(.80,(1,1,1)),(.93,(1.0,1.0,1.0)),(1.0,(.45,.45,.45))]); mu=hm.t.nodes.new('ShaderNodeMix'); mu.data_type='RGBA'; mu.blend_type='MULTIPLY'; mu.inputs[0].default_value=1; hm.t.links.new(base_,mu.inputs[6]); hm.t.links.new(eg,mu.inputs[7]); hm.set(Base_Color=mu.outputs[2],Roughness=.36); ha.data.materials.append(hm.m); [setattr(p,'use_smooth',True) for p in ha.data.polygons]
     w_=s.world.node_tree.nodes['Background']; w_.inputs[0].default_value=(.80,.84,.88,1); w_.inputs[1].default_value=float(E('SKY','.75')); light((-6,-5,9),(0,1,0),4.5,float(E('KEY','2300')),(1,.95,.88)); light((8,-6,2.5),(1,0,0),5,620,(.86,.92,1)); light((2,12,6),(0,2,0),5,1500,(1,.98,.95))
     bg=box(-60,26,-30,120,.1,80,None,0,'bg'); bm=Mat('bg'); bm.set(Base_Color=srgb('#cfd6da'),Roughness=1); bg.data.materials.append(bm.m)
-    a,b,l=(V('FROM','-1.2,-9.2,3.1'),V('TO','-.2,0,.40'),52) if not por else (V('FROM','-.6,-9.2,3.3'),V('TO','0,0,.70'),70); cam=camera(a,b,float(E('LENS',l)),float(E('FST','.9')),9.6); cam.data.sensor_width=36; cam.data.sensor_fit='HORIZONTAL'; cam.data.shift_x,cam.data.shift_y=V('SH','0,0')
+    a,b,l=(V('FROM','-1.2,-9.2,3.1'),V('TO','-.2,0,.40'),52) if not por else (V('FROM','-.6,-9.2,3.3'),V('TO','0,0,.70'),70); cam=camera(a,b,float(E('LENS',l)),float(E('FST','3.0')),9.9); cam.data.sensor_width=36; cam.data.sensor_fit='HORIZONTAL'; cam.data.shift_x,cam.data.shift_y=V('SH','0,0')
 os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh()
 if PIC=='micro':
     from bpy_extras.object_utils import world_to_camera_view as wv
