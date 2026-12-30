@@ -16,15 +16,17 @@ def brushed(name,c,rough,sc,ax=(1,60,60),metal=.95,bump=.25,depth=.0004):
     m=Mat(name); mp=m.t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=ax; m.t.links.new(m.c.outputs['Object'],mp.inputs[0]); n=m.noise(sc,5,.7,vec=mp.outputs[0]); m.set(Base_Color=m.ramp(n,[(.3,tuple(v*.78 for v in srgb(c))),(.7,srgb(c))]),Metallic=metal,Roughness=rough); m.bump(n,bump,depth); return m.m
 def sun(d,energy,col,soft): l=D.lights.new('sun','SUN'); l.energy=energy; l.angle=math.radians(soft); l.color=col; o=D.objects.new('sun',l); o.rotation_euler=Vector(d).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o)
 if PIC=='fin':      # metres. The blades hang down, we stand under them and look at the sawn end of the nearest
-    def outline(hw,hd,n=18):      # a long lens shape with blunt noses
-        P=[]; 
-        for k in range(n+1): t=math.pi*k/n; P.append((hw*(math.sin(t)**.42) if 0<k<n else 0.0,-hd*math.cos(t)))
-        return P+[(-x,y) for x,y in P[1:-1]][::-1]
+    def lens(hw,hd,p=.31,M=6000):      # a long lens shape with round noses, even steps along the edge so the nose is really round
+        u=-np.cos(np.linspace(0,math.pi,M)); X=hw*np.clip(1-u*u,0,1)**p; Y=hd*u; X=np.r_[X,-X[-2:0:-1]]; Y=np.r_[Y,Y[-2:0:-1]]; return X,Y
+    def outline(hw,hd,off=0.0,n=260):
+        X,Y=lens(hw,hd); X2=np.r_[X,X[0]]; Y2=np.r_[Y,Y[0]]; s=np.r_[0,np.cumsum(np.hypot(np.diff(X2),np.diff(Y2)))]; q=np.linspace(0,s[-1],n,endpoint=False); x_=np.interp(q,s,X2); y_=np.interp(q,s,Y2)
+        if off: dx=np.roll(x_,-1)-np.roll(x_,1); dy=np.roll(y_,-1)-np.roll(y_,1); L=np.hypot(dx,dy); x_=x_-dy/L*off; y_=y_+dx/L*off
+        return list(zip(x_.tolist(),y_.tolist()))
     def blade(x,y,rot,L=1.6,near=False):
-        o=outline(.030,.24); i=outline(.0265,.2365); N=len(o); v=[(a,b,0) for a,b in o]+[(a,b,0) for a,b in i]+[(a,b,L) for a,b in o]; f=[(q,(q+1)%N,(q+1)%N+2*N,q+2*N) for q in range(N)]; sk=mesh('skin',v,f); CO.append(sk); [setattr(p,'use_smooth',True) for p in sk.data.polygons]
-        c=.00035; oc=outline(.030-c,.24-c); vv=[(a,b,-.0002) for a,b in oc]+[(a,b,-.0002) for a,b in i]; rim=mesh('rim',vv,[(q,q+N,(q+1)%N+N,(q+1)%N) for q in range(N)],AL); ci=mesh('coatring',[(a,b,-.0001) for a,b in o]+[(a,b,-.0001) for a,b in oc],[(q,q+N,(q+1)%N+N,(q+1)%N) for q in range(N)]); CO.append(ci)
+        o=outline(.030,.24); i=outline(.030,.24,.0034); N=len(o); v=[(a,b,0) for a,b in o]+[(a,b,0) for a,b in i]+[(a,b,L) for a,b in o]; f=[(q,(q+1)%N,(q+1)%N+2*N,q+2*N) for q in range(N)]; sk=mesh('skin',v,f); CO.append(sk); [setattr(p,'use_smooth',True) for p in sk.data.polygons]
+        c=.00035; oc=outline(.030,.24,c); vv=[(a,b,-.0002) for a,b in oc]+[(a,b,-.0002) for a,b in i]; rim=mesh('rim',vv,[(q,q+N,(q+1)%N+N,(q+1)%N) for q in range(N)],AL); ci=mesh('coatring',[(a,b,-.0001) for a,b in o]+[(a,b,-.0001) for a,b in oc],[(q,q+N,(q+1)%N+N,(q+1)%N) for q in range(N)]); CO.append(ci)
         ins=mesh('inner',[(a,b,-.0002) for a,b in i]+[(a,b,L) for a,b in i],[(q,q+N,(q+1)%N+N,(q+1)%N) for q in range(N)],IN); [setattr(p,'use_smooth',True) for p in ins.data.polygons]; parts=[sk,rim,ci,ins]
-        for yy in(-.12,0,.12): w=.0265*(math.sin(math.acos(max(-1,min(1,-yy/.2365))))**.42); b=box(-w,yy-.0016,-.0002,2*w,.0032,L,AL,0,'web'); parts.append(b)
+        for yy in(-.12,0,.12): w=max(a for a,b in i if abs(b-yy)<.004); b=box(-w,yy-.0016,-.0002,2*w,.0032,L,AL,0,'web'); parts.append(b)
         for yy in(-.062,.062): parts.append(cyl((0,yy,.3),.0062,.6,AL,(0,0,0),40,0,'port')); t=cyl((0,yy,.0),.0036,.05,DK,(0,0,0),32,0,'bore'); t.location.z=.0247; parts.append(t)
         e=D.objects.new('b',None); bpy.context.collection.objects.link(e)
         for p in parts: p.parent=e
