@@ -67,7 +67,14 @@ if near(8,14):      # blasting: a steel room without a front, its grid floor, th
     for z in(.0,3.95): box(b0-.02,-.24,z if z else 0,b1-b0+.04,.06,.14,warn if not z else sheet,0)
     light((b0+1.4,.6,3.8),(b0+2.4,2,0),1.2,620,(1,.90,.74)); light((b1-1.4,.6,3.8),(b1-2.4,2,0),1.2,620,(1,.95,.86))
 if near(8,14):
-    ho=P('hose','#15181a',.6); tube([(b0+4.9,3.9,3.2),(b0+4.92,3.75,2.6),(b0+4.7,3.4,1.2),(b0+4.0,2.6,.25),(b0+3.0,1.9,.08),(b0+2.1,1.5,.07),(b0+1.7,1.0,.35),(b0+1.55,.75,.95),(b0+1.42,.6,1.35)],.035).data.materials.append(ho); nz=cyl((b0+1.36,.52,1.55),.030,.42,P('nz','#b58a3a',.35,.9),(math.radians(-24),math.radians(-14),0),32,.004); gt=P('grit','#4d4a47',.95,0,0,.6,90); bpy.ops.mesh.primitive_cone_add(vertices=64,radius1=.9,radius2=.12,depth=.34,location=(b1-1.3,2.4,.17)); bpy.context.object.data.materials.append(gt)
+    ho=P('hose','#15181a',.6)
+    def soft(p,n=14):
+        p=[Vector(q) for q in p]; p=[p[0]*2-p[1]]+p+[p[-1]*2-p[-2]]; o=[]
+        for i in range(1,len(p)-2):
+            a,b,c,d=p[i-1:i+3]
+            for k in range(n): t=k/n; o.append(tuple(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)))
+        return o+[tuple(p[-2])]
+    tube(soft([(b0+4.9,3.9,3.2),(b0+4.92,3.75,2.6),(b0+4.7,3.4,1.2),(b0+4.0,2.6,.25),(b0+3.0,1.9,.08),(b0+2.1,1.5,.07),(b0+1.7,1.0,.35),(b0+1.55,.75,.95),(b0+1.42,.6,1.35)]),.035).data.materials.append(ho); nz=cyl((b0+1.36,.52,1.55),.030,.42,P('nz','#b58a3a',.35,.9),(math.radians(-24),math.radians(-14),0),32,.004); gt=P('grit','#4d4a47',.95,0,0,.6,90); bpy.ops.mesh.primitive_cone_add(vertices=64,radius1=.9,radius2=.12,depth=.34,location=(b1-1.3,2.4,.17)); bpy.context.object.data.materials.append(gt)
 if near(15,28):      # the powder booth: white, bright, filters at the back, a hopper beside it
     b0,b1=16.6,25.8; box(b0,-.4,0,.12,4.4,4.05,panel,0); box(b1-.12,-.4,0,.12,4.4,4.05,panel,0); box(b0,3.9,0,b1-b0,.12,4.05,panel,0); box(b0,-.4,4.05,b1-b0,4.42,.14,panel,0); box(b0,-.4,0,b1-b0,4.3,.05,panel,0)
     fm=P('filter','#eef0ea',.9)
@@ -135,4 +142,14 @@ elif E('LAYER')=='front':
     for o in D.objects:
         if o.type in('MESH','CURVE') and o not in FR: o.visible_camera=False
 elif E('JOB'): job(XL+BAY*TW+TW/2,JM[E('JOB')]())
+if E('MASK'):      # only what is seen of the sky, white on black
+    s.cycles.use_denoising=False; s.cycles.samples=16; s.cycles.use_adaptive_sampling=False; s.render.dither_intensity=0; s.view_settings.view_transform='Raw'; s.view_settings.look='None'; s.view_settings.exposure=0; s.cycles.max_bounces=0; s.world.node_tree.nodes['Background'].inputs[1].default_value=0
+    def em(v): m=D.materials.new('k'); m.use_nodes=True; g=m.node_tree; e=g.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(v,v,v,1); g.links.new(e.outputs[0],[n for n in g.nodes if n.type=='OUTPUT_MATERIAL'][0].inputs[0]); return m
+    k0,k1=em(0),em(1)
+    for q in D.objects:
+        if q.type in('MESH','CURVE'):
+            if q.type=='CURVE' or not q.data.materials: q.data.materials.clear(); q.data.materials.append(k0)
+            for i in range(len(q.material_slots)): q.material_slots[i].material=k1 if q.name=='sky' else k0
+        if q.type=='LIGHT': q.hide_render=True
+    out+='-mask'
 refresh(); t0=time.time(); render(f"{out}-{E('LAYER') or E('ITEM') or 'bay'}{int(BAY) if BAY==int(BAY) else BAY}.png"); print('bay',BAY,'seconds',round(time.time()-t0),flush=True)

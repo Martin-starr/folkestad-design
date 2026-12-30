@@ -79,6 +79,48 @@ os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh()
 for k in E('WHAT','old').split(','):
     t=time.time()
     for q in stair: q.hide_render=(k=='gone')
+    if k=='parts':      # which step every bit of the stair belongs to (1 to 15, 16 the landing, 17 the pole), and whose shadow lies where
+        import numpy as np
+        from mathutils.bvhtree import BVHTree
+        dz,da=3.5/15,1.12*2*math.pi/15; VV=[];FF=[];II=[]
+        for q in stair:
+            dg=bpy.context.evaluated_depsgraph_get(); me=D.meshes.new_from_object(q.evaluated_get(dg)); q.modifiers.clear(); q.data=me; n=len(me.vertices); par=list(range(n))
+            def root(i):
+                while par[i]!=i: par[i]=par[par[i]]; i=par[i]
+                return i
+            for e in me.edges: par[root(e.vertices[0])]=root(e.vertices[1])
+            co=np.empty(n*3); me.vertices.foreach_get('co',co); co=co.reshape(-1,3); r_=np.array([root(i) for i in range(n)]); pid=np.zeros(n,int)
+            if q is not stair[0]: pid[:]=16
+            else:
+                for c in np.unique(r_):
+                    m=r_==c; p=co[m]; rad=np.hypot(p[:,0],p[:,1]).max(); z0,z1=p[:,2].min(),p[:,2].max(); zc=(z0+z1)/2; h=z1-z0
+                    if rad<.09 or (z1<.07): v=17
+                    elif rad<.13: v=17
+                    elif h<.08: v=round(z1/dz)
+                    elif h<1.2: v=math.floor((zc-.46+.012)/dz)
+                    else: v=None
+                    if v is not None and v>17: v=17
+                    if v is None: pid[m]=np.clip(np.floor((p[:,2]-.93)/dz+.5).astype(int),1,15)
+                    else: pid[m]=v
+            at_=me.attributes.new('pid','FLOAT','FACE'); f=np.array([pid[p_.vertices[0]] for p_ in me.polygons],dtype='f4'); at_.data.foreach_set('value',f*14/255); M=np.array(q.matrix_world); b=len(VV); VV+=[tuple(M[:3,:3]@v+M[:3,3]) for v in co]; FF+=[tuple(b+i for i in p_.vertices) for p_ in me.polygons]; II+=list(f.astype(int)); print('parts',q.name,sorted(set(f.astype(int))),flush=True)
+        s.cycles.use_denoising=False; s.cycles.samples=1; s.cycles.use_adaptive_sampling=False; s.cycles.filter_width=.01; s.render.dither_intensity=0; s.view_settings.view_transform='Raw'; s.view_settings.look='None'; s.view_settings.exposure=0; [nt.links.remove(l) for l in list([n for n in nt.nodes if n.type=='OUTPUT_WORLD'][0].inputs[0].links)]
+        def em(src): m=D.materials.new('f'); m.use_nodes=True; g=m.node_tree; e=g.nodes.new('ShaderNodeEmission'); g.links.new(e.outputs[0],[n for n in g.nodes if n.type=='OUTPUT_MATERIAL'][0].inputs[0]); [g.links.new(src(g),e.inputs[0]) if src else setattr(e.inputs[0],'default_value',(0,0,0,1))]; return m
+        def attr(g): a_=g.nodes.new('ShaderNodeAttribute'); a_.attribute_name='pid'; return a_.outputs['Fac']
+        z_,on=em(None),em(attr)
+        for q in D.objects:
+            if q.type=='MESH' and q not in stair:
+                for i in range(len(q.material_slots)): q.material_slots[i].material=z_
+            if q.type=='LIGHT': q.hide_render=True
+        paint_all(stair,on); render(f'{out}-parts.png')
+        # the shadows: from the eye to the wall, from the wall to the sun
+        tree=BVHTree.FromPolygons(VV,FF); [setattr(q,'hide_viewport',True) for q in stair]; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); w_,h_=960 if not por else 620,600 if not por else 1050; fr=[cam.matrix_world@v for v in cam.data.view_frame(scene=s)]; o_=cam.matrix_world.translation; tr,br,bl,tl=fr; L=-Vector([float(v) for v in E('SUND','-.56,.62,-.62').split(',')]).normalized(); im=np.zeros((h_,w_),'u1')
+        for j in range(h_):
+            for i in range(w_):
+                p=tl+(tr-tl)*((i+.5)/w_)+(bl-tl)*((j+.5)/h_); hit,loc,nrm,*_=s.ray_cast(dg,o_,(p-o_).normalized())
+                if hit:
+                    l_=tree.ray_cast(loc+nrm*.004,L)
+                    if l_[0] is not None: im[j,i]=II[l_[2]]*14
+        i_=D.images.new('sh',w_,h_); a_=np.ones((h_,w_,4),'f4'); a_[...,:3]=(im[::-1,:,None]/255.); i_.colorspace_settings.name='Non-Color'; i_.pixels.foreach_set(a_.ravel()); i_.filepath_raw=os.path.abspath(f'{out}-shade.png'); i_.file_format='PNG'; i_.save(); print('parts seconds',round(time.time()-t),flush=True); continue
     if k=='id':
         s.cycles.use_denoising=False; s.cycles.samples=1; s.cycles.use_adaptive_sampling=False; s.cycles.filter_width=.01; s.render.dither_intensity=0; s.view_settings.view_transform='Raw'; s.view_settings.look='None'; s.view_settings.exposure=0; nt.links.remove([n for n in nt.nodes if n.type=='OUTPUT_WORLD'][0].inputs[0].links[0])
         def flat(v): m=D.materials.new('f'); m.use_nodes=True; q=m.node_tree; e=q.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(v,v,v,1); q.links.new(e.outputs[0],[n for n in q.nodes if n.type=='OUTPUT_MATERIAL'][0].inputs[0]); return m
