@@ -16,6 +16,20 @@ def hook(x,top,k=1.0):      # a wire with a proper hook, its bowl right where th
     P=[(x,0,TOPZ+.02),(x,0,top+.21*k),(x-.012*k,0,top+.165*k),(x-.040*k,0,top+.12*k)]+[(x-.050*k*math.cos(t),0,top+.055*k-.055*k*math.sin(t)) for t in np.linspace(-.25,math.pi+.15,22)]+[(x+.062*k,0,top+.095*k)]; J.append(([tube(P,.0095*k)],None))
 def hang(x,w,top=3.86,wire=True):
     for q in(-w/2,w/2): hook(x+q,top)
+def hangon(objs,*xs):      # an eye is welded on top of the thing, and the hook goes through the eye
+    from mathutils.bvhtree import BVHTree
+    refresh(); dg=bpy.context.evaluated_depsgraph_get(); V=[];F=[]
+    for q in objs:
+        e=q.evaluated_get(dg); me=e.to_mesh(); k=len(V); V+=[tuple(q.matrix_world@v.co) for v in me.vertices]; F+=[tuple(k+i for i in p.vertices) for p in me.polygons]; e.to_mesh_clear()
+    T=BVHTree.FromPolygons(V,F); out=[]
+    for x in xs:
+        best=None
+        for y in np.linspace(-.5,.5,41):
+            h=T.ray_cast(Vector((x,float(y),9)),Vector((0,0,-1)))
+            if h[0] is not None and (best is None or h[0].z>best.z+.004): best=h[0]
+        if best is None: print('nothing to hang on at',x); continue
+        R0,rt=.034,.0085; c=best.z-.007+R0; e=tube([(x,best.y+R0*math.cos(a),c+R0*math.sin(a)) for a in np.linspace(0,2*math.pi,40)],rt); out.append(e); hook(x,best.z+.044)
+    return out
 def rodp(a,b,r,seg=20): a,b=Vector(a),Vector(b); d=b-a; o=cyl((0,0,0),r,d.length,None,(0,0,0),seg,0,'r'); o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); o.location=(a+b)/2; return o
 # 1 a bike frame
 def bike():
@@ -85,7 +99,7 @@ def dog():      # cut out of 10 mm plate, the way garden dogs are
     def plate(P,y,t,nm):
         n=len(P); V=[(p.x,y,p.y) for p in P]+[(p.x,y+t,p.y) for p in P]; o=mesh(nm,V,[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]); bv=o.modifiers.new('b','BEVEL'); bv.width=.004; bv.segments=2; bv.limit_method='ANGLE'; return o
     body=plate(spline(B),-.009,.018,'dog'); ear=plate(spline([(-.60,.775),(-.52,.765),(-.455,.665),(-.435,.535),(-.485,.445),(-.555,.470),(-.600,.575),(-.625,.695)]),-.040,.014,'ear'); eye=cyl((-.735,-.012,.690),.021,.012,None,(math.pi/2,0,0),28,0,'eye'); refresh(); return [body,ear],[eye]
-def wing(L=3.1):      # an outer wing panel: ribs, a line of rivets on each, the gap round the aileron
+def wing(L=4.3):      # an outer wing panel: ribs, a line of rivets on each, the gap round the aileron
     n,m=90,64; V=[];F=[]
     prof=[(1-math.cos(t))/2 for t in np.linspace(0,math.pi,m//2+1)]; th=lambda q:.60*(.2969*math.sqrt(q)-.126*q-.3516*q*q+.2843*q**3-.1036*q**4)*1.05
     for i in range(n+1):
@@ -120,33 +134,70 @@ def wrapmat():
     sp=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(m.c.outputs['Object'],sp.inputs[0]); k=0.0      # brown tape, four times round
     for nx,nz,d_ in TAPE: k=m.math('MAXIMUM',k,m.math('LESS_THAN',m.math('ABSOLUTE',m.math('SUBTRACT',m.math('ADD',m.math('MULTIPLY',sp.outputs[0],nx),m.math('MULTIPLY',sp.outputs[2],nz)),d_)),.034))
     tp=t.nodes.new('ShaderNodeBsdfPrincipled'); tp.inputs['Base Color'].default_value=(*srgb('#b98a52'),1); tp.inputs['Roughness'].default_value=.22; c_=t.nodes.new('ShaderNodeMixShader'); t.links.new(k,c_.inputs[0]); t.links.new(b.outputs[0],c_.inputs[1]); t.links.new(tp.outputs[0],c_.inputs[2]); t.links.new(c_.outputs[0],[q for q in t.nodes if q.type=='OUTPUT_MATERIAL'][0].inputs[0]); return m.m
-ITEM=E('ITEM'); DARK=[]; WR=None; UNI=E('UNI','#dc3f88')
+def glyph(ch,depth,off=0,y=0,bev=.010):      # one letter or shape out of a real typeface, standing up, facing us
+    c=D.curves.new('g','FONT'); c.font=D.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sofia900.ttf')); c.body=ch; c.size=1.9; c.extrude=depth/2; c.bevel_depth=bev; c.bevel_resolution=3; c.offset=off; c.resolution_u=24; o=D.objects.new('g',c); bpy.context.collection.objects.link(o); o.rotation_euler=(math.pi/2,0,0); o.location=(0,y,0); refresh(); dg=bpy.context.evaluated_depsgraph_get(); me=D.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); q=D.objects.new('gl',me); bpy.context.collection.objects.link(q); D.objects.remove(o,do_unlink=True); return q
+def outline(ch,h=1.9,inset=0):      # the letter's own outline, and the same drawn a little further in
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    from shapely.geometry import Polygon
+    f=TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sofia900.ttf')); gs=f.getGlyphSet(); pn=DecomposingRecordingPen(gs); gs[f.getBestCmap()[ord(ch)]].draw(pn); P=[]
+    for op,a in pn.value:
+        if op in('moveTo','lineTo'): P.append(a[0])
+        elif op=='qCurveTo':
+            q=list(a); s0=P[-1]
+            for i in range(len(q)-1):
+                c=q[i]; e=q[i+1] if i==len(q)-2 else ((q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2)
+                for k in range(1,15): t=k/14; P.append(tuple((1-t)**2*s0[j]+2*t*(1-t)*c[j]+t*t*e[j] for j in(0,1)))
+                s0=e
+        elif op=='closePath': break
+    g=Polygon(P).buffer(0); a,b,c,d=g.bounds; k=h/(d-b); g=Polygon([((x_-a)*k,(z_-b)*k) for x_,z_ in g.exterior.coords]); g=g.buffer(-inset,join_style=2,mitre_limit=3) if inset else g; Q=list(g.simplify(.0006).exterior.coords)[:-1]; return Q
+def flat(P,y,t,nm,bev=.012):      # a shape cut out of thick plate
+    n=len(P); V=[(a,y,b) for a,b in P]+[(a,y+t,b) for a,b in P]; o=mesh(nm,V,[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]); [setattr(q,'use_smooth',True) for q in o.data.polygons]; o.data.set_sharp_from_angle(angle=math.radians(32)); bv=o.modifiers.new('b','BEVEL'); bv.width=bev; bv.segments=3; bv.limit_method='ANGLE'; bv.angle_limit=math.radians(40); return o
+def theatre():      # an H the way theatres had them: a deep tray with a row of bulbs in it
+    h,w,st,d,t=1.9,1.56,.46,.20,.014; a,b=w/2,w/2-st; c0,c1=h/2-st/2,h/2+st/2; P=[(-a,0),(-b,0),(-b,c0),(b,c0),(b,0),(a,0),(a,h),(b,h),(b,c1),(-b,c1),(-b,h),(-a,h)]; n=len(P); rim=[]
+    back=flat(P,d-.012,.012,'back',.002)
+    for i in range(n): (x0,z0),(x1,z1)=P[i],P[(i+1)%n]; X0,X1=sorted((x0,x1)); Z0,Z1=sorted((z0,z1)); rim.append(box(X0-t/2,0,Z0-t/2,X1-X0+t,d,Z1-Z0+t,None,.003,'rim'))
+    B=[];C=[]; m=(a+b)/2
+    pts=[(s_*m,.17+i*.195) for s_ in(-1,1) for i in range(9)]+[(k*.195-.195,h/2) for k in range(3)]
+    for x_,z_ in pts:
+        g=ball((x_,.070,z_),.052); B.append(g); C.append(cyl((x_,.15,z_),.030,.09,None,(math.pi/2,0,0),24,.004))
+    refresh(); return back,rim,B,C
+def ball(c,r):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=20,radius=r,location=c); o=bpy.context.object; [setattr(p,'use_smooth',True) for p in o.data.polygons]; return o
+ARROW=[(-1.10,.36),(.18,.36),(.18,.02),(1.10,.62),(.18,1.22),(.18,.88),(-1.10,.88)]; ARROWI=[(-1.02,.44),(.26,.44),(.26,.168),(.953,.62),(.26,1.072),(.26,.80),(-1.02,.80)]
+ITEM=E('ITEM'); DARK=[]; WR=None; BULB=[]; IN=[]; UNI=E('UNI','#dc3f88')
 X=lambda x:x      # x along the line, first out is at the right
-def horse(x_,h_=2.52,top=3.47):
-    h=unicorn(); a,b=bounds([h]); hz=[horn((-.0445,-.0115,.1985),(-.0865,-.0160,.2415),r=.0044)]; o=norm([h]+hz,h_,x_,float(E('HR','180')),top); J.append((o,UNI)); hook(x_+.09,top-.27); hook(x_-.60,top-1.50); return o
+def horse(x_,h_=2.52,top=3.40):
+    h=unicorn(); a,b=bounds([h]); hz=[horn((-.0445,-.0115,.1985),(-.0865,-.0160,.2415),r=.0044)]; o=norm([h]+hz,h_,x_,float(E('HR','180')),top); J.append((o+hangon(o,x_+.09,x_-.60),UNI)); return o
 if ITEM:      # one thing alone on its hook, for the list
-    PART=ITEM; Z={'unicorn':(3.3,4.4),'slide':(4.0,4.3),'wing':(3.7,2.6),'beam':(8.8,2.4),'dog':(2.9,2.6),'hook':(1.4,1.8)}[ITEM]; TW=Z[0]; HT=Z[1]; W=1500; H=round(W*HT/TW); s.render.resolution_x=int(W*S); s.render.resolution_y=int(H*S); xm=TW/2
+    PART=ITEM; Z={'unicorn':(3.3,4.4),'slide':(4.0,4.3),'wing':(5.0,2.6),'beam':(8.8,2.4),'dog':(2.9,2.6),'hook':(1.4,1.8),'aitch':(3.3,3.3),'gee':(3.3,3.3),'arrow':(3.0,2.6)}[ITEM]; TW=Z[0]; HT=Z[1]; W=1500; H=round(W*HT/TW); s.render.resolution_x=int(W*S); s.render.resolution_y=int(H*S); xm=TW/2
     if ITEM=='unicorn': horse(xm)
-    if ITEM=='slide': J.append((norm(slide(),2.55,xm,20),'#c1121c')); hook(xm,3.86); hook(xm+.87,3.72)
-    if ITEM=='wing': w_,dk_=wing(); J.append((norm(w_+dk_,1.02,xm,0,3.4),'#c1121c')); DARK+=dk_; hang(xm-.15,2.1,3.40)
-    if ITEM=='beam': J.append((norm(beam(),.72,xm,0,3.4),'#2a78b8')); hang(xm,5.2,3.40)
-    if ITEM=='dog': d_,ey=dog(); J.append((norm(d_+ey,1.16,xm,0,3.4),'#f3a505')); DARK+=ey; hook(xm+.22,3.02); hook(xm-.62,3.34)
+    if ITEM=='slide': q_=norm(slide(),2.55,xm,20); J.append((q_+hangon(q_,xm,xm+.87),'#c1121c'))
+    if ITEM=='wing': w_,dk_=wing(); q_=norm(w_+dk_,1.02,xm,0,3.4); J.append((q_+hangon(w_,xm-1.35,xm+1.0),'#c1121c')); DARK+=dk_
+    if ITEM=='beam': q_=norm(beam(),.72,xm,0,3.4); J.append((q_+hangon(q_,xm-2.6,xm+2.6),'#2a78b8'))
+    if ITEM=='dog': d_,ey=dog(); q_=norm(d_+ey,1.16,xm,0,3.4); J.append((q_+hangon(d_,xm+.42,xm-.60),'#f3a505')); DARK+=ey
     if ITEM=='hook': hook(xm,3.3,2.2)
+    if ITEM=='aitch':
+        bk,rm_,BULB,sk=theatre(); norm([bk]+rm_+BULB+sk,1.92,xm,float(E('TR','-14')),3.38); J+=[(rm_+hangon(rm_,xm-.53,xm+.53),'#b3121d'),([bk]+sk,'#efe6d2')]
+    if ITEM=='gee': g0,g1=flat(outline('G'),-.10,.20,'gb',.014),flat(outline('G',inset=.058),-.115,.03,'gi',.004); norm([g0,g1],1.98,xm,float(E('TR','-14')),3.38); J+=[([g0]+hangon([g0],xm+.02),'#0b5a3a'),([g1],'#fff4dc')]
+    if ITEM=='arrow': g0,g1=flat(ARROW,-.06,.16,'a0'),flat(ARROWI,-.085,.03,'a1',.004); norm([g0,g1],1.26,xm,float(E('TR','-12')),3.32); J+=[([g0]+hangon([g0],xm-.92,xm-.10),'#1d6fb8'),([g1],'#fff4dc')]
 elif PART==0:
-    for i in range(3): J.append((norm(bollard(),1.12,3.9+i*.52,0,3.4),'#0e0e10' if i!=1 else '#f3a505')); hang(3.9+i*.52,.0,3.4)
-    d_,ey=dog(); J.append((norm(d_+ey,1.10,7.35,0,3.42),'#f3a505')); DARK+=ey; hook(7.56,3.06); hook(6.76,3.36)
+    for i in range(3): q_=norm(bollard(),1.12,3.9+i*.52,0,3.36); J.append((q_+hangon(q_,3.9+i*.52),'#0e0e10' if i!=1 else '#f3a505'))
+    d_,ey=dog(); q_=norm(d_+ey,1.10,7.35,0,3.38); J.append((q_+hangon(d_,7.75,6.78),'#f3a505')); DARK+=ey
     U=horse(11.1)
     if STATE=='wrap': refresh(); WR=wrap(U)
 else:
-    o=-14; w_,dk_=wing(); J.append((norm(w_+dk_,1.02,16.05+o,0,3.42),'#c1121c')); DARK+=dk_; hang(15.9+o,2.1,3.42)
-    J.append((norm(radiator(),1.0,19.0+o,0,3.45),'#383e42')); hang(19.0+o,.5,3.45); J.append((norm(radiator(7),1.0,20.0+o,0,3.45),'#383e42')); hang(20.0+o,.3,3.45); J.append((norm(slide(),2.55,23.2+o,20),'#2a78b8')); hook(23.2+o,3.86); hook(24.07+o,3.72)
-def coat(c,r=.24): m=Mat('coat'); m.set(Base_Color=srgb(c),Roughness=r); m.bump(m.noise(120,2,.4),.05,.003); return m.m
+    o=-14; w_,dk_=wing(); q_=norm(w_+dk_,1.02,16.42+o,0,3.38); J.append((q_+hangon(w_,15.1+o,17.4+o),'#c1121c')); DARK+=dk_
+    q_=norm(radiator(),1.0,19.55+o,0,3.40); J.append((q_+hangon(q_,19.30+o,19.80+o),'#383e42')); q_=norm(radiator(7),1.0,20.55+o,0,3.40); J.append((q_+hangon(q_,20.40+o,20.70+o),'#383e42')); q_=norm(slide(),2.55,23.2+o,20,3.80); J.append((q_+hangon(q_,23.2+o,24.07+o),'#2a78b8'))
+def coat(c,r=.24): m=Mat('coat'); m.set(Base_Color=srgb(c),Roughness=r); m.bump(m.math('ADD',m.math('MULTIPLY',m.noise(34,3,.5),.75),m.math('MULTIPLY',m.noise(210,2,.5),.25)),.16,.0045); return m.m
 hk=Mat('hook'); hk.set(Base_Color=srgb('#50585a'),Metallic=.9,Roughness=.4)
 rm=Mat('old'); a_,b_=Scan(rm,tex('rusty_metal_04',RES),1.0),Scan(rm,tex('rusty_metal_05',RES),.9); f=rm.ramp(rm.noise(.9,3,.5),[(.38,(0,0,0)),(.6,(1,1,1))]); rm.set(Base_Color=rm.mix(f,a_.map('Color',True),b_.map('Color',True)),Roughness=a_.map('Roughness')); rm.bump(a_.map('Displacement'),.9,.004)
 sm=Mat('steel'); sm.set(Base_Color=sm.ramp(sm.noise(1.6,4,.5),[(.3,srgb('#9da2a3')),(.7,srgb('#c3c7c7'))]),Metallic=.85,Roughness=.58); sm.bump(sm.noise(260,4,.75),.4,.002)
 dm=Mat('gap'); dm.set(Base_Color=(.01,.01,.012),Roughness=.8)
 for obs,c in J: paint_all(obs,hk.m if c is None else {'old':rm.m,'steel':sm.m}.get(STATE) or coat(c))
 if DARK: paint_all(DARK,dm.m)
+if BULB:
+    em=Mat('bulb'); em.set(Base_Color=(1,.86,.62),Roughness=.2,Emission_Color=(1,.60,.24),Emission_Strength=float(E('GLOW','9'))); paint_all(BULB,em.m)
 if WR:
     a,b=bounds([WR]); cx,cz_=(a.x+b.x)/2,(a.z+b.z)/2; TAPE=[(1,.35,cx+.35*cz_-.34),(1,-.55,cx-.55*cz_+.30),(.25,1,.25*cx+cz_+.10),(.3,1,.3*cx+cz_-.62)]; paint_all([WR],wrapmat()); s.cycles.transparent_max_bounces=24
 bg=s.world.node_tree.nodes['Background']; Xm=TW/2

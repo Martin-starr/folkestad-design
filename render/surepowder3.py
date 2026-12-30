@@ -51,12 +51,15 @@ def cone(u,v):      # bent over a cone, the coat on the outside where it has to 
 def dent(u,v):      # it rests on the bump under it and on its far edge
     d=math.hypot(u,v+.05); r=.155; h=.062; return (u,v,(.75-v)*.0775-h*(math.exp(-(d/r)**2*1.9))+.008*math.exp(-((d-.26)/.08)**2))
 L=[('cut',-3.02,.10,5),('bend',-1.50,-.06,-9),('hit',.02,.14,3),('drill',1.55,-.12,-6),('scratch',3.06,.12,4)] if not por else [('cut',-.76,2.10,5),('hit',.76,2.20,-4),('bend',-.74,.02,-6),('drill',.78,.12,5),('scratch',-.70,-1.96,-5)]
+ONE=E('CLOSE')      # one panel by itself, near, on a dark bench
+if ONE: L=[(ONE,0,0,dict(cut=-13,bend=24,hit=12,drill=-11,scratch=15)[ONE])]
 P={k:(x,y,r) for k,x,y,r in L}
+for k in('cut','bend','hit','drill','scratch'): P.setdefault(k,(99,99,0))
 for k,x,y,r in L: panel(k,x,y,r,.006 if k!='hit' else .004,dict(bend=cone,hit=dent).get(k),hole=.10 if k=='drill' else None)
-bench=Mat('bench'); n=bench.noise(1.1,4,.5); n2=bench.noise(70,4,.7); bench.set(Base_Color=bench.ramp(bench.math('ADD',bench.math('MULTIPLY',n,.7),bench.math('MULTIPLY',n2,.3)),[(.3,srgb(E('B1','#d3d7d8'))),(.7,srgb(E('B2','#e3e6e6')))]),Roughness=.62); bench.bump(n2,.10,.004); box(-30,-30,-1,60,60,1,bench.m,0,'bench')
+bench=Mat('bench'); n=bench.noise(1.1,4,.5); n2=bench.noise(70,4,.7); bench.set(Base_Color=bench.ramp(bench.math('ADD',bench.math('MULTIPLY',n,.7),bench.math('MULTIPLY',n2,.3)),[(.3,srgb(E('B1','#d3d7d8'))),(.7,srgb(E('B2','#e3e6e6')))] if not E('CLOSE') else [(.3,srgb('#26292b')),(.7,srgb('#31353a'))]),Roughness=.62); bench.bump(n2,.10,.004); box(-30,-30,-1,60,60,1,bench.m,0,'bench')
 st=Mat('ball'); st.set(Base_Color=srgb('#c9ced0'),Metallic=1.0,Roughness=.10); st.bump(st.noise(40,3,.6),.02,.002)
 def ball(x,y,r): bpy.ops.mesh.primitive_uv_sphere_add(segments=128,ring_count=64,radius=r,location=(x,y,r)); o=bpy.context.object; o.data.materials.append(st.m); [setattr(p,'use_smooth',True) for p in o.data.polygons]
-hx,hy,hr=P['hit']; ball(hx+(.72 if not por else -.74),hy-(.66 if not por else .70),.13)
+hx,hy,hr=P['hit']; ball(hx+(.72 if not por else -.74),hy-(.66 if not por else .70),.13) if not ONE else (ball(-.12,-.60,.13) if ONE=='hit' else None)
 def curl(x,y,a,turns,r0,mat,rs=R):      # a chip from the drill: a thin ribbon wound into a spiral
     n=int(turns*40); v=[];f=[]; w=.040; ph=rs.uniform(0,6.28)
     for i in range(n+1):
@@ -77,9 +80,11 @@ if float(E('WIN','24')):
     a=D.lights.new('win','AREA'); a.shape='RECTANGLE'; a.size=float(E('WW','17')); a.size_y=float(E('WH','1.0')); a.energy=float(E('WIN','24'))*16; a.color=(1,.98,.95); wo=D.objects.new('win',a); wo.location=(float(E('WX','0')),float(E('WY','8.4')),float(E('WZ','9.5'))); wo.rotation_euler=(Vector((float(E('WX','0'))*.3,0,0))-wo.location).to_track_quat('-Z','Y').to_euler(); wo.rotation_euler.rotate_axis('Z',math.radians(float(E('WR','7')))); bpy.context.collection.objects.link(wo)
     co_=D.collections.new('lit'); [co_.objects.link(o) for o,_ in CO]; wo.light_linking.receiver_collection=co_
 el=math.radians(float(E('EL','58' if not por else '66'))); d=16; ty=float(E('TY','.62' if not por else '.46')); cam=camera((0,ty-d*math.cos(el),d*math.sin(el)),(0,ty,0),float(E('LENS','67' if not por else '69')),float(E('FST','5.6')),d); cam.data.sensor_width=36; cam.data.sensor_fit='VERTICAL' if por else 'HORIZONTAL'
+if ONE:
+    el=math.radians(float(E('EL','46'))); d=9.0; vw=float(E('VW','2.70' if not por else '1.62')); tx,ty=(-.56,.02) if not por else (.0,.42); cam.location=(tx,ty-d*math.cos(el),d*math.sin(el)); cam.rotation_euler=(Vector((tx,ty,0))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.sensor_fit='HORIZONTAL'; cam.data.lens=36*d/vw; cam.data.dof.use_dof=True; cam.data.dof.focus_distance=d; cam.data.dof.aperture_fstop=float(E('FST','2.2'))
 os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh()
 from bpy_extras.object_utils import world_to_camera_view as wv
-print('MARK',json.dumps({k:[round(c,4) for c in wv(s,cam,Vector((x,y-.98,0)))[:2]] for k,x,y,r in L}))
+print('MARK',json.dumps({k:[round(c,4) for c in wv(s,cam,Vector((x,y-.98,0)))[:2]] for k,x,y,r in L})) if not ONE else None
 MW={k:coat(.86,k) for k,*_ in L}; MK={k:coat(0.0,k) for k,*_ in L}
 for k in E('WHAT','white').split(','):
     t0=time.time(); M=MW if k=='white' else MK

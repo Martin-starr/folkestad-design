@@ -36,23 +36,30 @@ def stone(d):
 def concrete(d):
     m=M2('conc'); A=m.math; sc=.55; c=m.hsv(m.pic('concrete_slab_wall','Color',sc,colour=True),.5,.5,1.35); h=m.pic('concrete_slab_wall','Displacement',sc); n1,n2,n3=m.noise(1.9,7,.70),m.noise(8,7,.74),m.noise(46,5,.72); hh=h
     if d:
-        f=A('ADD',A('MULTIPLY',n1,.50),A('ADD',A('MULTIPLY',n2,.34),A('MULTIPLY',n3,.16))); k=bw(m,.470,.478,f); vo=m.t.nodes.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=11; m.t.links.new(m.c.outputs['Object'],vo.inputs['Vector']); cr=m.ramp(vo.outputs[0],[(.004,(1,1,1)),(.016,(0,0,0))]); pt=m.mix(n1,srgb('#2f7a72'),srgb('#4fa196')); pt=m.mix(A('MULTIPLY',cr,.7),pt,srgb('#1d3f3c')); pt=m.mix(A('MULTIPLY',bw(m,.55,.7,n2),.30),pt,srgb('#cfc9b4')); c=m.mul(.5,c,(.72,.69,.64)); c=m.mix(k,c,pt); hh=A('ADD',A('MULTIPLY',h,.5),A('SUBTRACT',A('MULTIPLY',k,.9),A('MULTIPLY',A('MULTIPLY',cr,k),.6)))
+        f=A('ADD',A('MULTIPLY',n1,.50),A('ADD',A('MULTIPLY',n2,.34),A('MULTIPLY',n3,.16))); k=bw(m,.470,.478,f); vo=m.t.nodes.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=11; m.t.links.new(m.c.outputs['Object'],vo.inputs['Vector']); di=m.t.nodes.new('ShaderNodeVectorMath'); di.operation='ADD'; ds_=m.t.nodes.new('ShaderNodeVectorMath'); ds_.operation='SCALE'; ds_.inputs['Scale'].default_value=.16; ncol=m.t.nodes.new('ShaderNodeTexNoise'); ncol.inputs['Scale'].default_value=9; ncol.inputs['Detail'].default_value=7; m.t.links.new(m.c.outputs['Object'],ncol.inputs['Vector']); m.t.links.new(ncol.outputs['Color'],ds_.inputs[0]); m.t.links.new(m.c.outputs['Object'],di.inputs[0]); m.t.links.new(ds_.outputs[0],di.inputs[1]); m.t.links.new(di.outputs[0],vo.inputs['Vector']); near=A('SUBTRACT',1.0,bw(m,.485,.560,f)); cr=A('MULTIPLY',m.ramp(vo.outputs[0],[(.002,(1,1,1)),(.012,(0,0,0))]),near); lip=A('MULTIPLY',A('SUBTRACT',1.0,bw(m,.478,.492,f)),k); under=A('MULTIPLY',bw(m,.440,.446,A('ADD',A('MULTIPLY',n1,.50),A('ADD',A('MULTIPLY',n2,.26),A('MULTIPLY',n3,.24)))),A('SUBTRACT',1.0,k)); pt=m.mix(n1,srgb('#2f7a72'),srgb('#4fa196')); pt=m.mix(A('MULTIPLY',cr,.7),pt,srgb('#1d3f3c')); pt=m.mix(A('MULTIPLY',bw(m,.55,.7,n2),.30),pt,srgb('#cfc9b4')); c=m.mul(.5,c,(.72,.69,.64)); c=m.mix(A('MULTIPLY',under,.85),c,srgb('#d8cfb4')); pt=m.mix(A('MULTIPLY',lip,.55),pt,srgb('#9fd0c6')); c=m.mix(k,c,pt); hh=A('ADD',A('ADD',A('MULTIPLY',h,.5),A('MULTIPLY',under,.35)),A('ADD',A('SUBTRACT',A('MULTIPLY',k,.9),A('MULTIPLY',A('MULTIPLY',cr,k),.6)),A('MULTIPLY',lip,.9)))
     m.set(Base_Color=c,Roughness=.86); m.bump(hh,1.0,.012); return m.m
 import random as _r
 R=_r.Random(5); PL=[]; extra=[]
 for i in range(N):
     x,z=org(i); o=box(-PW/2,0,-PH/2,PW,.12,PH,None,.004,'plate'); o.location=(x,0,z); PL.append(o)
 def shells(i,n):      # barnacles and a few mussels, thicker towards the bottom
-    x,z=org(i); V=[];F=[]
+    x,z=org(i); V=[];F=[];CI=[]
     for _ in range(n):
         cx=R.uniform(-PW/2+.02,PW/2-.02); cz=-PH/2+PH*(R.random()**1.55 if not por else R.random()); 
         if math.sin(cx*5+1)+math.sin(cz*4.3)+R.uniform(-1.4,1.4)<0: continue
-        r=R.uniform(.006,.019); hgt=r*R.uniform(.7,1.05); k=len(V); m=9; a0=R.uniform(0,6)
-        for rr,dy in((1,0),(.72,.55),(.44,1.0),(.34,.62)): V+=[(cx+r*rr*math.cos(a0+q/m*6.283)*(1+.12*math.sin(q*3.1+a0)),-hgt*dy,cz+r*rr*math.sin(a0+q/m*6.283)*(1+.12*math.cos(q*2.3+a0))) for q in range(m)]
-        for l in range(3): F+=[(k+l*m+q,k+l*m+(q+1)%m,k+(l+1)*m+(q+1)%m,k+(l+1)*m+q) for q in range(m)]
-        F.append(tuple(k+3*m+q for q in range(m)))
-    m=Mat('shell'); n1=m.noise(60,4,.7); m.set(Base_Color=m.mix(n1,srgb('#8f8b7c'),srgb('#e4e0d2')),Roughness=.8); o=mesh('shells',V,F,m.m); o.location=(x,-.001,z); extra.append(o)
-shells(1,2600)
+        r=min(.030,.0052*math.exp(abs(R.gauss(0,.72)))+.0015); hgt=r*R.uniform(.45,.95); k=len(V); m=24; a0=R.uniform(0,6); ov=R.uniform(.74,1.0); sk_=R.uniform(-.16,.16); el=R.uniform(0,3.1)
+        for rr,dy,rg in((1.06,0,.075),(.86,.34,.065),(.66,.72,.05),(.47,.98,.035),(.42,1.0,.03),(.33,.72,.02),(.12,.50,.0)):      # a little volcano of six plates, open at the top
+            for q in range(m): a_=a0+q/m*6.283; w_=1+rg*math.cos(6*(a_-a0))+rg*.5*math.sin(a_*2+a0); u_,v_=r*rr*w_*math.cos(a_),r*rr*w_*math.sin(a_)*ov; V.append((cx+u_*math.cos(el)-v_*math.sin(el)+sk_*hgt*dy,-hgt*dy,cz+u_*math.sin(el)+v_*math.cos(el)))
+        for l in range(6): F+=[(k+l*m+q,k+l*m+(q+1)%m,k+(l+1)*m+(q+1)%m,k+(l+1)*m+q) for q in range(m)]; CI.extend([1 if l>=4 else 0]*m)
+        F.append(tuple(k+6*m+q for q in range(m))); CI.append(1)
+    m=Mat('shell'); n1=m.noise(60,4,.7); n0=m.noise(5,4,.6); m.set(Base_Color=m.mix(m.math('ADD',m.math('MULTIPLY',n1,.55),m.math('MULTIPLY',n0,.45)),srgb('#6f6c5c'),srgb('#e9e5d8')),Roughness=.85); m.bump(m.noise(320,3,.6),.35,.003); o=mesh('shells',V,F,m.m); mo_=Mat('mouth'); mo_.set(Base_Color=srgb('#22221c'),Roughness=.8); o.data.materials.append(mo_.m); o.data.polygons.foreach_set('material_index',CI); [setattr(p_,'use_smooth',True) for p_ in o.data.polygons]; o.location=(x,-.001,z); extra.append(o)
+shells(1,4200)
+def weld(i):      # two plates of the hull meet here
+    from objects import tube
+    x,z=org(i); q1=tube([(-PW/2+j*PW/160,-.001-.0035*abs(math.sin(j*1.35)),PH*.16+.002*math.sin(j*.7)) for j in range(161)],.0085); q2=tube([(PW*.16+.002*math.sin(j*.7),-.001-.0035*abs(math.sin(j*1.35)),PH*.16+j*(PH*.34)/120) for j in range(121)],.0085)
+    for q in(q1,q2): q.location=(x,0,z)
+    return [q1,q2]
+WD=weld(1)
 def rivets(i):
     x,z=org(i); V=[];F=[]; rows=[-PH*.17,-PH*.17-.16] if not por else [-.10,-.26]
     for rz in rows:
@@ -74,6 +81,6 @@ os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh(); MK=[steel,hul
 if E('BORDER'): b_=[float(v) for v in E('BORDER').split(',')]; s.render.use_border=True; s.render.use_crop_to_border=True; s.render.border_min_x,s.render.border_min_y,s.render.border_max_x,s.render.border_max_y=b_
 for k in E('WHAT','dirty').split(','):
     t0=time.time(); d=k=='dirty'; ms=[f(d) for f in MK]
-    for o,m in list(zip(PL,ms))+[(q,ms[0]) for q in RV]: o.data.materials.clear(); o.data.materials.append(m)
+    for o,m in list(zip(PL,ms))+[(q,ms[0]) for q in RV]+[(q,ms[1]) for q in WD]: o.data.materials.clear(); o.data.materials.append(m)
     for o in extra: o.hide_render=not d
     render(f'{out}-{k}.png'); print(k,'seconds',round(time.time()-t0),flush=True)

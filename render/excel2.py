@@ -14,7 +14,9 @@ if PIC in('one','many'):
     for c in C: m=Mat('c'); m.set(Base_Color=srgb(c),Roughness=.30); m.bump(m.noise(140,2,.4),.05,.002); ms.append(m.m)
     hero_=None
     if E('HM') in('white','black'): m=Mat('h'); v=.88 if E('HM')=='white' else 0.0; m.set(Base_Color=(v,v,v),Roughness=.30); m.bump(m.noise(140,2,.4),.05,.002); hero_=m.m
-    if E('HM')=='old': m=Mat('h'); q=Scan(m,tex('rusty_metal_05',RES),1.4); m.set(Base_Color=q.map('Color',True),Roughness=q.map('Roughness')); m.bump(q.map('Displacement'),.9,.004); hero_=m.m
+    if E('HM')=='old':
+        m=Mat('h'); q=Scan(m,tex('rusty_metal_04',RES),1.4); M_=m.math; g_=m.t.nodes.new('ShaderNodeNewGeometry'); nn=M_('ADD',M_('MULTIPLY',m.noise(12,8,.70),.70),M_('MULTIPLY',m.noise(2.2,4,.6),.30)); qq=M_('SUBTRACT',nn,M_('MULTIPLY',M_('SUBTRACT',g_.outputs['Pointiness'],.5),.75)); kp=.500; k_=m.ramp(qq,[(kp-.006,(0,0,0)),(kp+.006,(1,1,1))]); hl=m.ramp(qq,[(kp,(1,1,1)),(kp+.05,(0,0,0))])      # flakes of old green paint, rust where it let go
+        pc=m.mix(m.noise(3.2,5,.6),srgb('#7f9d80'),tuple(v*.72 for v in srgb('#7f9d80'))); pc=m.mix(M_('MULTIPLY',hl,.42),pc,srgb('#8a5a3a')); m.set(Base_Color=m.mix(k_,q.map('Color',True),pc),Roughness=m.mix(k_,q.map('Roughness'),(.46,.46,.46))); m.bump(k_,.8,.0016); hero_=m.m
     r=random.Random(int(E('SEED','8'))); nx,ny=(15,13) if not por else (9,19); dx,dy=.80,.86; hero=(nx//2,ny//2); last={}
     for j in range(ny):
         for i in range(nx):
@@ -31,8 +33,8 @@ else:
     m=Mat('bar'); q=Scan(m,tex('rusty_metal_04',RES),7.0); q2=Scan(m,tex('rusty_metal_05',RES),9.0); sx=m.t.nodes.new('ShaderNodeSeparateXYZ'); m.t.links.new(m.c.outputs['Object'],sx.inputs[0]); n1=m.noise(55,4,.6); n2=m.noise(260,4,.7); pos=m.math('ADD',sx.outputs[0],m.math('ADD',m.math('MULTIPLY',m.math('SUBTRACT',n1,.5),.030),m.math('MULTIPLY',m.math('SUBTRACT',n2,.5),.012)))
     cuts=[float(v) for v in E('CUTS','-.052,.0,.052' if not por else '-.066,.004,.070').split(',')]
     def st(a_,w): r=m.t.nodes.new('ShaderNodeMapRange'); r.interpolation_type='SMOOTHSTEP'; m.t.links.new(pos,r.inputs['Value']); r.inputs['From Min'].default_value=a_-w; r.inputs['From Max'].default_value=a_+w; return r.outputs[0]
-    f1,f2,f3=st(cuts[0],.0009),st(cuts[1],.0035),st(cuts[2],.0030); BL=E('COL','#17503c'); rust=m.mix(.35,q.map('Color',True),q2.map('Color',True)); g=m.noise(2600,3,.8); g2=m.noise(900,4,.7); sc=m.ramp(m.math('ADD',m.math('MULTIPLY',g,.6),m.math('MULTIPLY',g2,.4)),[(.36,srgb('#8d9294')),(.52,srgb('#b2b6b7')),(.66,srgb('#d2d5d5'))]); pc=m.mix(m.ramp(g,[(.40,(0,0,0)),(.64,(1,1,1))]),srgb('#7fae98'),srgb('#94bfab'))
-    c=m.mix(f1,rust,sc); c=m.mix(f2,c,pc); c=m.mix(f3,c,srgb(BL)); mf=photo.mixf; m.set(Base_Color=c,Roughness=mf(m,f3,mf(m,f2,mf(m,f1,q.map('Roughness'),.52),1.0),.17),Metallic=m.math('MULTIPLY',f1,m.math('SUBTRACT',.9,m.math('MULTIPLY',f2,.9)))); m.b.inputs['Sheen Weight'].default_value=0
+    f1,f2,f3=st(cuts[0],.0009),st(cuts[1],.0035),st(cuts[2],.0030); BL=E('COL','#14603f'); rust=m.mix(.35,q.map('Color',True),q2.map('Color',True)); g=m.noise(2600,3,.8); g2=m.noise(900,4,.7); sc=m.ramp(m.math('ADD',m.math('MULTIPLY',g,.6),m.math('MULTIPLY',g2,.4)),[(.36,srgb('#8d9294')),(.52,srgb('#b2b6b7')),(.66,srgb('#d2d5d5'))]); pc=m.mix(m.ramp(g,[(.40,(0,0,0)),(.64,(1,1,1))]),srgb('#7fae98'),srgb('#94bfab'))
+    c=m.mix(f1,rust,sc); c=m.mix(f2,c,pc); c=m.mix(f3,c,srgb(BL)); mf=photo.mixf; m.set(Base_Color=c,Roughness=mf(m,f3,mf(m,f2,mf(m,f1,q.map('Roughness'),.52),1.0),.27),Metallic=m.math('MULTIPLY',f1,m.math('SUBTRACT',.9,m.math('MULTIPLY',f2,.9)))); m.b.inputs['Specular IOR Level'].default_value=.34; m.b.inputs['Sheen Weight'].default_value=0
     dis=m.math('ADD',m.math('MULTIPLY',q.map('Displacement'),1.0),m.math('MULTIPLY',n2,.5)); hh=mf(m,f3,mf(m,f2,mf(m,f1,m.math('MULTIPLY',dis,1.6),m.math('MULTIPLY',g,float(E('GB','.045')))),m.math('ADD',m.math('MULTIPLY',g,float(E('GP','.030'))),.10)),m.math('ADD',m.math('MULTIPLY',m.noise(170,2,.4),.10),.13)); m.bump(hh,1.0,.0011); o.data.materials.append(m.m)
     wl=tinted('wall','painted_plaster_wall',float(E('WS','2.0')),('#e2a596',.35),depth=.004,bump=.8); w=box(-3,float(E('WY','.034')),-2,6,.1,4,wl,0,'wall'); sun((.62,.60,-.52),5.2,(1,.88,.74),.6); light((-.5,-.6,.7),(0,0,0),.5,5,(1,.97,.93))
     if por: o.rotation_euler=(0,math.radians(90),0)

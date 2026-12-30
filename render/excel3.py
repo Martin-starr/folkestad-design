@@ -12,6 +12,9 @@ def scan(name,ident,scale,val=1.0,sat=1.0,rot=(0,0,0),tint=None,rough=(1,0),dept
     if spec is not None: m.b.inputs['Specular IOR Level'].default_value=spec
     return m
 def old(ident,scale,rot=(0,0,0),val=1.0,sat=1.0): return scan('old',ident,scale,val,sat,rot,depth=.004,bump=.9).m
+def chip(c,ident='rusty_metal_04',scale=1.4,keep=.50,sc=11,rot=(0,0,0)):      # old paint that has let go in flakes, rust where it did
+    m=scan('old',ident,scale,1.0,1.0,rot,depth=.004,bump=.9); t=m.t; src=m.b.inputs['Base Color'].links[0].from_socket; rs=m.b.inputs['Roughness'].links[0].from_socket; M=m.math; g=t.nodes.new('ShaderNodeNewGeometry'); n=M('ADD',M('MULTIPLY',m.noise(sc,8,.70),.70),M('MULTIPLY',m.noise(2.2,4,.6),.30)); q=M('SUBTRACT',n,M('MULTIPLY',M('SUBTRACT',g.outputs['Pointiness'],.5),.75)); k=m.ramp(q,[(keep-.006,(0,0,0)),(keep+.006,(1,1,1))]); hal=m.ramp(q,[(keep,(1,1,1)),(keep+.05,(0,0,0))])
+    pc=m.mix(m.noise(3.2,5,.6),srgb(c),tuple(v*.72 for v in srgb(c))); pc=m.mix(M('MULTIPLY',hal,.42),pc,srgb('#8a5a3a')); t.links.new(m.mix(k,src,pc),m.b.inputs['Base Color']); t.links.new(m.mix(k,rs,(.46,.46,.46)),m.b.inputs['Roughness']); m.bump(k,.8,.0016); return m.m
 def paint_(v):
     m=Mat('coat'); m.set(Base_Color=(v,v,v),Roughness=.30); m.bump(m.noise(140,2,.4),.05,.002); return m.m
 base=reset(int(W*S),int(H*S),SPP,'AgX'); s=base; s.render.film_transparent=False; s.cycles.max_bounces=6; s.cycles.diffuse_bounces=4; s.cycles.sample_clamp_indirect=5
@@ -45,14 +48,16 @@ gt=bring('large_iron_gate',R); L=[o for o in gt if 'left' in o.name]; Rr=[o for 
 put(Rr,P['gate'][:3],P['gate'][3],P['gate'][4]); thing('gate',Rr,old('rusty_metal_04',.9))
 put(L,P['gate2'][:3],P['gate2'][3],P['gate2'][4]); thing('gate2',L,old('rusty_metal_04',.9,(0,0,40)))
 ts=bring('outdoor_table_chair_set_01',R); k={o.name.split('_01_')[-1]:o for o in ts}
-put([k['table']],P['table'][:3],P['table'][3]); thing('table',[k['table']],old('rusty_metal_02',1.3))
-put([k['chair_01']],P['chair1'][:3],P['chair1'][3]); thing('chair1',[k['chair_01']],old('rusty_metal_05',1.4))
-put([k['chair_02']],P['chair2'][:3],P['chair2'][3]); thing('chair2',[k['chair_02']],old('rusty_metal_03',1.4))
+put([k['table']],P['table'][:3],P['table'][3]); thing('table',[k['table']],chip('#7fa6b4','rusty_metal_04',1.3,.492,9))
+put([k['chair_01']],P['chair1'][:3],P['chair1'][3]); thing('chair1',[k['chair_01']],chip('#7f9d80','rusty_metal_04',1.4,.488,12))
+put([k['chair_02']],P['chair2'][:3],P['chair2'][3]); thing('chair2',[k['chair_02']],chip('#e3ddcd','rusty_metal_04',1.5,.495,10,(0,0,50)))
 lp=bring('street_lamp_02',R); lm=lp[0]
 from mathutils import Euler
 e=D.objects.new('lamp',None); bpy.context.collection.objects.link(e); a,b=bounds(lp); 
 for o in lp: o.parent=e
-e.rotation_euler=(0,0,math.radians(float(E('LROT','-48')))); e.location=(P['lamp'][0],P['lamp'][1]-0.0,P['lamp'][2]); lampm=[m for m in lm.data.materials]
+PX=.60 if not por else .0; PY=-.34      # the gate pier the lamp hangs on: the same render as the wall, a black foot and a stone cap
+box(PX,PY,0,.36,-PY+.02,2.78,wall.m,.012,'pier'); box(PX-.02,PY-.02,0,.40,-PY,.30,pl.m,.012,'pierfoot'); cp=scan('cap','granite_wall',.7,val=.95,sat=.4,rough=(.7,.2)); box(PX-.055,PY-.055,2.78,.47,-PY+.06,.085,cp.m,.014,'cap')
+refresh(); e.rotation_euler=(0,0,math.radians(float(E('LROT','-90')))); refresh(); a,b=bounds(lp); e.location=(PX-b.x+.004,(PY+0)/2-(a.y+b.y)/2,P['lamp'][2]); refresh(); print('lamp',a,b); lampm=[m for m in lm.data.materials]
 thing('lamp',lp,old('rust_coarse_01',1.2))
 from objects import make_wheel
 from objects import lathe
@@ -96,7 +101,7 @@ if not EVE:
     L2.light_linking.blocker_collection=co
     for q in co.collection_objects: q.light_linking.link_state='EXCLUDE'
 else:      # after sunset: the last blue of the sky, and the lamp
-    a,b=bounds(lp); glass=[o for o in lp]; tip=Vector(((a.x+b.x)/2,(a.y+b.y)/2,a.z+(b.z-a.z)*float(E('LZ','.62')))); print('lamp',a,b)
+    g_=[lm.matrix_world@lm.data.vertices[v].co for p_ in lm.data.polygons if p_.material_index!=0 for v in p_.vertices]; lo=Vector([min(v[i] for v in g_) for i in range(3)]); hi=Vector([max(v[i] for v in g_) for i in range(3)]); tip=(lo+hi)/2; print('glass',lo,hi)
     l=D.lights.new('bulb','POINT'); l.energy=float(E('BULB','70')); l.color=(1,.62,.30); l.shadow_soft_size=.035; o=D.objects.new('bulb',l); o.location=tip; bpy.context.collection.objects.link(o)
 c0,t0,ln,sh=((0,-9.2,1.45),(0,0,1.45),float(E('LENS','39.5')),(0,float(E('SHY','.018')))) if not por else ((0,-9.4,1.45),(0,0,1.45),float(E('LENS','36.5')),(0,float(E('SHY','.087')))); cam=camera(c0,t0,ln); cam.data.sensor_width=36; cam.data.sensor_fit='HORIZONTAL' if not por else 'VERTICAL'; cam.data.shift_x,cam.data.shift_y=sh
 os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh()

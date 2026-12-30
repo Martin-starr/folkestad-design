@@ -19,13 +19,18 @@ def uvmat(name,ident,wash=None,val=1.0,sat=1.0,rough=(1,0),bump=.5,depth=.01,cra
     c=im('Color',True); dp=im('Displacement'); h=t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=sat; h.inputs['Value'].default_value=val; t.links.new(c,h.inputs['Color']); c=h.outputs[0]
     if tint: c=m.mix(tint[1],c,srgb(tint[0]))
     if wash:      # many coats of limewash: it lies thick on the stones, thin and grey in the joints
-        k=m.ramp(dp,[(crack[0],(0,0,0)),(crack[1],(1,1,1))]); n1=m.noise(.5,5,.6); n2=m.noise(5,6,.7); w1=m.mix(m.math('MULTIPLY',m.ramp(n1,[(.4,(0,0,0)),(.72,(1,1,1))]),.30),srgb(wash[0]),srgb(wash[1])); w1=m.mix(m.math('MULTIPLY',m.ramp(n2,[(.55,(0,0,0)),(.75,(1,1,1))]),.22),w1,srgb('#c9bfae')); c=m.mix(k,m.mix(.42,w1,m.mix(.5,c,srgb('#8b8478'))),w1)
+        k=m.ramp(dp,[(crack[0],(0,0,0)),(crack[1],(1,1,1))]); n1=m.noise(.5,5,.6); n2=m.noise(5,6,.7); w1=m.mix(m.math('MULTIPLY',m.ramp(n1,[(.4,(0,0,0)),(.72,(1,1,1))]),.30),srgb(wash[0]),srgb(wash[1])); w1=m.mix(m.math('MULTIPLY',m.ramp(n2,[(.55,(0,0,0)),(.75,(1,1,1))]),.22),w1,srgb('#c9bfae')); stone=c; c=m.mix(k,m.mix(.42,w1,m.mix(.5,c,srgb('#8b8478'))),w1)
+        # weather: damp and a little green at the foot, streaks under the gutter, and places where the lime has let go of the stone
+        g_=t.nodes.new('ShaderNodeNewGeometry'); sp=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(g_.outputs['Position'],sp.inputs[0]); M=m.math; n3=m.noise(1.6,6,.65); n4=m.noise(.75,5,.6)
+        ft=M('MULTIPLY',M('MAXIMUM',M('SUBTRACT',1.0,M('DIVIDE',M('ADD',sp.outputs[2],M('MULTIPLY',M('SUBTRACT',n3,.5),1.1)),.80)),0.0),1.05); c=m.mix(M('MINIMUM',ft,.66),c,srgb('#8f8f7c'))
+        br=M('MULTIPLY',m.ramp(n4,[(.655,(0,0,0)),(.675,(1,1,1))]),m.ramp(n3,[(.40,(0,0,0)),(.50,(1,1,1))])); c=m.mix(M('MULTIPLY',br,.78),c,m.mix(.35,stone,srgb('#a79c88')))
+        mp=t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(7,7,.22); t.links.new(g_.outputs['Position'],mp.inputs[0]); ns=t.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=1; ns.inputs['Detail'].default_value=6; t.links.new(mp.outputs[0],ns.inputs['Vector']); hi=M('MAXIMUM',M('SUBTRACT',1.0,M('DIVIDE',M('SUBTRACT',EZ,sp.outputs[2]),2.6)),0.0); c=m.mix(M('MULTIPLY',M('MULTIPLY',m.ramp(ns.outputs[0],[(.50,(0,0,0)),(.70,(1,1,1))]),hi),.34),c,srgb('#9a988c'))
     m.set(Base_Color=c,Roughness=m.math('ADD',m.math('MULTIPLY',im('Roughness'),rough[0]),rough[1])); nm=t.nodes.new('ShaderNodeNormalMap'); nm.uv_map='uv'; nm.inputs[0].default_value=bump; t.links.new(im('NormalGL'),nm.inputs[1]); t.links.new(nm.outputs[0],m.b.inputs['Normal']); return m
 CX=2.0      # the corner of the house
 EZ=float(E('EAVE','6.02' if not por else '11.4')); WT=max(8.6,EZ+.2)      # the tall picture sees a taller wall: its eaves are above the frame
 D1=(-2.95,-2.03,0,2.02); D2=(.26,1.16,3.56,5.52)      # the other door, and the one upstairs
 wl=uvmat('wash',E('STONE','stone_wall'),wash=(E('W1','#fdf5e4'),E('W2','#f1e6d0')),bump=.35,rough=(.3,.6))
-w1=grid(-9.5,CX,0,WT,ST,E('STONE','stone_wall'),.34,.055,lambda u,v,h:(u,-h,v),'front',[D1,D2]); w1.data.materials.append(wl.m)
+w1=grid(-9.5,CX,0,WT,ST,E('STONE','stone_wall'),.34,.044,lambda u,v,h:(u,-h,v),'front',[D1,D2]); w1.data.materials.append(wl.m)
 w2=grid(0,7,0,WT,ST*1.5,E('STONE','stone_wall'),.34,.055,lambda u,v,h:(CX+h*.6,u,v),'side'); w2.data.materials.append(wl.m)
 gra=uvmat('granite','rustic_stone_wall',val=1.1,sat=.35); 
 def slab(x,y,z,a,d,h,name='slab',mt=None):
@@ -36,7 +41,7 @@ def plain(name,c,rough=.8,bump=0,scale=60):
     return m.m
 gm=Mat('gr'); gs=Scan(gm,tex('granite_wall',RES),.9); gm.set(Base_Color=gm.mix(.35,gs.map('Color',True),srgb('#b3aea4')),Roughness=.8); gm.bump(gs.map('Displacement'),.6,.012); GR=gm.m
 for d in(D1,D2):      # granite lintel, sill and jambs, then a plank door set back in the wall
-    x0,x1,z0,z1=d; slab(x0-.26,-.05,z1,x1-x0+.52,.34,.26); slab(x0-.18,-.09,z0-.13,x1-x0+.36,.42,.13)
+    x0,x1,z0,z1=d; slab(x0-.26,-.05,z1,x1-x0+.52,.34,.26); slab(x0-.18,-.09,z0-.13,x1-x0+.36,.42,.13) if d is D1 else slab(x0+.005,-.012,z0-.075,x1-x0-.01,.30,.075)
     for x in(x0-.01,x1-.11+.01): box(x,.13,z0,.11,.10,z1-z0,plain('fr','#eef0ee',.45),.006,'frame')
     box(x0,.13,z1-.10,x1-x0,.10,.10,plain('fr','#eef0ee',.45),.006,'frame'); box(x0,.0,z0,.02,.3,z1-z0,wl.m,0); box(x1-.02,.0,z0,.02,.3,z1-z0,wl.m,0)
     dm=Mat('door'); ds=Scan(dm,tex('blue_painted_planks',RES),.8,(0,90,0)); hh=dm.t.nodes.new('ShaderNodeHueSaturation'); hh.inputs['Saturation'].default_value=float(E('DS','.85')); hh.inputs['Hue'].default_value=float(E('DH','.5')); hh.inputs['Value'].default_value=.85; dm.t.links.new(ds.map('Color',True),hh.inputs['Color']); dm.set(Base_Color=hh.outputs[0],Roughness=.55); dm.bump(ds.map('Displacement'),.5,.01)
@@ -89,6 +94,12 @@ if not E('NOLAND'):
         pf.append(cyl((x+.01,(SY-.14)/2+.0,4.45),.021,1.52,None,(math.pi/2,0,0),16,0))
     stair+=pf
 # where it stood: a clean ring on the slate and four bolts
+def spot(x,y,z,r0,r1,c,a,up=(0,0,1),nm='spot',seed=0,wz=1.0):      # a stain: a thin sheet that fades out at its edge
+    m=Mat(nm); t=m.t; tc=m.c.outputs['Object']; le=t.nodes.new('ShaderNodeVectorMath'); le.operation='LENGTH'; sc=t.nodes.new('ShaderNodeVectorMath'); sc.operation='MULTIPLY'; sc.inputs[1].default_value=(1,1,1/wz); t.links.new(tc,sc.inputs[0]); t.links.new(sc.outputs[0],le.inputs[0]); M=m.math; n=m.noise(14,5,.65); d=M('ADD',le.outputs['Value'],M('MULTIPLY',M('SUBTRACT',n,.5),r1*.45)); f=M('MULTIPLY',M('SUBTRACT',1.0,M('SMOOTH_MIN',1.0,M('MAXIMUM',M('DIVIDE',M('SUBTRACT',d,r0),r1-r0),0.0),.3)),a); m.set(Base_Color=srgb(c),Roughness=.85); tr=t.nodes.new('ShaderNodeBsdfTransparent'); mx=t.nodes.new('ShaderNodeMixShader'); t.links.new(f,mx.inputs[0]); t.links.new(tr.outputs[0],mx.inputs[1]); t.links.new(m.b.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],[q for q in t.nodes if q.type=='OUTPUT_MATERIAL'][0].inputs[0])
+    q=1.5; o=mesh(nm,[(-r1*q,-r1*q,0),(r1*q,-r1*q,0),(r1*q,r1*q,0),(-r1*q,r1*q,0)] if up[2] else [(-r1*q,0,-r1*q*wz),(r1*q,0,-r1*q*wz),(r1*q,0,r1*q*wz),(-r1*q,0,r1*q*wz)],[(0,1,2,3)],m.m); o.location=(x,y,z); o.visible_shadow=False; return o
+spot(SX,SY,.016,.13,.44,'#8a4a22',.62); spot(SX,SY,.0175,.165,.185,'#b7b4aa',.82); BO=plain('bolt','#5a3a26',.7,.4,90)
+for a in(45,135,225,315): cyl((SX+.135*math.cos(math.radians(a)),SY+.135*math.sin(math.radians(a)),.030),.011,.045,BO,(0,0,0),12,.002,'stud'); cyl((SX+.135*math.cos(math.radians(a)),SY+.135*math.sin(math.radians(a)),.024),.021,.018,BO,(0,0,0),6,.001,'nut')
+for bx in(D2[0]+.04,D2[0]+.32,D2[1]-.32,D2[1]-.04): spot(bx,-.050,3.31,.012,.075,'#8a4a22',.62,(0,-1,0),'run',wz=4.2); cyl((bx,-.045,3.47),.014,.06,BO,(math.pi/2,0,0),12,.002,'wallbolt')
 mk=plain('mark','#d9d6cd',.9); ring=[]
 SU=dict(old=('rusty_metal_05',1.0),); mo=Mat('old'); sc=Scan(mo,tex(E('OLD','rusty_metal_04'),RES),1.1); s5=Scan(mo,tex('rusty_metal_05',RES),1.0); mo.set(Base_Color=mo.mix(mo.ramp(mo.noise(1.3,3,.5),[(.36,(0,0,0)),(.58,(1,1,1))]),sc.map('Color',True),s5.map('Color',True)),Roughness=sc.map('Roughness')); mo.bump(sc.map('Displacement'),.9,.004)
 def coat(v): m=Mat('coat'); m.set(Base_Color=(v,v,v),Roughness=.27); m.bump(m.noise(140,2,.4),.05,.002); return m.m
@@ -101,6 +112,10 @@ sun([float(v) for v in E('SUND','-.56,.62,-.62').split(',')],float(E('SUN','5.6'
 cx=float(E('CAMX','-.55')); cam=camera((cx,-11.6,1.6),(cx,0,1.6),float(E('LENS','34'))) if not por else camera((float(E('CAMX','.62')),-11.6,1.6),(float(E('CAMX','.62')),0,1.6),float(E('LENS','32')))
 cam.data.sensor_width=36; cam.data.sensor_fit='VERTICAL' if por else 'HORIZONTAL'; cam.data.shift_y=float(E('SHY','.082' if not por else '.20')); cam.data.clip_end=900
 os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh()
+if E('LORRY'):
+    hs=[plain('h%d'%i,c,.9) for i,c in enumerate(('#d9d2c4','#b9b0a0','#8f8a80','#4b5357'))]
+    for i,(hx,hw,hh_) in enumerate(((-19,7,5.0),(-11.4,6.2,4.2),(-3.0,4.4,5.6),(8.2,6.5,4.6),(15.5,7,5.4))): box(hx,-26,0,hw,6,hh_,hs[i%3],0,'over'); v_=[(hx-.2,-26.2,hh_),(hx+hw+.2,-26.2,hh_),(hx+hw+.2,-19.8,hh_),(hx-.2,-19.8,hh_),(hx-.2,-23,hh_+2.0),(hx+hw+.2,-23,hh_+2.0)]; mesh('roof2',v_,[(0,1,5,4),(2,3,4,5),(1,2,5),(3,0,4)],hs[3]); [box(hx+.9+k*1.9,-19.98,1.0 if k%2 else 0,.9,.03,1.1 if k%2 else 2.0,hs[3],0,'win2') for k in range(int(hw/1.9))]
+    box(-40,-19.4,0,80,.4,.9,hs[2],0,'wall2')
 LV=[]
 if E('LORRY'):      # the lorry in front of the house: its place as x of the tail, y of its middle
     import lorry; lx,ly=[float(v) for v in E('LORRY').split(',')]; LV,LS=lorry.build(); lorry.park(LV+LS,(lx,ly,0)); [setattr(q,'hide_render',True) for q in stair]; k_=float(E('WIDE','1')); cam.data.sensor_width=36*k_; s.render.resolution_x=int(W*S*k_); cam.data.shift_y/=k_
