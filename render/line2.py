@@ -151,6 +151,10 @@ def outline(ch,h=1.9,inset=0):      # the letter's own outline, and the same dra
                 s0=e
         elif op=='closePath': break
     g=Polygon(P).buffer(0); a,b,c,d=g.bounds; k=h/(d-b); g=Polygon([((x_-a)*k,(z_-b)*k) for x_,z_ in g.exterior.coords]); g=g.buffer(-inset,join_style=2,mitre_limit=3) if inset else g; Q=list(g.simplify(.0006).exterior.coords)[:-1]; return Q
+def words(t,cx,z0,size,y):      # letters standing on a sign: middle, bottom line, size, how far out
+    cu=D.curves.new('w','FONT'); cu.body=t; cu.font=D.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sofia900.ttf')); cu.size=size; cu.extrude=.007; cu.bevel_depth=.0015; cu.align_x='CENTER'; cu.space_character=1.04; q=D.objects.new('w',cu); bpy.context.collection.objects.link(q); bpy.context.view_layer.update(); me=D.meshes.new_from_object(q); D.objects.remove(q); print('words',max(v.co.x for v in me.vertices)*2,max(v.co.y for v in me.vertices))
+    for v in me.vertices: v.co=(v.co.x+cx,y-v.co.z,v.co.y+z0)
+    me.flip_normals(); o=D.objects.new('words',me); bpy.context.collection.objects.link(o); return o
 def flat(P,y,t,nm,bev=.012):      # a shape cut out of thick plate
     n=len(P); V=[(a,y,b) for a,b in P]+[(a,y+t,b) for a,b in P]; o=mesh(nm,V,[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]); [setattr(q,'use_smooth',True) for q in o.data.polygons]; o.data.set_sharp_from_angle(angle=math.radians(32)); bv=o.modifiers.new('b','BEVEL'); bv.width=bev; bv.segments=3; bv.limit_method='ANGLE'; bv.angle_limit=math.radians(40); return o
 def theatre():      # an H the way theatres had them: a deep tray with a row of bulbs in it
@@ -180,7 +184,7 @@ if ITEM:      # one thing alone on its hook, for the list
     if ITEM=='aitch':
         bk,rm_,BULB,sk=theatre(); norm([bk]+rm_+BULB+sk,1.92,xm,float(E('TR','-14')),3.38); J+=[(rm_+hangon(rm_,xm-.53,xm+.53),'#b3121d'),([bk]+sk,'#efe6d2')]
     if ITEM=='gee': g0,g1=flat(outline('G'),-.10,.20,'gb',.014),flat(outline('G',inset=.058),-.115,.03,'gi',.004); norm([g0,g1],1.98,xm,float(E('TR','-14')),3.38); J+=[([g0]+hangon([g0],xm+.02),'#0b5a3a'),([g1],'#fff4dc')]
-    if ITEM=='arrow': g0,g1=flat(ARROW,-.06,.16,'a0'),flat(ARROWI,-.085,.03,'a1',.004); norm([g0,g1],1.26,xm,float(E('TR','-12')),3.32); J+=[([g0]+hangon([g0],xm-.92,xm-.10),'#1d6fb8'),([g1],'#fff4dc')]
+    if ITEM=='arrow': g0,g1=flat(ARROW,-.06,.16,'a0'),flat(ARROWI,-.085,.03,'a1',.004); g2=words('ENTRANCE',-.20,.525,.35,-.092); norm([g0,g1,g2],1.26,xm,float(E('TR','-12')),3.32); J+=[([g0]+hangon([g0],xm-.92,xm-.10),'#1d6fb8'),([g1],'#fff4dc'),([g2],'#1d6fb8')]
 elif PART==0:
     for i in range(3): q_=norm(bollard(),1.12,3.9+i*.52,0,3.36); J.append((q_+hangon(q_,3.9+i*.52),'#0e0e10' if i!=1 else '#f3a505'))
     d_,ey=dog(); q_=norm(d_+ey,1.10,7.35,0,3.38); J.append((q_+hangon(d_,7.75,6.78),'#f3a505')); DARK+=ey

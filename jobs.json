@@ -1,27 +1,67 @@
 [
  {
-  "n": "r2ex-p-old",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k LENS=29.9 SHY=.1294 WHAT=old OUT=../out/r2ex-p python excel3.py"
+  "n": "r2pl-d-dirty",
+  "s": "moray3",
+  "c": "S=1.6 SPP=56 RES=2k WHAT=dirty OUT=../out/r2pl-d python moray3.py"
  },
  {
-  "n": "r2ex-p-white",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k LENS=29.9 SHY=.1294 WHAT=white OUT=../out/r2ex-p python excel3.py"
+  "n": "r2pl-p-dirty",
+  "s": "moray3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k WHAT=dirty OUT=../out/r2pl-p python moray3.py"
  },
  {
-  "n": "r2ex-p-black",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k LENS=29.9 SHY=.1294 WHAT=black,id OUT=../out/r2ex-p python excel3.py"
+  "n": "r3tc-d-cut",
+  "s": "surepowder3",
+  "c": "S=1.15 SPP=64 RES=2k CLOSE=cut CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-d-cut python surepowder3.py"
  },
  {
-  "n": "r2ee-p-white",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k LENS=29.9 SHY=.1294 EVE=1 WHAT=white OUT=../out/r2ee-p python excel3.py"
+  "n": "r3tc-d-bend",
+  "s": "surepowder3",
+  "c": "S=1.15 SPP=64 RES=2k CLOSE=bend CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-d-bend python surepowder3.py"
  },
  {
-  "n": "r2ee-p-black",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k LENS=29.9 SHY=.1294 EVE=1 WHAT=black OUT=../out/r2ee-p python excel3.py"
+  "n": "r3tc-d-hit",
+  "s": "surepowder3",
+  "c": "S=1.15 SPP=64 RES=2k CLOSE=hit CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-d-hit python surepowder3.py"
+ },
+ {
+  "n": "r3tc-d-drill",
+  "s": "surepowder3",
+  "c": "S=1.15 SPP=64 RES=2k CLOSE=drill CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-d-drill python surepowder3.py"
+ },
+ {
+  "n": "r3tc-d-scratch",
+  "s": "surepowder3",
+  "c": "S=1.15 SPP=64 RES=2k CLOSE=scratch CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-d-scratch python surepowder3.py"
+ },
+ {
+  "n": "r3tc-p-cut",
+  "s": "surepowder3",
+  "c": "PORTRAIT=1 S=1.15 SPP=64 RES=2k CLOSE=cut CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-p-cut python surepowder3.py"
+ },
+ {
+  "n": "r3tc-p-bend",
+  "s": "surepowder3",
+  "c": "PORTRAIT=1 S=1.15 SPP=64 RES=2k CLOSE=bend CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-p-bend python surepowder3.py"
+ },
+ {
+  "n": "r3tc-p-hit",
+  "s": "surepowder3",
+  "c": "PORTRAIT=1 S=1.15 SPP=64 RES=2k CLOSE=hit CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-p-hit python surepowder3.py"
+ },
+ {
+  "n": "r3tc-p-drill",
+  "s": "surepowder3",
+  "c": "PORTRAIT=1 S=1.15 SPP=64 RES=2k CLOSE=drill CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-p-drill python surepowder3.py"
+ },
+ {
+  "n": "r3tc-p-scratch",
+  "s": "surepowder3",
+  "c": "PORTRAIT=1 S=1.15 SPP=64 RES=2k CLOSE=scratch CR=.24 TA=-24 WIN=16 SUND=.80,-.34,-.34 SUN=4.3 WHAT=white,black OUT=../out/r3tc-p-scratch python surepowder3.py"
+ },
+ {
+  "n": "r3it",
+  "s": "line2",
+  "c": "ITEM=aitch STATE=coat S=1.45 SPP=56 OUT=../out/r2it python line2.py && ITEM=gee STATE=coat S=1.45 SPP=56 KEY=900 EXP=.12 OUT=../out/r2it python line2.py && ITEM=arrow STATE=coat S=1.0 SPP=56 KEY=900 EXP=.12 OUT=../out/r2it python line2.py"
  }
 ]

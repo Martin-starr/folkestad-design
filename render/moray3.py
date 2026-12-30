@@ -47,13 +47,13 @@ def shells(i,n):      # barnacles and a few mussels, thicker towards the bottom
     for _ in range(n):
         cx=R.uniform(-PW/2+.02,PW/2-.02); cz=-PH/2+PH*(R.random()**1.55 if not por else R.random()); 
         if math.sin(cx*5+1)+math.sin(cz*4.3)+R.uniform(-1.4,1.4)<0: continue
-        r=min(.030,.0052*math.exp(abs(R.gauss(0,.72)))+.0015); hgt=r*R.uniform(.45,.95); k=len(V); m=24; a0=R.uniform(0,6); ov=R.uniform(.74,1.0); sk_=R.uniform(-.16,.16); el=R.uniform(0,3.1)
-        for rr,dy,rg in((1.06,0,.075),(.86,.34,.065),(.66,.72,.05),(.47,.98,.035),(.42,1.0,.03),(.33,.72,.02),(.12,.50,.0)):      # a little volcano of six plates, open at the top
-            for q in range(m): a_=a0+q/m*6.283; w_=1+rg*math.cos(6*(a_-a0))+rg*.5*math.sin(a_*2+a0); u_,v_=r*rr*w_*math.cos(a_),r*rr*w_*math.sin(a_)*ov; V.append((cx+u_*math.cos(el)-v_*math.sin(el)+sk_*hgt*dy,-hgt*dy,cz+u_*math.sin(el)+v_*math.cos(el)))
-        for l in range(6): F+=[(k+l*m+q,k+l*m+(q+1)%m,k+(l+1)*m+(q+1)%m,k+(l+1)*m+q) for q in range(m)]; CI.extend([1 if l>=4 else 0]*m)
-        F.append(tuple(k+6*m+q for q in range(m))); CI.append(1)
-    m=Mat('shell'); n1=m.noise(60,4,.7); n0=m.noise(5,4,.6); m.set(Base_Color=m.mix(m.math('ADD',m.math('MULTIPLY',n1,.55),m.math('MULTIPLY',n0,.45)),srgb('#6f6c5c'),srgb('#e9e5d8')),Roughness=.85); m.bump(m.noise(320,3,.6),.35,.003); o=mesh('shells',V,F,m.m); mo_=Mat('mouth'); mo_.set(Base_Color=srgb('#22221c'),Roughness=.8); o.data.materials.append(mo_.m); o.data.polygons.foreach_set('material_index',CI); [setattr(p_,'use_smooth',True) for p_ in o.data.polygons]; o.location=(x,-.001,z); extra.append(o)
-shells(1,4200)
+        r=min(.027,.0040*math.exp(abs(R.gauss(0,.80)))+.0012); hgt=r*R.uniform(.40,.80); k=len(V); m=24; a0=R.uniform(0,6); ov=R.uniform(.74,1.0); sk_=R.uniform(-.16,.16); el=R.uniform(0,3.1)
+        for rr,dy,rg in((1.10,0,.13),(.90,.30,.115),(.70,.66,.09),(.49,.96,.06),(.43,1.0,.05),(.385,.80,.03),(.33,.78,.02),(.10,.86,.0)):      # a little volcano of six ribbed plates, its lid shut because the tide is out
+            for q in range(m): a_=a0+q/m*6.283; w_=1+rg*math.cos(6*(a_-a0))+rg*.5*math.sin(a_*2+a0)+rg*.34*math.cos(12*a_+el); u_,v_=r*rr*w_*math.cos(a_),r*rr*w_*math.sin(a_)*ov*(1 if rr>.42 else .74); V.append((cx+u_*math.cos(el)-v_*math.sin(el)+sk_*hgt*dy,-hgt*dy,cz+u_*math.sin(el)+v_*math.cos(el)))
+        for l in range(7): F+=[(k+l*m+q,k+l*m+(q+1)%m,k+(l+1)*m+(q+1)%m,k+(l+1)*m+q) for q in range(m)]; CI.extend([1 if l==4 else 2 if l>4 else 0]*m)
+        F.append(tuple(k+7*m+q for q in range(m))); CI.append(2)
+    m=Mat('shell'); n1=m.noise(75,5,.75); n0=m.noise(22,3,.7); m.set(Base_Color=m.ramp(m.math('ADD',m.math('MULTIPLY',n1,.5),m.math('MULTIPLY',n0,.5)),[(.36,srgb('#4a4a3c')),(.47,srgb('#8d8876')),(.56,srgb('#bdb7a6')),(.66,srgb('#d9d4c6'))]),Roughness=.9); m.bump(m.noise(320,3,.6),.35,.003); o=mesh('shells',V,F,m.m); mo_=Mat('mouth'); mo_.set(Base_Color=srgb('#2a2a22'),Roughness=.9); o.data.materials.append(mo_.m); li_=Mat('lid'); li_.set(Base_Color=li_.mix(li_.noise(130,3,.7),srgb('#4f4c3f'),srgb('#a49d8a')),Roughness=.8); o.data.materials.append(li_.m); o.data.polygons.foreach_set('material_index',CI); [setattr(p_,'use_smooth',True) for p_ in o.data.polygons]; o.location=(x,-.001,z); extra.append(o)
+shells(1,int(E('SHELLS','6800')))
 def weld(i):      # two plates of the hull meet here
     from objects import tube
     x,z=org(i); q1=tube([(-PW/2+j*PW/160,-.001-.0035*abs(math.sin(j*1.35)),PH*.16+.002*math.sin(j*.7)) for j in range(161)],.0085); q2=tube([(PW*.16+.002*math.sin(j*.7),-.001-.0035*abs(math.sin(j*1.35)),PH*.16+j*(PH*.34)/120) for j in range(121)],.0085)
