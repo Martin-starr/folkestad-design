@@ -64,12 +64,12 @@ def build(body='#17464d',curtain='#17464d',load=None):
     for i in range(n+1): x=.05+(L-.10)*i/n; y=1.16+.012*math.sin(i*.33)+.006*math.sin(i*1.1); V+=[(x,y,Z0-.02),(x,y,Z1+.09)]
     A(mesh('farc',V,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(n)],fr.m)); [A(box(x,1.10,Z0,.05,.05,Z1-Z0,AL,.004,'fpost')) for x in(2.05,4.05)]
     for zz in(1.55,2.05,2.55): A(box(.1,1.12,zz,L-.2,.022,.11,PLY,.003,'lath'))
-    n=460; V=[];F=[]; X0,X1=.13,1.02      # our curtain, pushed back and gathered in folds
+    CL=bool(E('CLOSED')); n=460 if not CL else 1100; V=[];F=[]; X0,X1=.13,(1.02 if not CL else 5.86)      # our curtain, pushed back and gathered in folds
     for i in range(n+1):
-        t=i/n; ph=t*2*math.pi*9.5; am=.058*(1+.35*math.sin(t*17)); 
+        t=i/n; ph=t*2*math.pi*(9.5 if not CL else 19); am=(.058 if not CL else .016)*(1+.35*math.sin(t*17)); 
         for j in range(14): v=j/13; V.append((X0+(X1-X0)*t+.026*math.sin(ph*2+.6)*(1-.25*v)+.012*math.sin(v*5+t*9),-1.135-am*math.sin(ph+.25*math.sin(v*4+t*6))*(1-.15*v)-.035*math.sin(v*math.pi)*.5,Z0-.05+(Z1-Z0-.08)*v))
     F=[(i*14+j,(i+1)*14+j,(i+1)*14+j+1,i*14+j+1) for i in range(n) for j in range(13)]; c=mesh('curtain',V,F,CU); [setattr(p,'use_smooth',True) for p in c.data.polygons]; A(c)
-    for k in range(5): x=X0+.10+k*.175; A(box(x,-1.225,Z0-.07,.045,.006,.40,WH,0,'web')); A(box(x-.006,-1.236,Z0+.02,.058,.016,.08,AL,.003,'buckle'))
+    for k in range(5 if not CL else 17): x=X0+.10+k*(.175 if not CL else .345); A(box(x,-1.225,Z0-.07,.045,.006,.40,WH,0,'web')); A(box(x-.006,-1.236,Z0+.02,.058,.016,.08,AL,.003,'buckle'))
     # ---------------------------------------------------------------- cab
     arch=arc(6.72,.43,.515,0,180,26); prof=[(7.24,.36)]+[(7.86,.34),(7.955,.42),(7.985,.60),(7.985,.98),(7.965,1.34),(7.925,1.62),(7.80,1.98),(7.66,2.32),(7.56,2.50),(7.42,2.585),(7.18,2.62),(6.50,2.63),(6.36,2.60),(6.30,2.52),(6.27,2.30),(6.255,.80),(6.20,.62)]+arch[::-1][2:-0]
     A(poly('cabin',prof,-1.06,1.06,P,.055,5))
@@ -90,7 +90,7 @@ def build(body='#17464d',curtain='#17464d',load=None):
     A(box(6.62,-.9,1.35,.5,1.8,.9,matt('seat','#1a1e21',.8),.08,'seat'))
     def lettering(s_,x,y,z,size,mt):
         c=D.curves.new('tx','FONT'); c.font=D.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'park500.ttf')); c.body=s_; c.size=size; c.extrude=.0012; c.space_character=.97; o=D.objects.new('tx',c); bpy.context.collection.objects.link(o); o.rotation_euler=(math.pi/2,0,0); o.location=(x,y,z); refresh(); me=D.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); me.transform(o.matrix_world); me.materials.clear(); me.materials.append(mt); q=D.objects.new('txt',me); bpy.context.collection.objects.link(q); D.objects.remove(o,do_unlink=True); return A(q)
-    SG=matt('sign','#f1ebdd',.5); lettering('Sureline',6.50,-1.0655,1.33,.225,SG); lettering('Finishing',6.505,-1.0655,1.155,.170,SG); lettering('Sureline Finishing',.42,-1.2125,Z1-.075,.118,matt('sign2','#17464d',.5)); lettering('01566 776630',4.72,-1.2125,Z1-.075,.118,matt('sign3','#17464d',.5))
+    SG=matt('sign','#f1ebdd',.5); lettering=lettering if not CL else (lambda *a:None); lettering('Sureline',6.50,-1.0655,1.33,.225,SG); lettering('Finishing',6.505,-1.0655,1.155,.170,SG); lettering('Sureline Finishing',.42,-1.2125,Z1-.075,.118,matt('sign2','#17464d',.5)); lettering('01566 776630',4.72,-1.2125,Z1-.075,.118,matt('sign3','#17464d',.5))
     # ---------------------------------------------------------------- the staircase, on its side, on three timbers, strapped down
     st=make_stair(H=3.5,n=15,turn=1.12,R=1.12); refresh(); st.matrix_world=Matrix.Translation((1.62,-.02,2.27))@Matrix.Rotation(math.radians(float(E('SPIN','40'))),4,'X')@Matrix.Rotation(math.radians(90),4,'Y'); LD=[st]; OR=matt('strap','#e0761c',.6)
     [A(box(x,-.75,1.10,.12,1.5,.055,PLY,.004,'timber')) for x in(1.95,3.35,4.70)]

@@ -42,7 +42,7 @@ def put(objs,loc,rot=0,tilt=0,name='g',flat=None):
     for o in objs:
         if o.parent is None or o.parent not in objs: M=o.matrix_world.copy(); o.parent=e; o.matrix_parent_inverse=e.matrix_world.inverted(); o.matrix_world=M
     refresh(); e.location=loc; e.rotation_mode='XYZ'; e.rotation_euler=(math.radians(tilt),0,math.radians(rot)); refresh(); return e
-P=dict(gate=(3.05,-.62,.0,0,-8.5),gate2=(1.66,-.44,.0,0,-6.0),table=(-2.02,-1.30,0,10,0),chair1=(-2.92,-1.66,0,-118,0),chair2=(-1.10,-1.62,0,132,0),lamp=(.74,-.06,1.80,0,0),wheel=(.02,-.27,0,0,-13,12),wheel2=(.66,-.50,0,8,-15,40),can=(-.42,-1.10,0,-38,0)) if not por else dict(gate=(1.16,-.62,.0,0,-8.5),gate2=(9,9,-20,0,0),table=(9,9,-20,0,0),chair1=(-.80,-1.40,0,-140,0),chair2=(9,9,-20,0,0),lamp=(-.30,-.06,1.50,0,0),wheel=(-.04,-.40,0,6,-14,12),wheel2=(9,9,-20,0,0),can=(.62,-1.62,0,-38,0))
+P=dict(gate=(3.05,-.62,.0,0,-8.5),gate2=(1.66,-.44,.0,0,-6.0),table=(-2.02,-1.30,0,10,0),chair1=(-2.92,-1.66,0,-118,0),chair2=(-1.10,-1.62,0,132,0),lamp=(.74,-.06,1.80,0,0),wheel=(.02,-.27,0,0,-13,12),wheel2=(.66,-.50,0,8,-15,40),can=(-.42,-1.10,0,-38,0)) if not por else dict(gate=(1.16,-.62,.0,0,-8.5),gate2=(9,9,-20,0,0),table=(9,9,-20,0,0),chair1=(-.80,-1.40,0,-140,0),chair2=(9,9,-20,0,0),lamp=(-.30,-.06,1.50,0,0),wheel=(-.08,-.53,0,6,-15,12),wheel2=(9,9,-20,0,0),can=(.62,-1.62,0,-38,0))
 R=RES
 gt=bring('large_iron_gate',R); L=[o for o in gt if 'left' in o.name]; Rr=[o for o in gt if 'left' not in o.name and not o.name.endswith('gate')]; [D.objects.remove(o,do_unlink=True) for o in gt if o.name=='large_iron_gate']
 put(Rr,P['gate'][:3],P['gate'][3],P['gate'][4]); thing('gate',Rr,old('rusty_metal_04',.9))
