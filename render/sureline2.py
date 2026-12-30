@@ -30,16 +30,15 @@ if not por:      # 8.6 x 5.4 metres seen from above
     for j in range(5):
         for i in range(12): inst(nut,2.18+i*.052,-.32-j*.052,rr.uniform(0,60))
     B=9.7
-else:
-    for r_ in range(5):
-        for k in range(3): inst(T,-1.02+(k+(r_%2)*.0)*.62*1.0,3.20-r_*.62-(0 if k%2==0 else -.0)+(0 if k%2==0 else -1.0)*1.0+ (0 if k%2==0 else 0),-90 if k%2==0 else 90) if 0 else None
-    for k in range(15): row,c=divmod(k,5); up=c%2==0; inst(T,-1.28+c*.60,3.05-row*1.26+(.0 if up else -1.02),-90 if up else 90)
-    for k in range(29): inst(bal,-1.52+k*.078,-1.42)
-    for k in range(8): inst(post,.88+k*.078,-1.42)
-    inst(pole,-.15,-2.22).scale=(.84,1,1)
-    for k,r in enumerate((.80,.68,.56,.44)): o=arc(r,math.radians(12),math.radians(168)); o.location=(-.72,-3.34,0); P.append(o)
-    inst(land,.86,-2.94); 
-    B=4.15
+else:      # 5.0 x 8.5 metres, the top fifth left empty for the words
+    for k in range(15): row,c=divmod(k,5); up=c%2==0; inst(T,-1.56+c*.78,3.05-row*1.27+(.0 if up else -1.02),-90 if up else 90)
+    for k in range(21): inst(bal,-1.84+k*.098,-1.30)
+    for k in range(8): inst(bal,.42+k*.098,-1.30)
+    for k in range(6): inst(post,1.40+k*.098,-1.30)
+    inst(pole,-.28,-2.06).scale=(.80,1,1); inst(base_,1.62,-2.06)
+    for k,r in enumerate((.86,.74,.62,.50)): o=arc(r,math.radians(12),math.radians(168)); o.location=(-1.02,-3.40,0); P.append(o)
+    inst(land,1.10,-2.94)
+    B=5.0
 for o in(T,bal,pole,base_,nut,land,rail,post): o.hide_render=True; o.location.z=-9
 refresh()
 def coat(v): m=Mat('coat'); m.set(Base_Color=(v,v,v),Roughness=.27); m.bump(m.noise(140,2,.4),.05,.002); return m.m
@@ -52,7 +51,7 @@ def mt(k):
     return m.m
 MT=dict(old=mt('old'),steel=mt('steel'),white=coat(.88),black=coat(0.0)); photo.hdri('kloofendal_misty_morning_puresky',float(E('SKY','.62')),120)
 def sun(d,energy,col,soft): l=D.lights.new('sun','SUN'); l.energy=energy; l.angle=math.radians(soft); l.color=col; o=D.objects.new('sun',l); o.rotation_euler=Vector(d).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o)
-sun((.62,-.42,-.66),float(E('SUN','4.0')),(1,.93,.84),1.2); cam=camera((0 if por else .72,.92 if por else -.16,20),(0 if por else .72,.92 if por else -.16,0),50,None,None,1); cam.rotation_euler=(0,0,0); cam.data.sensor_fit='HORIZONTAL'; cam.data.ortho_scale=B
+sun((.62,-.42,-.66),float(E('SUN','4.0')),(1,.93,.84),1.2); cam=camera((0 if por else .72,.56 if por else -.16,20),(0 if por else .72,.56 if por else -.16,0),50,None,None,1); cam.rotation_euler=(0,0,0); cam.data.sensor_fit='HORIZONTAL'; cam.data.ortho_scale=B
 os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh()
 def dress(m):
     for o in P:

@@ -73,7 +73,7 @@ if near(15,28):      # the powder booth: white, bright, filters at the back, a h
     fm=P('filter','#eef0ea',.9)
     for k in range(11): cyl((b0+.75+k*.77,3.62,1.35),.29,1.7,fm,(0,0,0),40,.02,'filter'); [cyl((b0+.75+k*.77,3.62,1.35+q*.85),.31,.06,sheet,(0,0,0),40,.006) for q in(-1,1)]
     for k in range(3): box(b0+.9+k*2.7,1.2,3.98,1.9,.34,.06,P('tube','#f3fbff',.4,0,float(E('TUBE','7'))),.01,'tube')
-    light(((b0+b1)/2,1.4,3.9),((b0+b1)/2,1.4,0),7.5,float(E('BOOTH','300')),(.93,.98,1),size_y=1.4)
+    light(((b0+b1)/2,1.4,3.9),((b0+b1)/2,1.4,0),7.5,float(E('BOOTH','115')),(.93,.98,1),size_y=1.4)
     box(b1+.35,.6,0,.9,.9,.95,sheet,.02,'hopper'); cyl((b1+.8,1.05,1.35),.36,.8,P('drum','#2f8f63',.4),(0,0,0),48,.02)
     for z in(3.55,): box(b0-.02,-.44,3.95,b1-b0+.04,.05,.24,P('fascia','#1f6b4c',.45),0)
 if near(*ov):      # the oven

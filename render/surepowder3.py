@@ -1,0 +1,82 @@
+"""Sure Powder: five panels after the tests they list themselves. Cut in a grid, bent over a cone, hit with a ball, drilled, scratched to the metal. 1 unit = 100 mm.
+   WHAT=white,black   PORTRAIT=1"""
+from ukit import *
+import bmesh
+S=float(E('S','.25')); SPP=int(E('SPP','24')); por=bool(E('PORTRAIT')); out=E('OUT','out/sp3'); W,H=((1240,2100) if por else (2400,1500)); R=random.Random(5)
+s=reset(int(W*S),int(H*S),SPP,'AgX'); s.render.film_transparent=False; s.cycles.max_bounces=6; s.cycles.diffuse_bounces=3; s.cycles.sample_clamp_indirect=5; photo.look(lk='AgX - Medium High Contrast',exp=float(E('EXP','0')))
+CO=[]; T=.012
+def coat(v,kind):
+    """Colour everywhere, bright metal where the test went through."""
+    m=Mat('coat'); sp=m.t.nodes.new('ShaderNodeSeparateXYZ'); uv=m.t.nodes.new('ShaderNodeUVMap'); m.t.links.new(uv.outputs[0],sp.inputs[0]); x,y=sp.outputs[0],sp.outputs[1]; M=m.math; line=lambda e,w:M('LESS_THAN',M('ABSOLUTE',e),w); k=0.0
+    if kind=='cut':      # six cuts each way, 3 mm apart, then dragged along with a blade
+        for a,b in((x,y),(y,x)):
+            f=M('SUBTRACT',M('FRACT',M('ADD',M('DIVIDE',a,.05),.5)),.5); q=M('MULTIPLY',line(f,.075),M('MULTIPLY',line(a,.140),line(b,.205))); k=M('MAXIMUM',k,q)
+    if kind=='scratch':
+        for sg in(1,-1): k=M('MAXIMUM',k,M('MULTIPLY',line(M('SUBTRACT',y,M('MULTIPLY',x,1.38*sg)),.0085),line(x,.32)))
+    if kind=='drill': d=M('SQRT',M('ADD',M('MULTIPLY',x,x),M('MULTIPLY',y,y))); k=M('LESS_THAN',d,.128)
+    col=m.mix(k,(v,v,v),srgb('#dfe2e2')); m.set(Base_Color=col,Roughness=photo.mixf(m,k,float(E('CR','.34')),.30) if k else float(E('CR','.34')),Metallic=k); h=M('ADD',M('MULTIPLY',m.noise(9,2,.5),.25),M('MULTIPLY',k,-3.0) if k else 0.0); m.bump(h,.35,.004); return m.m
+def panel(kind,x,y,rot,z=0,fn=None,hole=None):
+    """1.0 x 1.5 with round corners and the hole it hung from. fn(u,v)->x,y,z of the mid surface, u across, v along, both from the middle."""
+    nu,nv=(150,220) if fn or hole else (60,90); fn=fn or (lambda u,v:(u,v,0)); V=[];U=[];F=[]; rc=.06; idx={}
+    def inside(u,v): 
+        a,b=abs(u)-(.5-rc),abs(v)-(.75-rc); return not(a>0 and b>0 and a*a+b*b>rc*rc) and math.hypot(u,v-.655)>.034 and not(hole and math.hypot(u,v)<hole)
+    gu=[-.5+i/nu for i in range(nu+1)]; gv=[-.75+1.5*j/nv for j in range(nv+1)]
+    bm=bmesh.new(); vs=[[bm.verts.new((u,v,0)) for u in gu] for v in gv]; 
+    for j in range(nv):
+        for i in range(nu): bm.faces.new((vs[j][i],vs[j][i+1],vs[j+1][i+1],vs[j+1][i]))
+    # cut the outline exactly: corners, hang hole, drill hole
+    def ring(cx,cy,r,n=72): return [(cx+r*math.cos(a/n*2*math.pi),cy+r*math.sin(a/n*2*math.pi)) for a in range(n)]
+    for f in list(bm.faces):
+        c=f.calc_center_median()
+        if not inside(c.x,c.y): bm.faces.remove(f)
+    for v in list(bm.verts):
+        if not v.link_faces: bm.verts.remove(v); continue
+        if any(e.is_boundary for e in v.link_edges):      # pull the stairs of the edge onto the true curve
+            u_,v_=v.co.x,v.co.y; a,b=abs(u_)-(.5-rc),abs(v_)-(.75-rc)
+            if a>0 and b>0: q=math.hypot(a,b); v.co.x=math.copysign(.5-rc+a/q*rc,u_); v.co.y=math.copysign(.75-rc+b/q*rc,v_)
+            elif math.hypot(u_,v_-.655)<.06: q=math.hypot(u_,v_-.655) or 1; v.co.x=u_/q*.034; v.co.y=.655+(v_-.655)/q*.034
+            elif hole and math.hypot(u_,v_)<hole*1.5: q=math.hypot(u_,v_) or 1; v.co.x=u_/q*hole; v.co.y=v_/q*hole
+    uvl=bm.loops.layers.uv.new('uv')
+    for f in bm.faces:
+        for l in f.loops: l[uvl].uv=(l.vert.co.x,l.vert.co.y)
+    for v in bm.verts: v.co=Vector(fn(v.co.x,v.co.y))
+    me=D.meshes.new(kind); bm.to_mesh(me); bm.free(); o=D.objects.new(kind,me); bpy.context.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth=True
+    so=o.modifiers.new('s','SOLIDIFY'); so.thickness=T; so.offset=1; o.location=(x,y,z); o.rotation_euler=(0,0,math.radians(rot)); CO.append((o,kind)); return o
+def cone(u,v):      # bent over a cone, the coat on the outside where it has to stretch; it stands on its own four corners
+    r=.035+(u+.5)*.27; h=math.radians(62); q=abs(v); sg=1 if v>=0 else -1; dr=lambda r:r-r*math.cos(h)+(.75-r*h)*math.sin(h); f=q/r
+    if f<h: y,z=r*math.sin(f),-(r-r*math.cos(f))
+    else: d_=q-r*h; y,z=r*math.sin(h)+d_*math.cos(h),-(r-r*math.cos(h))-d_*math.sin(h)
+    return (u,y*sg,z+dr(r))
+def dent(u,v):      # it rests on the bump under it and on its far edge
+    d=math.hypot(u,v+.05); r=.155; h=.062; return (u,v,(.75-v)*.0775-h*(math.exp(-(d/r)**2*1.9))+.008*math.exp(-((d-.26)/.08)**2))
+L=[('cut',-3.02,.10,5),('bend',-1.50,-.06,-9),('hit',.02,.14,3),('drill',1.55,-.12,-6),('scratch',3.06,.12,4)] if not por else [('cut',-.76,.92,5),('hit',.76,1.02,-4),('bend',-.74,-1.02,-6),('drill',.78,-.92,5)]
+P={k:(x,y,r) for k,x,y,r in L}
+for k,x,y,r in L: panel(k,x,y,r,.006 if k!='hit' else .004,dict(bend=cone,hit=dent).get(k),hole=.10 if k=='drill' else None)
+bench=Mat('bench'); n=bench.noise(1.1,4,.5); n2=bench.noise(70,4,.7); bench.set(Base_Color=bench.ramp(bench.math('ADD',bench.math('MULTIPLY',n,.7),bench.math('MULTIPLY',n2,.3)),[(.3,srgb(E('B1','#d3d7d8'))),(.7,srgb(E('B2','#e3e6e6')))]),Roughness=.62); bench.bump(n2,.10,.004); box(-30,-30,-1,60,60,1,bench.m,0,'bench')
+st=Mat('ball'); st.set(Base_Color=srgb('#c9ced0'),Metallic=1.0,Roughness=.10); st.bump(st.noise(40,3,.6),.02,.002)
+def ball(x,y,r): bpy.ops.mesh.primitive_uv_sphere_add(segments=128,ring_count=64,radius=r,location=(x,y,r)); o=bpy.context.object; o.data.materials.append(st.m); [setattr(p,'use_smooth',True) for p in o.data.polygons]
+hx,hy,hr=P['hit']; ball(hx+(.72 if not por else -.60),hy-(.66 if not por else .74),.13)
+def curl(x,y,a,turns,r0,mat,rs=R):      # a chip from the drill: a thin ribbon wound into a spiral
+    n=int(turns*40); v=[];f=[]; w=.036
+    for i in range(n+1):
+        t=i/40*2*math.pi; r=r0*(1-.28*i/n); c=Vector((i/n*turns*.052,r*math.cos(t),r*math.sin(t)+r0)); d=Vector((w,0,0))*(.6+.4*math.sin(i*.9)); v+=[tuple(c-d/2),tuple(c+d/2)]
+        if i: k=2*i; f.append((k-2,k-1,k+1,k))
+    o=mesh('curl',v,f,mat); o.rotation_euler=(0,0,a); o.location=(x,y,.004); so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.004; [setattr(p,'use_smooth',True) for p in o.data.polygons]; return o
+al=Mat('al'); al.set(Base_Color=srgb('#d9dcdc'),Metallic=1.0,Roughness=.28); dx,dy,dr=P['drill']
+for i in range(9): a=R.uniform(0,6.28); q=R.uniform(.16,.44); o=curl(dx+math.cos(a)*q,dy+math.sin(a)*q*1.1-.06,R.uniform(0,6.28),R.uniform(1.2,3.6),R.uniform(.016,.034),al.m); o.location.z=.024
+for i in range(5): a=R.uniform(3.6,5.6); q=R.uniform(.98,1.22); curl(dx+math.cos(a)*q*.7,dy+math.sin(a)*q,R.uniform(0,6.28),R.uniform(1.5,3.2),R.uniform(.018,.032),al.m)
+for i in range(46): a=R.uniform(0,6.28); q=R.uniform(.12,.40); z=.020 if q<.45 else .002; u=R.uniform(.006,.016); mesh('dust',[(-u,0,0),(u,0,.003),(0,u*1.2,.004)],[(0,1,2)],al.m).location=(dx+math.cos(a)*q,dy+math.sin(a)*q,z)
+bore=cyl((dx,dy,.0),.10,.020,None,(0,0,0),72,0,'bore'); D.objects.remove(bore,do_unlink=True)
+photo.hdri('kloofendal_misty_morning_puresky',float(E('SKY','.62')),float(E('ROT','120')))
+l=D.lights.new('sun','SUN'); l.energy=float(E('SUN','3.4')); l.angle=math.radians(1.6); l.color=(1,.94,.86); q=D.objects.new('sun',l); q.rotation_euler=Vector([float(v) for v in E('SUND','.74,-.34,-.50').split(',')]).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(q)
+el=math.radians(float(E('EL','58' if not por else '66'))); d=16; ty=float(E('TY','.62' if not por else '.46')); cam=camera((0,ty-d*math.cos(el),d*math.sin(el)),(0,ty,0),float(E('LENS','67' if not por else '69')),float(E('FST','5.6')),d); cam.data.sensor_width=36; cam.data.sensor_fit='VERTICAL' if por else 'HORIZONTAL'
+os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh()
+from bpy_extras.object_utils import world_to_camera_view as wv
+print('MARK',json.dumps({k:[round(c,4) for c in wv(s,cam,Vector((x,y-.98,0)))[:2]] for k,x,y,r in L}))
+MW={k:coat(.86,k) for k,*_ in L}; MK={k:coat(0.0,k) for k,*_ in L}
+for k in E('WHAT','white').split(','):
+    t0=time.time(); M=MW if k=='white' else MK
+    if k.startswith('#'): M={q:coat(1,q) for q in MW}
+    for o,kd in CO: o.data.materials.clear(); o.data.materials.append(M[kd])
+    render(f'{out}-{k}.png'); print(k,'seconds',round(time.time()-t0),flush=True)

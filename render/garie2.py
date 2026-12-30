@@ -33,7 +33,7 @@ if PIC=='broom':
     for o in D.objects:
         if o.name.startswith(('bar','mask')): o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False
     sun([float(v) for v in E('SUND','.66,.62,-.40').split(',')],float(E('SUN','7')),(1,.82,.60),.5)
-    cam=camera((0,-6.6,1.28),(0,0,1.28),float(E('LENS','52' if not por else '40'))); cam.data.sensor_width=36; cam.data.sensor_fit='HORIZONTAL' if not por else 'HORIZONTAL'; cam.data.shift_y=float(E('SHY','.045' if not por else '.26')); cam.data.shift_x=0
+    cam=camera((0,-6.6,1.28),(0,0,1.28),float(E('LENS','45' if not por else '40'))); cam.data.sensor_width=36; cam.data.sensor_fit='HORIZONTAL' if not por else 'HORIZONTAL'; cam.data.shift_y=float(E('SHY','-.012' if not por else '.26')); cam.data.shift_x=0
     if por: cam.data.lens=float(E('LENS','88'))
 else:
     w,h,L=3.0,2.2,7.5; pa=P('panel','#aeb6b4',.38,.7); el=P('el','#ff6a1f',.5,0,float(E('GLOW','3.2'))); dk=P('dk','#20282a',.5,.3)
