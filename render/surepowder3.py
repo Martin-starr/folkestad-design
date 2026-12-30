@@ -2,19 +2,19 @@
    WHAT=white,black   PORTRAIT=1"""
 from ukit import *
 import bmesh
-S=float(E('S','.25')); SPP=int(E('SPP','24')); por=bool(E('PORTRAIT')); out=E('OUT','out/sp3'); W,H=((1240,2100) if por else (2400,1500)); R=random.Random(5)
+S=float(E('S','.25')); SPP=int(E('SPP','24')); por=bool(E('PORTRAIT')); out=E('OUT','out/sp3'); W,H=((1240,2800) if por else (2400,1500)); R=random.Random(5)
 s=reset(int(W*S),int(H*S),SPP,'AgX'); s.render.film_transparent=False; s.cycles.max_bounces=6; s.cycles.diffuse_bounces=3; s.cycles.sample_clamp_indirect=5; photo.look(lk='AgX - Medium High Contrast',exp=float(E('EXP','0')))
 CO=[]; T=.012
 def coat(v,kind):
     """Colour everywhere, bright metal where the test went through."""
-    m=Mat('coat'); sp=m.t.nodes.new('ShaderNodeSeparateXYZ'); uv=m.t.nodes.new('ShaderNodeUVMap'); m.t.links.new(uv.outputs[0],sp.inputs[0]); x,y=sp.outputs[0],sp.outputs[1]; M=m.math; line=lambda e,w:M('LESS_THAN',M('ABSOLUTE',e),w); k=0.0
+    m=Mat('coat'); sp=m.t.nodes.new('ShaderNodeSeparateXYZ'); uv=m.t.nodes.new('ShaderNodeUVMap'); m.t.links.new(uv.outputs[0],sp.inputs[0]); x,y=sp.outputs[0],sp.outputs[1]; M=m.math; wob=M('SUBTRACT',m.noise(16,3,.6),.5); wid=M('ADD',.62,M('MULTIPLY',m.noise(110,3,.75),.95)); line=lambda e,w:M('LESS_THAN',M('ABSOLUTE',e),w); k=0.0; br=0.0
     if kind=='cut':      # six cuts each way, 3 mm apart, then dragged along with a blade
         for a,b in((x,y),(y,x)):
-            f=M('SUBTRACT',M('FRACT',M('ADD',M('DIVIDE',a,.05),.5)),.5); q=M('MULTIPLY',line(f,.075),M('MULTIPLY',line(a,.140),line(b,.205))); k=M('MAXIMUM',k,q)
+            f=M('SUBTRACT',M('FRACT',M('ADD',M('DIVIDE',a,.05),.5)),.5); f=M('ADD',f,M('MULTIPLY',wob,.10)); en_=M('MULTIPLY',line(a,.140),line(M('ADD',b,M('MULTIPLY',wob,.05)),.205)); q=M('MULTIPLY',line(f,M('MULTIPLY',wid,.052)),en_); k=M('MAXIMUM',k,q); br=M('MAXIMUM',br,M('MULTIPLY',line(M('SUBTRACT',f,.10),.05),en_))
     if kind=='scratch':
-        for sg in(1,-1): k=M('MAXIMUM',k,M('MULTIPLY',line(M('SUBTRACT',y,M('MULTIPLY',x,1.38*sg)),.0085),line(x,.32)))
+        for sg in(1,-1): e_=M('ADD',M('SUBTRACT',y,M('MULTIPLY',x,1.38*sg)),M('MULTIPLY',wob,.010)); k=M('MAXIMUM',k,M('MULTIPLY',line(e_,M('MULTIPLY',wid,.0082)),line(x,.32))); br=M('MAXIMUM',br,M('MULTIPLY',line(M('SUBTRACT',e_,.0135),.0055),line(x,.32)))
     if kind=='drill': d=M('SQRT',M('ADD',M('MULTIPLY',x,x),M('MULTIPLY',y,y))); k=M('LESS_THAN',d,.128)
-    col=m.mix(k,(v,v,v),srgb('#dfe2e2')); m.set(Base_Color=col,Roughness=photo.mixf(m,k,float(E('CR','.34')),.30) if k else float(E('CR','.34')),Metallic=k); h=M('ADD',M('MULTIPLY',m.noise(9,2,.5),.25),M('MULTIPLY',k,-3.0) if k else 0.0); m.bump(h,.35,.004); return m.m
+    shade=M('SUBTRACT',1.0,M('MULTIPLY',m.noise(240,2,.7),.35)); mt=m.t.nodes.new('ShaderNodeVectorMath'); mt.operation='SCALE'; mt.inputs[0].default_value=srgb('#dfe2e2'); m.t.links.new(shade,mt.inputs['Scale']); col=m.mix(k,(v,v,v),mt.outputs[0]); m.set(Base_Color=col,Roughness=photo.mixf(m,k,float(E('CR','.34')),.30) if k else float(E('CR','.34')),Metallic=k); h=M('ADD',M('MULTIPLY',m.noise(9,2,.5),.25),M('ADD',M('MULTIPLY',k,-3.0) if k else 0.0,M('MULTIPLY',br,1.6) if br else 0.0)); m.bump(h,.35,.004); return m.m
 def panel(kind,x,y,rot,z=0,fn=None,hole=None):
     """1.0 x 1.5 with round corners and the hole it hung from. fn(u,v)->x,y,z of the mid surface, u across, v along, both from the middle."""
     nu,nv=(150,220) if fn or hole else (60,90); fn=fn or (lambda u,v:(u,v,0)); V=[];U=[];F=[]; rc=.06; idx={}
@@ -50,7 +50,7 @@ def cone(u,v):      # bent over a cone, the coat on the outside where it has to 
     return (u,y*sg,z+dr(r))
 def dent(u,v):      # it rests on the bump under it and on its far edge
     d=math.hypot(u,v+.05); r=.155; h=.062; return (u,v,(.75-v)*.0775-h*(math.exp(-(d/r)**2*1.9))+.008*math.exp(-((d-.26)/.08)**2))
-L=[('cut',-3.02,.10,5),('bend',-1.50,-.06,-9),('hit',.02,.14,3),('drill',1.55,-.12,-6),('scratch',3.06,.12,4)] if not por else [('cut',-.76,.92,5),('hit',.76,1.02,-4),('bend',-.74,-1.02,-6),('drill',.78,-.92,5)]
+L=[('cut',-3.02,.10,5),('bend',-1.50,-.06,-9),('hit',.02,.14,3),('drill',1.55,-.12,-6),('scratch',3.06,.12,4)] if not por else [('cut',-.76,2.10,5),('hit',.76,2.20,-4),('bend',-.74,.02,-6),('drill',.78,.12,5),('scratch',-.70,-1.96,-5)]
 P={k:(x,y,r) for k,x,y,r in L}
 for k,x,y,r in L: panel(k,x,y,r,.006 if k!='hit' else .004,dict(bend=cone,hit=dent).get(k),hole=.10 if k=='drill' else None)
 bench=Mat('bench'); n=bench.noise(1.1,4,.5); n2=bench.noise(70,4,.7); bench.set(Base_Color=bench.ramp(bench.math('ADD',bench.math('MULTIPLY',n,.7),bench.math('MULTIPLY',n2,.3)),[(.3,srgb(E('B1','#d3d7d8'))),(.7,srgb(E('B2','#e3e6e6')))]),Roughness=.62); bench.bump(n2,.10,.004); box(-30,-30,-1,60,60,1,bench.m,0,'bench')

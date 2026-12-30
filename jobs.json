@@ -1,117 +1,117 @@
 [
  {
-  "n": "r2ex-d-old",
-  "s": "excel3",
-  "c": "S=1.6 SPP=48 RES=2k WHAT=old OUT=../out/r2ex-d python excel3.py"
+  "n": "r2hu-d-white",
+  "s": "surepowder",
+  "c": "S=1.6 SPP=64 RES=2k CR=.52 CS=.35 GIOR=2.6 LAMP=10 CEILE=.55 SUND=.86,.34,-.42 SUN=6.2 TREES= SKYN=kloofendal_misty_morning_puresky ROT=200 N=5 POLE=-6.2,-5.5,7.2 FROM=-8.5,-17,1.7 TO=6.0,0,13.2 LENS=26 SH=-.25,0 WHAT=white OUT=../out/r2hu-d python surepowder.py"
  },
  {
-  "n": "r2ex-d-white",
-  "s": "excel3",
-  "c": "S=1.6 SPP=48 RES=2k WHAT=white OUT=../out/r2ex-d python excel3.py"
+  "n": "r2fi-d-white",
+  "s": "surepowder2",
+  "c": "S=1.6 SPP=56 RES=2k PIC=fin WHAT=white OUT=../out/r2fi-d python surepowder2.py"
  },
  {
-  "n": "r2ex-d-black",
-  "s": "excel3",
-  "c": "S=1.6 SPP=48 RES=2k WHAT=black,id OUT=../out/r2ex-d python excel3.py"
+  "n": "r2mi-d-white",
+  "s": "micro2",
+  "c": "S=1.6 SPP=72 RES=2k WHAT=white OUT=../out/r2mi-d python micro2.py"
  },
  {
-  "n": "r2ee-d-white",
-  "s": "excel3",
-  "c": "S=1.6 SPP=64 RES=2k EVE=1 WHAT=white OUT=../out/r2ee-d python excel3.py"
+  "n": "r2te-d-white",
+  "s": "surepowder3",
+  "c": "S=1.6 SPP=56 RES=2k SUND=.80,-.34,-.34 WIN=16 SUN=4.3 WHAT=white OUT=../out/r2te-d python surepowder3.py"
  },
  {
-  "n": "r2ee-d-black",
-  "s": "excel3",
-  "c": "S=1.6 SPP=64 RES=2k EVE=1 WHAT=black OUT=../out/r2ee-d python excel3.py"
+  "n": "r2ra-d-white",
+  "s": "surepowder4",
+  "c": "S=1.6 SPP=64 RES=2k PIC=rail WHAT=white OUT=../out/r2ra-d python surepowder4.py"
  },
  {
-  "n": "r2e2-d-one",
-  "s": "excel2",
-  "c": "S=1.6 SPP=48 RES=2k PIC=one OUT=../out/r2e2-d python excel2.py"
+  "n": "r2hu-d-black",
+  "s": "surepowder",
+  "c": "S=1.6 SPP=64 RES=2k CR=.52 CS=.35 GIOR=2.6 LAMP=10 CEILE=.55 SUND=.86,.34,-.42 SUN=6.2 TREES= SKYN=kloofendal_misty_morning_puresky ROT=200 N=5 POLE=-6.2,-5.5,7.2 FROM=-8.5,-17,1.7 TO=6.0,0,13.2 LENS=26 SH=-.25,0 WHAT=black OUT=../out/r2hu-d python surepowder.py"
  },
  {
-  "n": "r2e2-d-many",
-  "s": "excel2",
-  "c": "S=1.6 SPP=48 RES=2k PIC=many OUT=../out/r2e2-d python excel2.py"
+  "n": "r2fi-d-black",
+  "s": "surepowder2",
+  "c": "S=1.6 SPP=56 RES=2k PIC=fin WHAT=black OUT=../out/r2fi-d python surepowder2.py"
  },
  {
-  "n": "r2e2-d-bar",
-  "s": "excel2",
-  "c": "S=1.6 SPP=48 RES=2k RES=4k PIC=bar OUT=../out/r2e2-d python excel2.py"
+  "n": "r2mi-d-black",
+  "s": "micro2",
+  "c": "S=1.6 SPP=72 RES=2k WHAT=black OUT=../out/r2mi-d python micro2.py"
  },
  {
-  "n": "r2eh-d-old",
-  "s": "excel2",
-  "c": "S=4.8 SPP=48 RES=2k HM=old BORDER=.33333,.33333,.66667,.66667 PIC=one OUT=../out/r2eh-d python excel2.py"
+  "n": "r2te-d-black",
+  "s": "surepowder3",
+  "c": "S=1.6 SPP=56 RES=2k SUND=.80,-.34,-.34 WIN=16 SUN=4.3 WHAT=black OUT=../out/r2te-d python surepowder3.py"
  },
  {
-  "n": "r2eh-d-white",
-  "s": "excel2",
-  "c": "S=4.8 SPP=48 RES=2k HM=white BORDER=.33333,.33333,.66667,.66667 PIC=one OUT=../out/r2eh-d python excel2.py"
+  "n": "r2ra-d-black",
+  "s": "surepowder4",
+  "c": "S=1.6 SPP=64 RES=2k PIC=rail WHAT=black OUT=../out/r2ra-d python surepowder4.py"
  },
  {
-  "n": "r2eh-d-black",
-  "s": "excel2",
-  "c": "S=4.8 SPP=48 RES=2k HM=black BORDER=.33333,.33333,.66667,.66667 PIC=one OUT=../out/r2eh-d python excel2.py"
+  "n": "r2he-d",
+  "s": "surepowder4",
+  "c": "S=1.6 SPP=72 RES=2k PIC=heaps OUT=../out/r2he-d python surepowder4.py"
  },
  {
-  "n": "r2ex-p-old",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k WHAT=old OUT=../out/r2ex-p python excel3.py"
+  "n": "r2hu-p-white",
+  "s": "surepowder",
+  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k CR=.52 CS=.35 GIOR=2.6 LAMP=10 CEILE=.55 SUND=.86,.34,-.42 SUN=6.2 TREES= SKYN=kloofendal_misty_morning_puresky ROT=200 FROM=-9.5,-20,1.7 TO=3.2,0,15.8 LENS=25 SH=0,.24 WHAT=white OUT=../out/r2hu-p python surepowder.py"
  },
  {
-  "n": "r2ex-p-white",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k WHAT=white OUT=../out/r2ex-p python excel3.py"
+  "n": "r2fi-p-white",
+  "s": "surepowder2",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=fin WHAT=white OUT=../out/r2fi-p python surepowder2.py"
  },
  {
-  "n": "r2ex-p-black",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k WHAT=black,id OUT=../out/r2ex-p python excel3.py"
+  "n": "r2mi-p-white",
+  "s": "micro2",
+  "c": "PORTRAIT=1 S=1.25 SPP=72 RES=2k WHAT=white OUT=../out/r2mi-p python micro2.py"
  },
  {
-  "n": "r2ee-p-white",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k EVE=1 WHAT=white OUT=../out/r2ee-p python excel3.py"
+  "n": "r2te-p-white",
+  "s": "surepowder3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k TY=.30 LENS=52 SUND=.80,-.34,-.34 WIN=16 SUN=4.3 WHAT=white OUT=../out/r2te-p python surepowder3.py"
  },
  {
-  "n": "r2ee-p-black",
-  "s": "excel3",
-  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k EVE=1 WHAT=black OUT=../out/r2ee-p python excel3.py"
+  "n": "r2ra-p-white",
+  "s": "surepowder4",
+  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k PIC=rail WHAT=white OUT=../out/r2ra-p python surepowder4.py"
  },
  {
-  "n": "r2e2-p-one",
-  "s": "excel2",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k PIC=one OUT=../out/r2e2-p python excel2.py"
+  "n": "r2hu-p-black",
+  "s": "surepowder",
+  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k CR=.52 CS=.35 GIOR=2.6 LAMP=10 CEILE=.55 SUND=.86,.34,-.42 SUN=6.2 TREES= SKYN=kloofendal_misty_morning_puresky ROT=200 FROM=-9.5,-20,1.7 TO=3.2,0,15.8 LENS=25 SH=0,.24 WHAT=black OUT=../out/r2hu-p python surepowder.py"
  },
  {
-  "n": "r2e2-p-many",
-  "s": "excel2",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k PIC=many OUT=../out/r2e2-p python excel2.py"
+  "n": "r2fi-p-black",
+  "s": "surepowder2",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=fin WHAT=black OUT=../out/r2fi-p python surepowder2.py"
  },
  {
-  "n": "r2e2-p-bar",
-  "s": "excel2",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k RES=4k PIC=bar OUT=../out/r2e2-p python excel2.py"
+  "n": "r2mi-p-black",
+  "s": "micro2",
+  "c": "PORTRAIT=1 S=1.25 SPP=72 RES=2k WHAT=black OUT=../out/r2mi-p python micro2.py"
  },
  {
-  "n": "r2eh-p-old",
-  "s": "excel2",
-  "c": "PORTRAIT=1 S=3.0 SPP=48 RES=2k HM=old BORDER=.29167,.29167,.70833,.70833 PIC=one OUT=../out/r2eh-p python excel2.py"
+  "n": "r2te-p-black",
+  "s": "surepowder3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k TY=.30 LENS=52 SUND=.80,-.34,-.34 WIN=16 SUN=4.3 WHAT=black OUT=../out/r2te-p python surepowder3.py"
  },
  {
-  "n": "r2eh-p-white",
-  "s": "excel2",
-  "c": "PORTRAIT=1 S=3.0 SPP=48 RES=2k HM=white BORDER=.29167,.29167,.70833,.70833 PIC=one OUT=../out/r2eh-p python excel2.py"
+  "n": "r2ra-p-black",
+  "s": "surepowder4",
+  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k PIC=rail WHAT=black OUT=../out/r2ra-p python surepowder4.py"
  },
  {
-  "n": "r2eh-p-black",
-  "s": "excel2",
-  "c": "PORTRAIT=1 S=3.0 SPP=48 RES=2k HM=black BORDER=.29167,.29167,.70833,.70833 PIC=one OUT=../out/r2eh-p python excel2.py"
+  "n": "r2he-p",
+  "s": "surepowder4",
+  "c": "PORTRAIT=1 S=1.25 SPP=72 RES=2k PIC=heaps OUT=../out/r2he-p python surepowder4.py"
  },
  {
-  "n": "r2e4",
-  "s": "excel4",
-  "c": "S=1.6 SPP=64 RES=2k OUT=../out/r2e4 python excel4.py"
+  "n": "r2ba",
+  "s": "surepowder4",
+  "c": "S=1.6 SPP=80 RES=2k PIC=baths OUT=../out/r2ba python surepowder4.py && S=3.2 SPP=48 RES=2k PIC=load OUT=../out/r2ba python surepowder4.py"
  }
 ]

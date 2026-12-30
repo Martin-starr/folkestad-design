@@ -6,7 +6,7 @@ S=float(E('S','.25')); SPP=int(E('SPP','24')); por=bool(E('PORTRAIT')); PIC=E('P
 s=reset(int(W*S),int(H*S),SPP,'AgX'); s.render.film_transparent=False; s.cycles.max_bounces=6; s.cycles.diffuse_bounces=3; s.cycles.sample_clamp_indirect=5; photo.look(lk='AgX - Medium High Contrast',exp=float(E('EXP','0')))
 V=lambda k,d:[float(x) for x in E(k,d).split(',')]; CO=[]
 def coat(v,kind):
-    m=Mat('coat'); m.set(Base_Color=(v,v,v),Roughness=.40 if kind=='fin' else .34)
+    m=Mat('coat'); m.set(Base_Color=(v,v,v),Roughness=.50 if kind=='fin' else .34); m.b.inputs['Specular IOR Level'].default_value=.32 if kind=='fin' else .5
     if kind=='fin': m.bump(m.math('ADD',m.noise(420,2,.45),m.math('MULTIPLY',m.noise(1500,3,.7),.4)),.12,.0006)
     else: # flowed powder: soft orange peel on top, flakes of pigment and a few closed pores where it is cut
         m.bump(m.math('ADD',m.math('MULTIPLY',m.noise(3.2,2,.4),1.0),m.math('MULTIPLY',m.noise(26,3,.6),.10)),.42,.07); ge=m.t.nodes.new('ShaderNodeNewGeometry'); sp=m.t.nodes.new('ShaderNodeSeparateXYZ'); m.t.links.new(ge.outputs['True Normal'],sp.inputs[0]); cutf=m.math('GREATER_THAN',m.math('MULTIPLY',sp.outputs[1],-1.0),.7)
@@ -31,10 +31,10 @@ if PIC=='fin':      # metres. The blades hang down, we stand under them and look
         e=D.objects.new('b',None); bpy.context.collection.objects.link(e)
         for p in parts: p.parent=e
         e.location=(x,y,0); e.rotation_euler=(0,0,math.radians(rot)); return e
-    AL=brushed('alu','#cfd3d4',.30,40,(60,60,1)); IN=brushed('in','#8f9597',.45,14,(1,1,30),bump=.1); DK=Mat('dk'); DK.set(Base_Color=srgb('#15181a'),Roughness=.6); DK=DK.m
+    AL=brushed('alu','#eceeee',.36,40,(60,60,1),bump=.12); IN=brushed('in','#d5d9da',.50,14,(1,1,30),bump=.1); DK=Mat('dk'); DK.set(Base_Color=srgb('#15181a'),Roughness=.6); DK=DK.m
     for k in range(-3,9 if not por else 7): blade(k*.42+.0,.0+k*.10,float(E('RT','26'))+k*7)
     wall=box(-4,.95,-.35,9,.1,5,None,0,'band'); CO.append(wall); gl=Mat('g'); gl.set(Base_Color=srgb('#2a3436'),Roughness=.05); box(-4,.90,.62,9,.05,5,gl.m,0,'glass')
-    photo.hdri('kloofendal_misty_morning_puresky',float(E('SKY','1.0')),float(E('ROT','200'))); sun(V('SUND','.72,.52,-.42'),4.6,(1,.93,.84),.8); light((-.6,-1.4,-1.6),(0,0,0),1.6,16,(1,.97,.92))
+    photo.hdri('kloofendal_misty_morning_puresky',float(E('SKY','1.0')),float(E('ROT','200'))); sun(V('SUND','.72,.52,-.42'),4.6,(1,.93,.84),.8); light((-.6,-1.4,-1.6),(0,0,0),1.6,float(E('F1','22')),(1,.97,.92)); light((1.5,2.3,-1.5),(0,.1,0),2.6,float(E('F2','60')),(1,.98,.95)); [light((k_*.42+math.cos(math.radians(26+k_*7+90))*0,k_*.10,-.55),(k_*.42,k_*.10,.3),.34,float(E('F3','2.2')),(1,.98,.95)) for k_ in range(-1,4)]
     a,b,l=(V('FROM','-.62,-1.02,-.60'),V('TO','.10,.02,.10'),44) if not por else (V('FROM','-.46,-1.10,-.72'),V('TO','.02,.0,.13'),58); cam=camera(a,b,float(E('LENS',l)),float(E('FST','9')),(Vector((0,-.05,0))-Vector(a)).length); cam.data.sensor_width=36; cam.data.clip_start=.01; cam.data.sensor_fit='VERTICAL' if por else 'HORIZONTAL'; cam.data.shift_x,cam.data.shift_y=V('SH','-.12,.02' if not por else '0,.10')
 else:      # 100 microns = 1 unit: a block of aluminium, blasted top, .60 of coat, and a hair .70 across
     n=520; x=np.linspace(-9,9,n); y=np.linspace(0,9,260); r=np.random.default_rng(2)
