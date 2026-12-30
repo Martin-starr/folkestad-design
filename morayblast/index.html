@@ -100,7 +100,7 @@ p{text-wrap:pretty}
 <script>
 /* Paint: one still photograph in layers, mixed live. WebGL2, no library. Flat walls are smoothed from a coarser copy and get a grain finer than one step of colour, so the compression never shows. Paint(canvas,shader,{name:{src,near}},{f:[x,y],z}) or null */
 function Paint(cv,fs,tx,o={}){
- const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+ const gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},P=gl.createProgram();
  gl.attachShader(P,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;out vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 v;out vec4 o;uniform vec2 R,S,F;uniform float Z;vec2 cover(vec2 q){float s=max(R.x/S.x,R.y/S.y)*Z;return F+(q-F)*R/(S*s);}\nvec3 soft(sampler2D t,vec2 u){vec3 a=texture(t,u,-.5).rgb,b=textureLod(t,u,4.).rgb,d=abs(a-b)*255.;return mix(b,a,smoothstep(1.4,3.6,max(d.r,max(d.g,d.b))));}\nfloat rnd(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\n'+fs.replace(/texture\((\w+),(\w+),-\.5\)\.rgb/g,'soft($1,$2)').replace('void main(','void pic(')+'\nvoid main(){pic();vec2 g=gl_FragCoord.xy;o.rgb+=(rnd(g)+rnd(g+71.7)-1.)*.0056;}'));
  gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
@@ -212,7 +212,7 @@ function pier([x0,y0,x1,y1]){
  {const e=n*SP;id=2;bar(at(e-1,0,DZ+.3),at(e+7.5,0,DZ+.3),9,.6);id=1;for(const a of[.5,3.4,6.6])for(const v of[-3.9,0,3.9])rod(at(e+a,v,-1.2),at(e+a,v,DZ),.26,10);id=2;bar(at(e+1.2,-1.6,DZ+1.85),at(e+4.6,-1.6,DZ+1.85),2.8,2.5);bar(at(e+.9,-1.6,DZ+3.22),at(e+4.9,-1.6,DZ+3.22),3.4,.24);for(const[a,b,r]of[[.6,6.4,.42],[6.4,6.6,.95],[6.6,7.7,.5],[7.7,8.05,.66]])rod(at(e+5.6,2.2,DZ+a),at(e+5.6,2.2,DZ+b),r,12)}
  return{v:new Float32Array(V),p:[x0,y0,...ax],sp:SP}}
 window.Tide=function(cv,opt){
- const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+ const gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},IX={A:0,B:1,C:2,N:3,G:4,K:5,M:6};
  const prog=(v,f)=>{const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,v));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,f));['p','q','n','k'].forEach((a,i)=>gl.bindAttribLocation(P,i?i-1:0,a));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));const U={};P.u=(k,...x)=>{if(!(k in U))U[k]=gl.getUniformLocation(P,k);if(U[k])gl['uniform'+x.length+'f'](U[k],...x)};gl.useProgram(P);for(const k in IX){const l=gl.getUniformLocation(P,k);if(l)gl.uniform1i(l,IX[k])}return P};
  const Pf=prog(VS,FS),Pg=prog(GV,GF),Pk=prog(GV,KF),Pm=prog(GV,MF),geo=pier(opt.pier),S={h:4.4,t:0,a:-9,b:-9,zm:1,px:0,F:opt.focus||[.5,.5]},c=opt.cam;

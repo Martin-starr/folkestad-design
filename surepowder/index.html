@@ -115,7 +115,7 @@ p{text-wrap:pretty}
 <script>
 /* Paint: one still photograph in layers, mixed live. WebGL2, no library. Flat walls are smoothed from a coarser copy and get a grain finer than one step of colour, so the compression never shows. Paint(canvas,shader,{name:{src,near}},{f:[x,y],z}) or null */
 function Paint(cv,fs,tx,o={}){
- const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+ const gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},P=gl.createProgram();
  gl.attachShader(P,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;out vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 v;out vec4 o;uniform vec2 R,S,F;uniform float Z;vec2 cover(vec2 q){float s=max(R.x/S.x,R.y/S.y)*Z;return F+(q-F)*R/(S*s);}\nvec3 soft(sampler2D t,vec2 u){vec3 a=texture(t,u,-.5).rgb,b=textureLod(t,u,4.).rgb,d=abs(a-b)*255.;return mix(b,a,smoothstep(1.4,3.6,max(d.r,max(d.g,d.b))));}\nfloat rnd(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\n'+fs.replace(/texture\((\w+),(\w+),-\.5\)\.rgb/g,'soft($1,$2)').replace('void main(','void pic(')+'\nvoid main(){pic();vec2 g=gl_FragCoord.xy;o.rgb+=(rnd(g)+rnd(g+71.7)-1.)*.0056;}'));
  gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
