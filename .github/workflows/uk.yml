@@ -1,0 +1,77 @@
+name: Render farm UK
+on:
+  push:
+    branches: [render-uk]
+permissions:
+  contents: read
+concurrency:
+  group: render-uk
+  cancel-in-progress: false
+jobs:
+  prep:
+    name: Job list
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.list.outputs.jobs }}
+      scenes: ${{ steps.list.outputs.scenes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          echo "jobs=$(python3 -c "import json;print(json.dumps(json.load(open('jobs.json'))))")" >> "$GITHUB_OUTPUT"
+          echo "scenes=$(python3 -c "import json;print(json.dumps(sorted({j['s'] for j in json.load(open('jobs.json'))})))")" >> "$GITHUB_OUTPUT"
+  assets:
+    name: Assets ${{ matrix.scene }}
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        scene: ${{ fromJson(needs.prep.outputs.scenes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 grab.py assets.json ${{ matrix.scene }} && du -sh mats && tar cf mats.tar mats
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assets-${{ matrix.scene }}
+          path: mats.tar
+          compression-level: 0
+          retention-days: 1
+  render:
+    name: ${{ matrix.job.n }}
+    needs: [prep, assets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 11
+      matrix:
+        job: ${{ fromJson(needs.prep.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: assets-${{ matrix.job.s }}
+      - run: tar xf mats.tar && rm mats.tar && ls mats | head -40
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install --quiet -r requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libgl1 libegl1 libsm6 libice6 >/dev/null
+      - name: Render
+        working-directory: render
+        run: |
+          export MATS=$GITHUB_WORKSPACE/mats FW=1.05 ADAPT=.015 TRES=4k
+          mkdir -p ../out; nproc; free -g | head -2
+          time ( ${{ matrix.job.c }} )
+          ls -la ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.job.n }}
+          path: out
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
