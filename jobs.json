@@ -1,77 +1,22 @@
 [
  {
-  "n": "ex2-d-bar",
-  "s": "excel2",
-  "c": "S=1.6 SPP=48 RES=2k PIC=bar OUT=../out/ex2-d python excel2.py"
- },
- {
-  "n": "ex2-p-bar",
-  "s": "excel2",
-  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k PIC=bar OUT=../out/ex2-p python excel2.py"
- },
- {
-  "n": "night-0",
-  "s": "night",
-  "c": "BAY=0 S=1.6 SPP=56 OUT=../out/night python night.py"
- },
- {
-  "n": "line-0",
-  "s": "line",
-  "c": "PART=0 STATE=old S=1.4 SPP=48 OUT=../out/line python line.py && PART=0 STATE=steel S=1.4 SPP=48 OUT=../out/line python line.py && PART=0 STATE=coat S=1.4 SPP=48 OUT=../out/line python line.py && PART=0 STATE=hot S=1.4 SPP=48 OUT=../out/line python line.py"
- },
- {
-  "n": "line-1",
-  "s": "line",
-  "c": "PART=1 STATE=old S=1.4 SPP=48 OUT=../out/line python line.py && PART=1 STATE=steel S=1.4 SPP=48 OUT=../out/line python line.py && PART=1 STATE=coat S=1.4 SPP=48 OUT=../out/line python line.py && PART=1 STATE=hot S=1.4 SPP=48 OUT=../out/line python line.py"
- },
- {
-  "n": "sure-d-parts",
-  "s": "sureline",
-  "c": "S=1.6 SPP=1 RES=2k ROT=112 WHAT=parts OUT=../out/sure-d python sureline.py"
- },
- {
-  "n": "sure-p-parts",
-  "s": "sureline",
-  "c": "PORTRAIT=1 S=1.25 SPP=1 RES=2k ROT=112 WHAT=parts OUT=../out/sure-p python sureline.py"
- },
- {
-  "n": "sp-d-fin-white",
+  "n": "sp3-d-white",
   "s": "surepowder2",
-  "c": "S=1.6 SPP=56 RES=2k PIC=fin WHAT=white OUT=../out/sp-d python surepowder2.py"
+  "c": "S=1.6 SPP=56 RES=2k WHAT=white OUT=../out/sp3-d python surepowder3.py"
  },
  {
-  "n": "sp-d-fin-black",
+  "n": "sp3-d-black",
   "s": "surepowder2",
-  "c": "S=1.6 SPP=56 RES=2k PIC=fin WHAT=black OUT=../out/sp-d python surepowder2.py"
+  "c": "S=1.6 SPP=56 RES=2k WHAT=black OUT=../out/sp3-d python surepowder3.py"
  },
  {
-  "n": "sp-d-micro-white",
+  "n": "sp3-p-white",
   "s": "surepowder2",
-  "c": "S=1.6 SPP=56 RES=2k PIC=micro WHAT=white OUT=../out/sp-d python surepowder2.py"
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k WHAT=white OUT=../out/sp3-p python surepowder3.py"
  },
  {
-  "n": "sp-d-micro-black",
+  "n": "sp3-p-black",
   "s": "surepowder2",
-  "c": "S=1.6 SPP=56 RES=2k PIC=micro WHAT=black OUT=../out/sp-d python surepowder2.py"
- },
- {
-  "n": "sp-p-fin-white",
-  "s": "surepowder2",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=fin WHAT=white OUT=../out/sp-p python surepowder2.py"
- },
- {
-  "n": "sp-p-fin-black",
-  "s": "surepowder2",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=fin WHAT=black OUT=../out/sp-p python surepowder2.py"
- },
- {
-  "n": "sp-p-micro-white",
-  "s": "surepowder2",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=micro WHAT=white OUT=../out/sp-p python surepowder2.py"
- },
- {
-  "n": "sp-p-micro-black",
-  "s": "surepowder2",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=micro WHAT=black OUT=../out/sp-p python surepowder2.py"
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k WHAT=black OUT=../out/sp3-p python surepowder3.py"
  }
 ]

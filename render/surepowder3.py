@@ -56,20 +56,26 @@ for k,x,y,r in L: panel(k,x,y,r,.006 if k!='hit' else .004,dict(bend=cone,hit=de
 bench=Mat('bench'); n=bench.noise(1.1,4,.5); n2=bench.noise(70,4,.7); bench.set(Base_Color=bench.ramp(bench.math('ADD',bench.math('MULTIPLY',n,.7),bench.math('MULTIPLY',n2,.3)),[(.3,srgb(E('B1','#d3d7d8'))),(.7,srgb(E('B2','#e3e6e6')))]),Roughness=.62); bench.bump(n2,.10,.004); box(-30,-30,-1,60,60,1,bench.m,0,'bench')
 st=Mat('ball'); st.set(Base_Color=srgb('#c9ced0'),Metallic=1.0,Roughness=.10); st.bump(st.noise(40,3,.6),.02,.002)
 def ball(x,y,r): bpy.ops.mesh.primitive_uv_sphere_add(segments=128,ring_count=64,radius=r,location=(x,y,r)); o=bpy.context.object; o.data.materials.append(st.m); [setattr(p,'use_smooth',True) for p in o.data.polygons]
-hx,hy,hr=P['hit']; ball(hx+(.72 if not por else -.60),hy-(.66 if not por else .74),.13)
+hx,hy,hr=P['hit']; ball(hx+(.72 if not por else -.74),hy-(.66 if not por else .70),.13)
 def curl(x,y,a,turns,r0,mat,rs=R):      # a chip from the drill: a thin ribbon wound into a spiral
-    n=int(turns*40); v=[];f=[]; w=.036
+    n=int(turns*40); v=[];f=[]; w=.040; ph=rs.uniform(0,6.28)
     for i in range(n+1):
-        t=i/40*2*math.pi; r=r0*(1-.28*i/n); c=Vector((i/n*turns*.052,r*math.cos(t),r*math.sin(t)+r0)); d=Vector((w,0,0))*(.6+.4*math.sin(i*.9)); v+=[tuple(c-d/2),tuple(c+d/2)]
+        t=i/40*2*math.pi; r=r0*(1-.34*i/n)*(1+.05*math.sin(i*.23+ph)); c=Vector((i/n*turns*.056,r*math.cos(t),r*math.sin(t)+r0)); d=Vector((w,0,0))*(.80+.10*math.sin(i*.21+ph)+.05*math.sin(i*1.7))*min(1,.25+i/9,.25+(n-i)/7); v+=[tuple(c-d/2),tuple(c+d/2)]
         if i: k=2*i; f.append((k-2,k-1,k+1,k))
-    o=mesh('curl',v,f,mat); o.rotation_euler=(0,0,a); o.location=(x,y,.004); so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.004; [setattr(p,'use_smooth',True) for p in o.data.polygons]; return o
+    o=mesh('curl',v,f,mat); o.rotation_euler=(0,0,a); o.location=(x,y,.004); so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.0025; [setattr(p,'use_smooth',True) for p in o.data.polygons]; return o
 al=Mat('al'); al.set(Base_Color=srgb('#d9dcdc'),Metallic=1.0,Roughness=.28); dx,dy,dr=P['drill']
 for i in range(9): a=R.uniform(0,6.28); q=R.uniform(.16,.44); o=curl(dx+math.cos(a)*q,dy+math.sin(a)*q*1.1-.06,R.uniform(0,6.28),R.uniform(1.2,3.6),R.uniform(.016,.034),al.m); o.location.z=.024
 for i in range(5): a=R.uniform(3.6,5.6); q=R.uniform(.98,1.22); curl(dx+math.cos(a)*q*.7,dy+math.sin(a)*q,R.uniform(0,6.28),R.uniform(1.5,3.2),R.uniform(.018,.032),al.m)
-for i in range(46): a=R.uniform(0,6.28); q=R.uniform(.12,.40); z=.020 if q<.45 else .002; u=R.uniform(.006,.016); mesh('dust',[(-u,0,0),(u,0,.003),(0,u*1.2,.004)],[(0,1,2)],al.m).location=(dx+math.cos(a)*q,dy+math.sin(a)*q,z)
+from mathutils import Euler
+for i in range(64):      # crumbs of metal and powder, every one its own shape, lying as they fell
+    a=R.uniform(0,6.28); q=.12+.34*R.random()**1.3; n=R.randint(3,6); u=R.uniform(.004,.013); e=R.uniform(.35,.9); pts=[(u*math.cos(k/n*6.283+R.uniform(-.3,.3))*R.uniform(.7,1.2),u*e*math.sin(k/n*6.283+R.uniform(-.3,.3))*R.uniform(.7,1.2),R.uniform(-.001,.0015)) for k in range(n)]
+    o=mesh('dust',pts,[tuple(range(n))],al.m); o.rotation_euler=Euler((R.uniform(-.35,.35),R.uniform(-.35,.35),R.uniform(0,6.28))); o.location=(dx+math.cos(a)*q,dy+math.sin(a)*q,.0225); so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.0022
 bore=cyl((dx,dy,.0),.10,.020,None,(0,0,0),72,0,'bore'); D.objects.remove(bore,do_unlink=True)
 photo.hdri('kloofendal_misty_morning_puresky',float(E('SKY','.62')),float(E('ROT','120')))
 l=D.lights.new('sun','SUN'); l.energy=float(E('SUN','3.4')); l.angle=math.radians(1.6); l.color=(1,.94,.86); q=D.objects.new('sun',l); q.rotation_euler=Vector([float(v) for v in E('SUND','.74,-.34,-.50').split(',')]).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(q)
+if float(E('WIN','24')):
+    a=D.lights.new('win','AREA'); a.shape='RECTANGLE'; a.size=float(E('WW','17')); a.size_y=float(E('WH','1.0')); a.energy=float(E('WIN','24'))*16; a.color=(1,.98,.95); wo=D.objects.new('win',a); wo.location=(float(E('WX','0')),float(E('WY','8.4')),float(E('WZ','9.5'))); wo.rotation_euler=(Vector((float(E('WX','0'))*.3,0,0))-wo.location).to_track_quat('-Z','Y').to_euler(); wo.rotation_euler.rotate_axis('Z',math.radians(float(E('WR','7')))); bpy.context.collection.objects.link(wo)
+    co_=D.collections.new('lit'); [co_.objects.link(o) for o,_ in CO]; wo.light_linking.receiver_collection=co_
 el=math.radians(float(E('EL','58' if not por else '66'))); d=16; ty=float(E('TY','.62' if not por else '.46')); cam=camera((0,ty-d*math.cos(el),d*math.sin(el)),(0,ty,0),float(E('LENS','67' if not por else '69')),float(E('FST','5.6')),d); cam.data.sensor_width=36; cam.data.sensor_fit='VERTICAL' if por else 'HORIZONTAL'
 os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh()
 from bpy_extras.object_utils import world_to_camera_view as wv
