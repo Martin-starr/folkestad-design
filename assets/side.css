@@ -1,0 +1,172 @@
+/* Folkestad Design: undersidene (personvern, arbeid, blogg).
+   Farger, skrift, mål og knapper er de samme som på forsiden (/no/). Endres de der, endres de her. */
+@font-face{font-family:Manrope;src:url(/assets/ny3/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(/assets/ny3/manrope-x.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+A7,U+A9,U+B2,U+E8,U+2022}
+
+:root{color-scheme:only light;
+  --ink:#2d2a23;--paper:#fbf8f3;--quiet:#645f57;--line:#dcd7cd;--blue:#2439d6;--cloth:#ece8df;
+  --gut:clamp(1rem,3.34vw,4rem);--gap:clamp(.75rem,1.67vw,2rem);--r:clamp(1.5rem,2.8vw,2.75rem);--e:cubic-bezier(.16,1,.3,1);
+  --d2:clamp(2.75rem,6.3vw,7.5rem);--h2:clamp(1.75rem,2.7vw,3.25rem);--t1:clamp(1.25rem,1.68vw,1.875rem);--t0:clamp(1.0625rem,1.2vw,1.25rem);
+  --sec:clamp(3.5rem,6.4vw,7rem)}
+
+*,::before,::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--cloth);scrollbar-color:var(--ink) transparent}
+body{margin:0;font:500 var(--t0)/1.55 Manrope,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.015em;color:var(--ink);background:var(--cloth);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,p,dl,dd,dt,ul,ol,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+img,picture{display:block}
+img{max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+
+/* Grid, big type, the blue dot */
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);padding-inline:var(--gut)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.st{display:inline-block;width:.235em;height:.235em;border-radius:50%;background:var(--blue);margin-left:.095em;vertical-align:baseline}
+.wm{font-weight:800;font-size:1.75rem;line-height:3rem;letter-spacing:-.085em;white-space:nowrap}
+::selection{background:var(--blue);color:#fff}
+
+/* Cloth over the big surfaces, never over running text. Pictures, the paper sheet and the blue end lie on top of it */
+body,.cv{position:relative;isolation:isolate}
+body::after,.cv::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:var(--wv) 0 0/var(--wz);opacity:var(--wo,.62)}
+
+/* Links, buttons, focus */
+.a{background:linear-gradient(currentColor,currentColor) 0 100%/100% .07em no-repeat;transition:background-size .6s var(--e)}
+.a.bare{background-size:0 .07em}
+.b{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.7em;min-height:3.5rem;padding:0 1.5rem;border-radius:99rem;background:var(--blue);color:#fff;font-weight:700;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent}
+.b::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--ink);border-radius:inherit;transform:translateY(102%);transition:transform .6s var(--e)}
+.b.w{background:#fffdf9;color:var(--ink);transition:color .3s}
+.b .ar{transition:transform .6s var(--e)}
+@media(hover:hover){
+  .b:hover::before{transform:none}.b:hover .ar{transform:translateX(.25em)}.b.w:hover{color:#fff}
+  .a:hover{background-size:0 .07em;background-position:100% 100%}
+  .a.bare:hover,a:hover>.a.bare{background-size:100% .07em;background-position:0 100%}
+}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:.25rem}
+.b:focus-visible{border-radius:99rem}
+.cta :focus-visible,.ft :focus-visible{outline-color:#fff}
+.skip{position:fixed;z-index:60;left:var(--gut);top:.75rem;min-height:3rem;display:flex;align-items:center;padding:0 1.25rem;border-radius:99rem;background:var(--ink);color:var(--paper);font-weight:700;transform:translateY(-200%)}
+.skip:focus{transform:none}
+main:focus{outline:0}
+
+/* Top line */
+.bar{position:relative;z-index:5;display:flex;align-items:center;gap:clamp(1rem,2.1vw,2.25rem);padding:clamp(.625rem,1.7svh,1rem) var(--gut) 0;font-weight:600;font-size:1.0625rem}
+.bar .wm{margin-right:auto}
+.bar nav{display:flex;align-items:center;gap:inherit}
+.bar nav a:not(.b){min-height:3rem;display:flex;align-items:center}
+.bar .b{min-height:3rem;padding:0 1.25rem}
+
+/* First screen */
+.hero{padding-top:clamp(2.5rem,6vw,6rem);padding-bottom:clamp(2.5rem,5vw,5rem);row-gap:0}
+.hero>*{grid-column:1/-1}
+.crumb ol{display:flex;flex-wrap:wrap;gap:0 .6em;font-weight:600;font-size:1rem;color:var(--quiet)}
+.crumb li{display:flex;align-items:center;min-height:2.75rem}
+.crumb li+li::before{content:"/";margin-right:.6em;color:var(--quiet)}
+.crumb a{min-height:2.75rem;display:flex;align-items:center}
+.crumb [aria-current]{color:var(--ink)}
+h1{font-weight:800;font-size:var(--d2);line-height:.92;letter-spacing:-.07em;word-spacing:.04em;margin:clamp(.5rem,1vw,1rem) 0 0 -.035em;text-wrap:balance}
+h1 .sub{display:block;font-weight:300;line-height:.98;letter-spacing:-.06em;margin-left:.005em}
+.hero .lead{font-size:var(--t1);line-height:1.36;letter-spacing:-.03em;margin-top:clamp(1.5rem,2.6vw,2.75rem);max-width:33em;text-wrap:pretty}
+.hero .meta{color:var(--quiet);font-weight:600;font-size:1rem;margin-top:1.5rem}
+.hero .go{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem;margin-top:1.25rem;font-weight:700;font-size:var(--t0)}
+.hero .go a{min-height:3rem;display:inline-flex;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:.6em;font-weight:600;margin-top:1.25rem}
+.tag::before{content:"";width:.6em;height:.6em;border-radius:50%;background:currentColor}
+
+/* The site itself, on a wide screen and on a phone */
+.shots{position:relative;z-index:5;padding-bottom:clamp(2.5rem,5vw,5rem)}
+.shots picture{border-radius:calc(var(--r)*.6);overflow:clip;background:var(--g,#fff);box-shadow:inset 0 0 0 1px #2d2a2324}
+.shots .wide{grid-column:1/span 9;aspect-ratio:16/10}
+.shots .tall{grid-column:10/span 3;position:relative}
+.shots img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+.shots .tall img{position:absolute;inset:0;object-position:0 var(--op,0)}
+
+/* The paper sheet with the text */
+.sheet{position:relative;z-index:5;background:var(--paper);border-radius:var(--r) var(--r) 0 0;padding-block:var(--sec) calc(var(--sec) + var(--r))}
+.sec{padding-top:clamp(1.25rem,2vw,2rem);position:relative}
+.sec+.sec{margin-top:var(--sec)}
+.sec+.sec::before,.facts+.sec::before{content:"";position:absolute;left:var(--gut);right:var(--gut);top:0;height:1px;background:var(--line)}
+.sec h2{grid-column:1/span 4;font-weight:800;font-size:var(--h2);line-height:1;letter-spacing:-.06em;word-spacing:.04em;margin-left:-.03em;text-wrap:balance}
+.sec .tx{grid-column:5/span 7;max-width:38em;text-wrap:pretty}
+.sec .full{grid-column:5/-1}
+.tx>*+*{margin-top:1em}
+.tx h3{font-weight:800;font-size:var(--t1);line-height:1.15;letter-spacing:-.045em}
+.tx *+h3{margin-top:1.75em}
+.tx h3+*{margin-top:.45em}
+.tx a:not(.b){font-weight:700;overflow-wrap:anywhere}
+.tx ul:not([class]) li,.tx ol li{position:relative;padding-left:1.35em}
+.tx ul:not([class]) li+li,.tx ol li+li{margin-top:.5em}
+.tx ul:not([class]) li::before{content:"";position:absolute;left:.1em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:var(--blue)}
+.tx ol{counter-reset:n}
+.tx ol li{counter-increment:n;padding-left:2em}
+.tx ol li::before{content:counter(n);position:absolute;left:0;top:0;font-weight:800;color:var(--blue)}
+
+/* Three numbers */
+.facts{padding-bottom:var(--sec)}
+.facts div{grid-column:span 4;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.facts dt{color:var(--quiet);font-weight:600;line-height:1.35;overflow-wrap:anywhere;max-width:11em;margin-top:.5em}
+.facts dd{font-weight:800;font-size:clamp(3.5rem,8.4vw,10rem);line-height:.9;letter-spacing:-.08em;margin-left:-.04em}
+
+/* Rows: name to the left, one line to the right */
+.rows li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:.25rem var(--gap);padding:.9em 0;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0;padding-top:0}
+.rows li:last-child{padding-bottom:0}
+.rows b{font-weight:800;letter-spacing:-.035em}
+.rows a{display:inline-flex;align-items:center;min-height:2.75rem;margin:-.6rem 0}
+
+/* Paint chips */
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.tx+.full,.full+.tx{margin-top:clamp(1.75rem,2.6vw,2.75rem)}
+.pal i{display:block;aspect-ratio:5/4;border-radius:calc(var(--r)*.45);background:var(--c);box-shadow:inset 0 0 0 1px #2d2a2324}
+.pal b{display:block;font-weight:800;letter-spacing:-.035em;margin-top:.7em;line-height:1.25}
+.pal span{display:block;color:var(--quiet);line-height:1.35}
+
+.note{background:var(--cloth);border-radius:calc(var(--r)*.6);padding:clamp(1.25rem,2vw,2rem);font-size:var(--t1);line-height:1.34;letter-spacing:-.03em}
+.tx *+.note{margin-top:1.4em}
+.pull{grid-column:1/-1;font-weight:300;font-size:clamp(2rem,5vw,6rem);line-height:1;letter-spacing:-.06em;margin-left:-.03em;text-wrap:balance}
+.pull b{font-weight:800}
+.sec.quote{padding-top:0}
+.sec.quote::before,.sec.quote+.sec::before{display:none}
+
+/* Next case, blog list */
+.next{margin-top:var(--sec);font-weight:800;font-size:var(--h2);letter-spacing:-.06em;line-height:1.1}
+.next p{grid-column:5/-1}
+.next span.q{display:block;font-weight:600;font-size:var(--t0);letter-spacing:-.015em;color:var(--quiet);margin-bottom:.35rem}
+.posts li+li{margin-top:2.5rem}
+.posts h2{grid-column:auto}
+
+/* The end: blue, one button, then the footer */
+.cta{background:var(--blue);color:#fff;--wo:.46;margin-top:calc(var(--r)*-1);border-radius:var(--r) var(--r) 0 0;padding-block:clamp(3.5rem,8vw,8rem) clamp(1.5rem,4vw,4rem);z-index:6}
+.cta>*{position:relative;z-index:5;grid-column:1/-1}
+.cta h2{font-weight:800;font-size:var(--d2);line-height:.92;letter-spacing:-.07em;word-spacing:.04em;margin-left:-.035em;text-wrap:balance}
+.cta .st{background:#fff}
+.cta p{font-size:var(--t1);line-height:1.34;letter-spacing:-.03em;margin:clamp(1rem,1.8vw,1.75rem) 0 clamp(1.5rem,2.4vw,2.25rem);max-width:28em}
+
+.ft{background:var(--blue);color:#fff;--wo:.46;padding-top:clamp(2rem,5vw,4.5rem);align-items:end;row-gap:2rem;overflow:clip;z-index:6}
+.ft.solo{margin-top:calc(var(--r)*-1);border-radius:var(--r) var(--r) 0 0}
+.ft>*{position:relative;z-index:5}
+.ft .mail{grid-column:1/span 6;font-weight:800;font-size:clamp(1.75rem,4.1vw,4.75rem);letter-spacing:-.07em;line-height:1.1}
+.ft .mail a{display:inline-flex;align-items:center;min-height:3rem}
+.ft .inf{grid-column:7/span 4;line-height:1.5}
+.ft .inf a{display:inline-flex;align-items:center;min-height:2.75rem;margin:-.25rem 0}
+.ft .lnk{grid-column:11/-1;justify-self:end;text-align:right;font-weight:600}
+.ft .lnk a{min-height:3rem;display:inline-flex;align-items:center}
+.ft .big{grid-column:1/-1;font-weight:800;letter-spacing:-.095em;line-height:.8;font-size:calc((100vw - 2*var(--gut))*.2425);white-space:nowrap;margin:clamp(1.5rem,4vw,4rem) 0 -.075em -.03em;height:.86em;overflow:clip;overflow-clip-margin:.4em;cursor:default;user-select:none}
+.ft .big .st{background:#fff;width:.2em;height:.2em;margin-left:.12em}
+
+@media(max-width:47.99rem){
+  .bar nav a:not(.b){display:none}
+  h1,.cta h2{font-size:min(13.4vw,4.5rem)}
+  .shots{row-gap:.75rem}
+  .shots .wide{grid-column:1/-1}
+  .shots .tall{grid-column:4/-1;aspect-ratio:var(--ta,390/700)}
+  .shots .tall img{object-position:0 0}
+  .sec h2,.sec .tx,.sec .full,.next p,.ft .mail,.ft .inf{grid-column:1/-1}
+  .sec .tx{margin-top:1rem}
+  .facts div{grid-column:span 4}
+  .rows li{grid-template-columns:none}
+  .pal{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:1.25rem}
+  .ft .lnk{grid-column:1/-1;justify-self:start;display:flex;gap:1.5rem;margin-top:-1.25rem}
+  .ft .mail{font-size:min(8.9vw,3.5rem)}
+}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important}}
+@media print{.bar nav,.cta,.skip,.big,.cv::after{display:none}}
