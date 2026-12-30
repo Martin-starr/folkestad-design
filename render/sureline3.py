@@ -22,10 +22,11 @@ def uvmat(name,ident,wash=None,val=1.0,sat=1.0,rough=(1,0),bump=.5,depth=.01,cra
         k=m.ramp(dp,[(crack[0],(0,0,0)),(crack[1],(1,1,1))]); n1=m.noise(.5,5,.6); n2=m.noise(5,6,.7); w1=m.mix(m.math('MULTIPLY',m.ramp(n1,[(.4,(0,0,0)),(.72,(1,1,1))]),.30),srgb(wash[0]),srgb(wash[1])); w1=m.mix(m.math('MULTIPLY',m.ramp(n2,[(.55,(0,0,0)),(.75,(1,1,1))]),.22),w1,srgb('#c9bfae')); c=m.mix(k,m.mix(.42,w1,m.mix(.5,c,srgb('#8b8478'))),w1)
     m.set(Base_Color=c,Roughness=m.math('ADD',m.math('MULTIPLY',im('Roughness'),rough[0]),rough[1])); nm=t.nodes.new('ShaderNodeNormalMap'); nm.uv_map='uv'; nm.inputs[0].default_value=bump; t.links.new(im('NormalGL'),nm.inputs[1]); t.links.new(nm.outputs[0],m.b.inputs['Normal']); return m
 CX=2.0      # the corner of the house
+EZ=float(E('EAVE','6.02' if not por else '11.4')); WT=max(8.6,EZ+.2)      # the tall picture sees a taller wall: its eaves are above the frame
 D1=(-2.95,-2.03,0,2.02); D2=(.26,1.16,3.56,5.52)      # the other door, and the one upstairs
 wl=uvmat('wash',E('STONE','stone_wall'),wash=(E('W1','#fdf5e4'),E('W2','#f1e6d0')),bump=.35,rough=(.3,.6))
-w1=grid(-9.5,CX,0,8.6,ST,E('STONE','stone_wall'),.34,.055,lambda u,v,h:(u,-h,v),'front',[D1,D2]); w1.data.materials.append(wl.m)
-w2=grid(0,7,0,8.6,ST*1.5,E('STONE','stone_wall'),.34,.055,lambda u,v,h:(CX+h*.6,u,v),'side'); w2.data.materials.append(wl.m)
+w1=grid(-9.5,CX,0,WT,ST,E('STONE','stone_wall'),.34,.055,lambda u,v,h:(u,-h,v),'front',[D1,D2]); w1.data.materials.append(wl.m)
+w2=grid(0,7,0,WT,ST*1.5,E('STONE','stone_wall'),.34,.055,lambda u,v,h:(CX+h*.6,u,v),'side'); w2.data.materials.append(wl.m)
 gra=uvmat('granite','rustic_stone_wall',val=1.1,sat=.35); 
 def slab(x,y,z,a,d,h,name='slab',mt=None):
     o=box(x,y,z,a,d,h,None,.018,name); m=mt or GR; o.data.materials.append(m); return o
@@ -46,9 +47,9 @@ for d in(D1,D2):      # granite lintel, sill and jambs, then a plank door set ba
 # dressed granite at the corner, course by course, and what every wall down there needs: a gutter and a pipe
 qr=random.Random(12); z=0.0; k=0
 qm=Mat('quoin'); qs=Scan(qm,tex('granite_wall',RES),.55); qm.set(Base_Color=qm.mix(.45,qs.map('Color',True),srgb('#b9b2a4')),Roughness=.82); qm.bump(qm.math('ADD',qs.map('Displacement'),qm.math('MULTIPLY',qm.noise(30,5,.7),.25)),.6,.014)
-while z<6.0:
+while z<EZ-.02:
     h=qr.uniform(.27,.33); a=(.58 if k%2 else .34)+qr.uniform(-.03,.03); d=(.34 if k%2 else .58); b=box(CX-a,-.052,z+.008,a+.045,d,h-.016,qm.m,.020,'quoin'); b.rotation_euler=(0,0,math.radians(qr.uniform(-.25,.25))); z+=h; k+=1
-gi=plain('iron2','#1d2426',.38); EZ=float(E('EAVE','6.02'))
+gi=plain('iron2','#1d2426',.38)
 box(-9.6,-.10,EZ+.10,CX+9.75,.16,.12,plain('soffit','#e9e7df',.7),.004,'fascia'); g_=[]; 
 for a0,a1 in((-9.6,CX+.20),):
     n_=14; V=[];F=[]
@@ -60,7 +61,7 @@ for a0,a1 in((-9.6,CX+.20),):
 for xx in np.arange(-9.2,CX+.1,1.05): box(xx,-.245,EZ+.02,.03,.16,.10,gi,.004,'bracket')
 from objects import tube
 dp=[(CX-.50,-.175,EZ+.05),(CX-.50,-.165,EZ-.04),(CX-.50,-.105,EZ-.20),(CX-.50,-.10,EZ-.34),(CX-.50,-.10,.16),(CX-.50,-.13,.08),(CX-.50,-.20,.03)]; o=tube(dp,.036); o.data.materials.append(gi)
-for zz in(EZ-.42,EZ-2.2,EZ-4.0,.36): cyl((CX-.50,-.10,zz),.046,.05,gi,(0,0,0),32,.004,'collar'); box(CX-.56,-.075,zz-.02,.12,.03,.04,gi,.003,'ear')
+for zz in [EZ-.42-1.79*q for q in range(int((EZ-.9)/1.79)+1)]+[.36]: cyl((CX-.50,-.10,zz),.046,.05,gi,(0,0,0),32,.004,'collar'); box(CX-.56,-.075,zz-.02,.12,.03,.04,gi,.003,'ear')
 sl=uvmat('roof','slate_driveway',val=.62,sat=.5,rough=(.7,.2),bump=.8)      # slates, laid in rows
 for rw in range(9):
     y0=-.24+rw*.17; z0=EZ+.20+rw*.135
@@ -105,10 +106,12 @@ if E('LORRY'):      # the lorry in front of the house: its place as x of the tai
     import lorry; lx,ly=[float(v) for v in E('LORRY').split(',')]; LV,LS=lorry.build(); lorry.park(LV+LS,(lx,ly,0)); [setattr(q,'hide_render',True) for q in stair]; k_=float(E('WIDE','1')); cam.data.sensor_width=36*k_; s.render.resolution_x=int(W*S*k_); cam.data.shift_y/=k_
     if E('BORDER'): b_=[float(v) for v in E('BORDER').split(',')]; s.render.use_border=True; s.render.use_crop_to_border=True; s.render.border_min_x,s.render.border_min_y,s.render.border_max_x,s.render.border_max_y=b_
     for k in E('WHAT','lall').split(','):
-        t=time.time(); red=Mat('red'); red.set(Base_Color=srgb(E('RED','#bd1e10')),Roughness=.27); red.bump(red.noise(140,2,.4),.05,.002); paint_all(LS,red.m if k.endswith('red') else mo.m)
-        if k=='lgone': [setattr(q,'hide_render',True) for q in LV+LS]
+        t=time.time(); red=Mat('red'); red.set(Base_Color=srgb(E('RED','#bd1e10')),Roughness=.27); red.bump(red.noise(140,2,.4),.05,.002); paint_all(LS,red.m if k.endswith('red') else WH if k.endswith('white') else BK if k.endswith('black') else mo.m)
+        if k in('sgone','sshade') and not D.objects.get('pwall'):      # the shadow by itself: a plain wall and a plain floor
+            [setattr(q,'hide_render',True) for q in D.objects if q.type in('MESH','CURVE') and q not in LV+LS]; mesh('pwall',[(-40,0,0),(40,0,0),(40,0,9),(-40,0,9)],[(0,1,2,3)],plain('pw','#cfc8ba',.8)); mesh('pfloor',[(-40,-11.5,0),(40,-11.5,0),(40,0,0),(-40,0,0)],[(0,1,2,3)],plain('pf','#7d8286',.8)); refresh()
+        if k in('lgone','sgone'): [setattr(q,'hide_render',True) for q in LV+LS]
         else: [setattr(q,'hide_render',False) for q in LV+LS]
-        if k=='lshade':      # what the lorry takes from the light on wall and floor
+        if k in('lshade','sshade'):      # what the lorry takes from the light on wall and floor
             for q in LV+LS: q.visible_camera=False
             [setattr(q,'hide_render',True) for q in LV if q.type=='LIGHT']
         elif k.startswith('lorry'):      # the lorry alone, still standing in this light

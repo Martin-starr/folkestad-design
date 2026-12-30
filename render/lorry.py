@@ -2,6 +2,12 @@
 from ukit import *
 from objects import lathe,tube,make_stair
 import numpy as np
+def dust(m,base,top=1.25,amount=.55,c='#a49b89'):      # road dust: thick low down, thin above
+    g=m.t.nodes.new('ShaderNodeNewGeometry'); sp=m.t.nodes.new('ShaderNodeSeparateXYZ'); m.t.links.new(g.outputs['Position'],sp.inputs[0]); n=m.noise(5,6,.65); h=m.math('ADD',sp.outputs[2],m.math('MULTIPLY',m.math('SUBTRACT',n,.5),.9)); f=m.math('MULTIPLY',m.math('SUBTRACT',1.0,m.math('SMOOTH_MIN',1.0,m.math('MAXIMUM',m.math('DIVIDE',h,top),0.0),.25)),amount); f=m.math('MAXIMUM',m.math('MINIMUM',f,1.0),0.0); m.set(Base_Color=m.mix(f,base,srgb(c)),Roughness=m.math('ADD',m.math('MULTIPLY',f,.6),m.b.inputs['Roughness'].default_value)); return f
+def pressed(m):      # the cab side is not flat: it leans in above the waist and has a crease along it
+    sp=m.t.nodes.new('ShaderNodeSeparateXYZ'); m.t.links.new(m.c.outputs['Object'],sp.inputs[0]); z=m.math('SUBTRACT',sp.outputs[2],1.52); xx=m.math('SUBTRACT',sp.outputs[0],6.95); M=m.math
+    h=M('ADD',M('MULTIPLY',M('MULTIPLY',z,z),-.050),M('MULTIPLY',M('MULTIPLY',xx,xx),-.030)); cr=M('MULTIPLY',M('SMOOTH_MIN',M('ABSOLUTE',M('ADD',z,.16)),.05,.03),.16); bu=m.t.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=1; bu.inputs['Distance'].default_value=1; m.t.links.new(M('ADD',h,cr),bu.inputs['Height']); b2=m.t.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=.03; b2.inputs['Distance'].default_value=.01; m.t.links.new(m.noise(3,2,.4),b2.inputs['Height']); m.t.links.new(bu.outputs[0],b2.inputs['Normal'])
+    for k in('Normal','Coat Normal'): m.t.links.new(b2.outputs[0],m.b.inputs[k])
 def paint(name,c,r=.16,coat=.6,metal=0): m=Mat(name); m.set(Base_Color=srgb(c),Roughness=r,Metallic=metal); m.b.inputs['Coat Weight'].default_value=coat; m.b.inputs['Coat Roughness'].default_value=.03; m.bump(m.noise(3,2,.4),.012,.01); return m.m
 def matt(name,c,r=.7,metal=0,bump=0,sc=60): m=Mat(name); m.set(Base_Color=srgb(c),Roughness=r,Metallic=metal); (m.bump(m.noise(sc,4,.7),bump,.004) if bump else None); return m.m
 def poly(name,P,y0,y1,mt,bv=.0,seg=3):      # an outline in x and z, given a width
@@ -21,21 +27,26 @@ def arc(cx,cz,r,a0,a1,n=24): return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/n)
 def build(body='#17464d',curtain='#17464d',load=None):
     """Returns (everything but the load, the load)."""
     O=[]; A=lambda o:(O.append(o),o)[1]
-    P=paint('cab',body); CU=Mat('curt'); CU.set(Base_Color=CU.mix(CU.noise(2,4,.6),srgb(curtain),tuple(v*.82 for v in srgb(curtain))),Roughness=.42); CU.bump(CU.noise(420,2,.5),.10,.0008); CU.b.inputs['Coat Weight'].default_value=.15; CU=CU.m
-    AL=matt('alu','#c3c7c9',.34,.9,.05,200); BK=matt('blk','#15181a',.55); PL=matt('plast','#22272a',.62,0,.12,400); CH=matt('chas','#2a2f31',.6,.2,.15,40); RU=matt('rub','#17181a',.82,0,.2,90); GL=Mat('glass'); GL.set(Base_Color=srgb('#0c1214'),Roughness=.03); GL.b.inputs['Specular IOR Level'].default_value=.9; GL=GL.m; RM=matt('rim','#a9afb1',.42,.6); WH=matt('white','#e9ebe8',.5); PLY=Mat('ply'); q=Scan(PLY,tex('rough_wood','2k'),.5); PLY.set(Base_Color=PLY.mix(.5,q.map('Color',True),srgb('#7a4a2a')),Roughness=.6); PLY=PLY.m; AM=Mat('amber'); AM.set(Base_Color=srgb('#e8860f'),Roughness=.25); AM=AM.m; RE=Mat('red'); RE.set(Base_Color=srgb('#a80f10'),Roughness=.22); RE=RE.m
+    PM=Mat('cab'); PM.set(Roughness=.30); PM.b.inputs['Coat Weight'].default_value=1; PM.b.inputs['Coat Roughness'].default_value=.02; PM.b.inputs['Coat IOR'].default_value=1.6; dust(PM,srgb(body),1.15,.5); pressed(PM); P=PM.m; CU=Mat('curt'); CU.set(Base_Color=CU.mix(CU.noise(2,4,.6),srgb(curtain),tuple(v*.82 for v in srgb(curtain))),Roughness=.42); CU.bump(CU.noise(420,2,.5),.10,.0008); CU.b.inputs['Coat Weight'].default_value=.15; CU=CU.m
+    am=Mat('alu'); am.set(Metallic=.85,Roughness=.30); dust(am,srgb('#c3c7c9'),1.2,.5,'#8d8576'); am.bump(am.noise(160,3,.6),.04,.004); AL=am.m; at=Mat('tankalu'); at.set(Metallic=1.0,Roughness=.24); dust(at,srgb('#c9cccd'),.75,.6,'#8d8576'); at.bump(at.noise(4,3,.5),.05,.02); TA=at.m; BK=matt('blk','#15181a',.55); pm=Mat('plast'); pm.set(Roughness=.55); dust(pm,srgb('#22272a'),.95,.55,'#7f786b'); pm.bump(pm.noise(400,2,.5),.12,.001); PL=pm.m; CH=matt('chas','#2a2f31',.6,.2,.15,40); rm=Mat('rub'); rm.set(Roughness=.8); dust(rm,srgb('#1b1c1e'),.9,.45,'#6f685c'); rm.bump(rm.noise(90,4,.7),.2,.004); RU=rm.m; GL=Mat('glass'); GL.set(Base_Color=srgb('#0c1214'),Roughness=.03); GL.b.inputs['Specular IOR Level'].default_value=.9; GL=GL.m; ri=Mat('rim'); ri.set(Metallic=.25,Roughness=.38); dust(ri,srgb('#c4c8c8'),.9,.6,'#7a6f60'); RM=ri.m; WH=matt('white','#e9ebe8',.5); PLY=Mat('ply'); q=Scan(PLY,tex('rough_wood','2k'),.5); PLY.set(Base_Color=PLY.mix(.5,q.map('Color',True),srgb('#7a4a2a')),Roughness=.6); PLY=PLY.m; AM=Mat('amber'); AM.set(Base_Color=srgb('#e8860f'),Roughness=.25); AM=AM.m; RE=Mat('red'); RE.set(Base_Color=srgb('#a80f10'),Roughness=.22); RE=RE.m
+    HO=matt('hole','#050606',.9)
     # ---------------------------------------------------------------- wheels
     def wheel(x,y,out,front):      # out: +1 the dish bulges, -1 it is hollow
         r=.405; tp=[(-.115,.26),(-.128,.30),(-.130,.345),(-.120,.385),(-.095,.402),(-.052,.405),(-.049,.393),(-.036,.393),(-.033,.405),(.033,.405),(.036,.393),(.049,.393),(.052,.405),(.095,.402),(.120,.385),(.130,.345),(.128,.30),(.115,.26),(.10,.24),(-.10,.24)]; t=lathe(tp,128,'tyre'); t.data.materials.clear(); t.data.materials.append(RU)
         d=[(-.105,.262),(-.115,.255),(-.105,.238),(-.05,.228),(-.02 if out>0 else .05,.200),(-.055 if out>0 else .065,.165),(-.085 if out>0 else .068,.130),(-.085 if out>0 else .068,.001)]; w=lathe(d,96,'disc'); w.data.materials.clear(); w.data.materials.append(RM); hb=lathe([(-.17 if out>0 else -.02,.001),(-.168 if out>0 else -.018,.050),(-.15 if out>0 else 0,.062),(-.08 if out>0 else .068,.072)],48,'hub'); hb.data.materials.clear(); hb.data.materials.append(RM if front else CH); ps=[t,w,hb]
-        for k in range(8): a=2*math.pi*k/8; ps.append(cyl((-.047 if out>0 else .046,.183*math.cos(a),.183*math.sin(a)),.022,.02,BK,(0,math.pi/2,0),20,0,'hole'))
-        for k in range(10): a=2*math.pi*k/10+.15; ps.append(cyl((-.098 if out>0 else .05,.112*math.cos(a),.112*math.sin(a)),.012,.04,CH,(0,math.pi/2,0),6,0,'nut'))
+        refresh(); wm=w.matrix_world.copy(); wi=wm.inverted()
+        def on(rad,a,rr,dp,mt,v):      # lay it on the disc, whatever its shape
+            ok,lo,no,_=w.ray_cast(wi@Vector((-.6,rad*math.cos(a),rad*math.sin(a))),(wi.to_3x3()@Vector((1,0,0))).normalized())
+            if ok: lo=wm@lo; no=(wm.to_3x3()@no).normalized(); no=no if no.x<0 else -no; c_=cyl(lo+no*dp*.35,rr,dp,mt,(0,0,0),v,0,'on'); c_.rotation_euler=no.to_track_quat('Z','Y').to_euler(); ps.append(c_)
+        for k in range(8): on(.180,2*math.pi*k/8,.028,.006,HO,28)
+        for k in range(10): on(.112,2*math.pi*k/10+.15,.012,.030,CH,6)
         R_=Matrix.Rotation(math.radians(90),4,'Z')      # the lathe turns round x: its low end looks out of the page, towards -y
         for o in ps: refresh(); M=o.matrix_world.copy(); o.matrix_world=Matrix.Translation((x,y,r))@R_@M; A(o)
     wheel(6.72,-1.02,1,True); wheel(1.72,-1.07,-1,False); wheel(1.72,-.80,1,False); wheel(6.72,1.0,1,True); wheel(1.72,1.0,1,False)
     # ---------------------------------------------------------------- frame, tank, guards
     for y in(-.46,.38): A(box(.15,y,.62,7.1,.08,.24,CH,.004,'rail'))
     A(box(1.55,-.9,.36,.34,1.8,.12,CH,.02,'axle')); A(box(6.55,-.9,.36,.34,1.8,.12,CH,.02,'axle'))
-    tk=poly('tank',[(5.02,.46),(5.10,.40),(5.80,.40),(5.88,.46),(5.88,.84),(5.80,.90),(5.10,.90),(5.02,.84)],-1.12,-.52,AL,.035,4); A(tk); [A(box(x,-1.13,.385,.035,.62,.53,CH,.004,'band')) for x in(5.22,5.64)]; A(cyl((5.42,-.98,.915),.045,.05,BK,(0,0,0),28,.006))
+    tk=poly('tank',[(5.02,.46),(5.10,.40),(5.80,.40),(5.88,.46),(5.88,.84),(5.80,.90),(5.10,.90),(5.02,.84)],-1.12,-.52,TA,.05,5); A(tk); [A(box(x,-1.13,.385,.035,.62,.53,CH,.004,'band')) for x in(5.22,5.64)]; A(cyl((5.42,-.98,.915),.045,.05,BK,(0,0,0),28,.006))
     A(box(4.36,-1.08,.46,.50,.5,.40,PL,.03,'batt')); 
     for z in(.44,.74): A(box(2.42,-1.17,z,1.76,.03,.11,AL,.010,'guard'))
     for x in(2.62,3.90): A(box(x,-1.13,.40,.05,.05,.62,CH,.004,'gpost'))
@@ -45,7 +56,7 @@ def build(body='#17464d',curtain='#17464d',load=None):
     # ---------------------------------------------------------------- body
     L=5.98; Z0,Z1=1.10,3.42; A(box(.02,-1.17,.98,L-.02,2.34,.12,PLY,.002,'floor')); A(box(0,-1.205,.94,L,.05,.17,AL,.006,'rave')); A(box(0,-1.212,1.055,L,.012,.012,CH,0,'lip'))
     [A(cyl((x,-1.215,.985),.007,.03,CH,(0,0,0),10,0,'hookbar')) for x in np.arange(.16,L,.29)]
-    A(box(L-.07,-1.18,Z0,.07,2.36,Z1-Z0,WH,.006,'head')); A(box(L-.10,-1.205,Z0-.12,.12,.07,Z1-Z0+.20,AL,.010,'hpost')); A(box(0,-1.205,Z0-.12,.11,.07,Z1-Z0+.20,AL,.010,'rpost')); A(box(0,-1.15,Z0,.06,2.30,Z1-Z0,WH,.004,'doors'))
+    A(box(L-.07,-1.18,Z0,.07,2.36,Z1-Z0,WH,.006,'head')); A(box(L-.10,-1.200,Z0+.012,.12,.06,Z1-Z0-.13,AL,.006,'hpost')); A(box(0,-1.200,Z0+.012,.11,.06,Z1-Z0-.13,AL,.006,'rpost')); A(box(0,-1.15,Z0,.06,2.30,Z1-Z0,WH,.004,'doors'))
     A(box(0,-1.21,Z1-.12,L+.02,.07,.20,AL,.012,'cant')); A(box(0,-1.17,Z1+.06,L,2.34,.030,WH,.010,'roof')); A(box(.05,-1.198,Z1-.135,L-.1,.03,.02,BK,0,'track'))
     fr=Mat('far'); fr.set(Base_Color=srgb('#cfd6d3'),Roughness=.6); n=160; V=[];F=[]      # the far curtain, seen from inside: pale, with a little slack
     for i in range(n+1): x=.05+(L-.10)*i/n; y=1.16+.012*math.sin(i*.33)+.006*math.sin(i*1.1); V+=[(x,y,Z0-.02),(x,y,Z1+.09)]
@@ -62,7 +73,11 @@ def build(body='#17464d',curtain='#17464d',load=None):
     A(poly('cabin',prof,-1.06,1.06,P,.055,5))
     A(poly('bump',[(7.27,.30),(7.80,.29),(7.975,.36),(8.02,.50),(8.02,.76),(7.92,.83),(7.60,.83),(7.52,.72),(7.27,.70)],-1.075,1.075,PL,.035,4))
     A(poly('archtrim',arc(6.72,.43,.560,-4,184,30)+arc(6.72,.43,.505,184,-4,30),-1.082,-.95,PL,.008,2))
-    gx=[(6.44,1.86),(7.30,1.80),(7.46,1.83),(7.40,2.06),(7.22,2.44),(7.14,2.50),(6.50,2.50),(6.44,2.44)]; A(poly('sideglass',gx,-1.068,-1.02,GL,.012,2)); A(poly('gasket',[(6.405,1.825),(7.31,1.762),(7.505,1.80),(7.44,2.075),(7.25,2.475),(7.16,2.535),(6.48,2.535),(6.405,2.465)],-1.064,-1.02,BK,.004,2)); A(box(7.21,-1.074,1.80,.028,.03,.62,BK,.003,'qbar'))
+    gx=[(6.44,1.86),(7.30,1.80),(7.46,1.83),(7.40,2.06),(7.22,2.44),(7.14,2.50),(6.50,2.50),(6.44,2.44)]; A(poly('sideglass',gx,-1.068,-1.02,GL,.012,2)); IN=lambda n,c,e=0:(lambda m:(m.set(Base_Color=srgb(c),Roughness=.03),m.b.inputs['Coat Weight'].__setattr__('default_value',1),m.b.inputs['Coat Roughness'].__setattr__('default_value',.01),m.b.inputs['Emission Color'].__setattr__('default_value',(*srgb(c),1)),m.b.inputs['Emission Strength'].__setattr__('default_value',e),m.m)[-1])(Mat(n))
+    fw=IN('farwin','#b9bcb4',.55); ws=IN('scr','#c3d0d6',.8); dk=IN('inside','#15191b')
+    for i,(q,mt) in enumerate((([(6.465,1.90),(6.775,1.895),(6.74,2.30),(6.70,2.345),(6.465,2.35)],fw),([(6.885,1.95),(7.10,1.90),(7.375,1.90),(7.325,2.07),(7.225,2.27),(7.17,2.33),(6.86,2.335)],ws),(smooth_line([(6.40,1.70),(6.74,1.72),(6.72,1.98),(6.665,2.16),(6.64,2.22),(6.645,2.36),(6.60,2.40),(6.53,2.40),(6.50,2.35),(6.50,2.24),(6.42,2.20)],6),dk),([(6.98,1.80),(7.42,1.78),(7.40,1.965),(7.21,1.985),(7.05,1.94)],dk))): A(poly('in%d'%i,q,-1.0695-.0006*i,-1.060,mt))
+    A(tube([(7.04,-1.0725,1.93),(7.10,-1.0725,2.02),(7.185,-1.0725,2.125)],.011)); O[-1].data.materials.append(dk)
+    A(poly('gasket',[(6.405,1.825),(7.31,1.762),(7.505,1.80),(7.44,2.075),(7.25,2.475),(7.16,2.535),(6.48,2.535),(6.405,2.465)],-1.064,-1.02,BK,.004,2)); A(box(7.21,-1.074,1.80,.028,.03,.62,BK,.003,'qbar'))
     A(poly('screen',[(7.945,1.60),(7.835,1.92),(7.695,2.27),(7.60,2.46),(7.54,2.44),(7.63,2.25),(7.77,1.90),(7.88,1.60)],-.95,.95,GL,.01,2)); A(poly('visor',[(7.56,2.56),(7.86,2.40),(7.875,2.42),(7.60,2.62)],-.98,.98,matt('vis','#1d2325',.25),.006,2))
     ln=lambda Q:A((lambda t:(t.data.materials.append(BK),t)[1])(tube([(x,-1.0615,z) for x,z in Q],.0055)))
     ln([(7.55,1.80),(7.53,1.30),(7.42,.98),(7.28,.86)]); ln([(6.375,2.50),(6.355,1.6),(6.35,1.12)]); ln(arc(6.72,.43,.70,55,168,18)); ln([(7.55,1.80),(7.50,2.05),(7.30,2.50),(7.17,2.57),(6.46,2.57),(6.375,2.50)]); ln([(6.36,1.58),(7.53,1.55)])

@@ -1,57 +1,67 @@
 [
  {
-  "n": "r2ni-0",
-  "s": "night2",
-  "c": "BAY=0 S=1.6 SPP=64 OUT=../out/r2ni python night2.py"
+  "n": "r2su-d-old",
+  "s": "sureline3",
+  "c": "S=1.6 SPP=56 RES=2k ROT=112 SKYR=8k WHAT=old OUT=../out/r2su-d python sureline3.py"
  },
  {
-  "n": "r2ni-1",
-  "s": "night2",
-  "c": "BAY=1 S=1.6 SPP=64 OUT=../out/r2ni python night2.py"
+  "n": "r2su-d-gone",
+  "s": "sureline3",
+  "c": "S=1.6 SPP=56 RES=2k ROT=112 SKYR=8k WHAT=gone OUT=../out/r2su-d python sureline3.py"
  },
  {
-  "n": "r2ni-2",
-  "s": "night2",
-  "c": "BAY=2 S=1.6 SPP=64 OUT=../out/r2ni python night2.py"
+  "n": "r2su-d-white",
+  "s": "sureline3",
+  "c": "S=1.6 SPP=56 RES=2k ROT=112 SKYR=8k WHAT=white OUT=../out/r2su-d python sureline3.py"
  },
  {
-  "n": "r2ni-3",
-  "s": "night2",
-  "c": "BAY=3 S=1.6 SPP=64 OUT=../out/r2ni python night2.py"
+  "n": "r2su-d-black",
+  "s": "sureline3",
+  "c": "S=1.6 SPP=56 RES=2k ROT=112 SKYR=8k WHAT=black,id OUT=../out/r2su-d python sureline3.py"
  },
  {
-  "n": "r2ni-front",
-  "s": "night2",
-  "c": "LAYER=front BAY=2 S=1.6 SPP=48 OUT=../out/r2ni python night2.py"
+  "n": "r2su-d-parts",
+  "s": "sureline3",
+  "c": "S=1.6 SPP=1 RES=2k ROT=112 SKYR=8k WHAT=parts OUT=../out/r2su-d python sureline3.py"
  },
  {
-  "n": "r2li-0",
-  "s": "line2",
-  "c": "PART=0 STATE=old S=1.4 SPP=56 KEY=1100 OUT=../out/r2li python line2.py && PART=0 STATE=steel S=1.4 SPP=56 KEY=620 OUT=../out/r2li python line2.py && PART=0 STATE=coat S=1.4 SPP=56 KEY=620 OUT=../out/r2li python line2.py && PART=0 STATE=hot S=1.4 SPP=56 KEY=620 OUT=../out/r2li python line2.py && PART=0 STATE=wrap S=1.4 SPP=56 KEY=620 OUT=../out/r2li python line2.py"
+  "n": "r2su-p-old",
+  "s": "sureline3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k ROT=112 SKYR=8k WHAT=old OUT=../out/r2su-p python sureline3.py"
  },
  {
-  "n": "r2li-1",
-  "s": "line2",
-  "c": "PART=1 STATE=old S=1.4 SPP=56 KEY=1100 OUT=../out/r2li python line2.py && PART=1 STATE=steel S=1.4 SPP=56 KEY=620 OUT=../out/r2li python line2.py && PART=1 STATE=coat S=1.4 SPP=56 KEY=620 OUT=../out/r2li python line2.py && PART=1 STATE=hot S=1.4 SPP=56 KEY=620 OUT=../out/r2li python line2.py"
+  "n": "r2su-p-gone",
+  "s": "sureline3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k ROT=112 SKYR=8k WHAT=gone OUT=../out/r2su-p python sureline3.py"
  },
  {
-  "n": "r2it",
-  "s": "line2",
-  "c": "ITEM=unicorn STATE=coat S=1.0 SPP=64 FILL=120 OUT=../out/r2it python line2.py && ITEM=slide STATE=coat S=1.0 SPP=64 FILL=120 OUT=../out/r2it python line2.py && ITEM=wing STATE=coat S=1.0 SPP=64 FILL=24 OUT=../out/r2it python line2.py && ITEM=beam STATE=coat S=1.0 SPP=64 FILL=24 OUT=../out/r2it python line2.py && ITEM=dog STATE=coat S=1.0 SPP=64 FILL=24 OUT=../out/r2it python line2.py && ITEM=hook STATE=coat S=1.0 SPP=64 FILL=120 OUT=../out/r2it python line2.py"
+  "n": "r2su-p-white",
+  "s": "sureline3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k ROT=112 SKYR=8k WHAT=white OUT=../out/r2su-p python sureline3.py"
  },
  {
-  "n": "r2br-d",
-  "s": "garie3",
-  "c": "S=1.6 SPP=56 RES=2k PIC=broom OUT=../out/r2br-d python garie3.py"
+  "n": "r2su-p-black",
+  "s": "sureline3",
+  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k ROT=112 SKYR=8k WHAT=black,id OUT=../out/r2su-p python sureline3.py"
  },
  {
-  "n": "r2br-p",
-  "s": "garie3",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k PIC=broom OUT=../out/r2br-p python garie3.py"
+  "n": "r2su-p-parts",
+  "s": "sureline3",
+  "c": "PORTRAIT=1 S=1.25 SPP=1 RES=2k ROT=112 SKYR=8k WHAT=parts OUT=../out/r2su-p python sureline3.py"
  },
  {
-  "n": "r2fit",
-  "s": "garie3",
-  "c": "PIC=fit S=1.6 SPP=56 RES=2k OUT=../out/r2 python garie3.py"
+  "n": "r2sl-old",
+  "s": "sureline3",
+  "c": "S=1.6 SPP=64 RES=2k ROT=112 STEP=.06 LORRY=-4.55,-1.75 WIDE=1.4 BORDER=.185,.088,.812,.704 WHAT=lorry-old OUT=../out/r2sl python sureline3.py"
+ },
+ {
+  "n": "r2sl-white",
+  "s": "sureline3",
+  "c": "S=1.6 SPP=64 RES=2k ROT=112 STEP=.06 LORRY=-4.55,-1.75 WIDE=1.4 BORDER=.185,.088,.812,.704 WHAT=lorry-white OUT=../out/r2sl python sureline3.py"
+ },
+ {
+  "n": "r2sl-black",
+  "s": "sureline3",
+  "c": "S=1.6 SPP=64 RES=2k ROT=112 STEP=.06 LORRY=-4.55,-1.75 WIDE=1.4 BORDER=.185,.088,.812,.704 WHAT=lorry-black OUT=../out/r2sl python sureline3.py"
  }
 ]
