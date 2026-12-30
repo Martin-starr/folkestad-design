@@ -1,12 +1,117 @@
 [
  {
-  "n": "night-1",
-  "s": "night",
-  "c": "BAY=1 S=1.6 SPP=56 OUT=../out/night python night.py"
+  "n": "r2ex-d-old",
+  "s": "excel3",
+  "c": "S=1.6 SPP=48 RES=2k WHAT=old OUT=../out/r2ex-d python excel3.py"
  },
  {
-  "n": "night-2",
-  "s": "night",
-  "c": "BAY=2 S=1.6 SPP=56 OUT=../out/night python night.py"
+  "n": "r2ex-d-white",
+  "s": "excel3",
+  "c": "S=1.6 SPP=48 RES=2k WHAT=white OUT=../out/r2ex-d python excel3.py"
+ },
+ {
+  "n": "r2ex-d-black",
+  "s": "excel3",
+  "c": "S=1.6 SPP=48 RES=2k WHAT=black,id OUT=../out/r2ex-d python excel3.py"
+ },
+ {
+  "n": "r2ee-d-white",
+  "s": "excel3",
+  "c": "S=1.6 SPP=64 RES=2k EVE=1 WHAT=white OUT=../out/r2ee-d python excel3.py"
+ },
+ {
+  "n": "r2ee-d-black",
+  "s": "excel3",
+  "c": "S=1.6 SPP=64 RES=2k EVE=1 WHAT=black OUT=../out/r2ee-d python excel3.py"
+ },
+ {
+  "n": "r2e2-d-one",
+  "s": "excel2",
+  "c": "S=1.6 SPP=48 RES=2k PIC=one OUT=../out/r2e2-d python excel2.py"
+ },
+ {
+  "n": "r2e2-d-many",
+  "s": "excel2",
+  "c": "S=1.6 SPP=48 RES=2k PIC=many OUT=../out/r2e2-d python excel2.py"
+ },
+ {
+  "n": "r2e2-d-bar",
+  "s": "excel2",
+  "c": "S=1.6 SPP=48 RES=2k RES=4k PIC=bar OUT=../out/r2e2-d python excel2.py"
+ },
+ {
+  "n": "r2eh-d-old",
+  "s": "excel2",
+  "c": "S=4.8 SPP=48 RES=2k HM=old BORDER=.33333,.33333,.66667,.66667 PIC=one OUT=../out/r2eh-d python excel2.py"
+ },
+ {
+  "n": "r2eh-d-white",
+  "s": "excel2",
+  "c": "S=4.8 SPP=48 RES=2k HM=white BORDER=.33333,.33333,.66667,.66667 PIC=one OUT=../out/r2eh-d python excel2.py"
+ },
+ {
+  "n": "r2eh-d-black",
+  "s": "excel2",
+  "c": "S=4.8 SPP=48 RES=2k HM=black BORDER=.33333,.33333,.66667,.66667 PIC=one OUT=../out/r2eh-d python excel2.py"
+ },
+ {
+  "n": "r2ex-p-old",
+  "s": "excel3",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k WHAT=old OUT=../out/r2ex-p python excel3.py"
+ },
+ {
+  "n": "r2ex-p-white",
+  "s": "excel3",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k WHAT=white OUT=../out/r2ex-p python excel3.py"
+ },
+ {
+  "n": "r2ex-p-black",
+  "s": "excel3",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k WHAT=black,id OUT=../out/r2ex-p python excel3.py"
+ },
+ {
+  "n": "r2ee-p-white",
+  "s": "excel3",
+  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k EVE=1 WHAT=white OUT=../out/r2ee-p python excel3.py"
+ },
+ {
+  "n": "r2ee-p-black",
+  "s": "excel3",
+  "c": "PORTRAIT=1 S=1.25 SPP=64 RES=2k EVE=1 WHAT=black OUT=../out/r2ee-p python excel3.py"
+ },
+ {
+  "n": "r2e2-p-one",
+  "s": "excel2",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k PIC=one OUT=../out/r2e2-p python excel2.py"
+ },
+ {
+  "n": "r2e2-p-many",
+  "s": "excel2",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k PIC=many OUT=../out/r2e2-p python excel2.py"
+ },
+ {
+  "n": "r2e2-p-bar",
+  "s": "excel2",
+  "c": "PORTRAIT=1 S=1.25 SPP=48 RES=2k RES=4k PIC=bar OUT=../out/r2e2-p python excel2.py"
+ },
+ {
+  "n": "r2eh-p-old",
+  "s": "excel2",
+  "c": "PORTRAIT=1 S=3.0 SPP=48 RES=2k HM=old BORDER=.29167,.29167,.70833,.70833 PIC=one OUT=../out/r2eh-p python excel2.py"
+ },
+ {
+  "n": "r2eh-p-white",
+  "s": "excel2",
+  "c": "PORTRAIT=1 S=3.0 SPP=48 RES=2k HM=white BORDER=.29167,.29167,.70833,.70833 PIC=one OUT=../out/r2eh-p python excel2.py"
+ },
+ {
+  "n": "r2eh-p-black",
+  "s": "excel2",
+  "c": "PORTRAIT=1 S=3.0 SPP=48 RES=2k HM=black BORDER=.29167,.29167,.70833,.70833 PIC=one OUT=../out/r2eh-p python excel2.py"
+ },
+ {
+  "n": "r2e4",
+  "s": "excel4",
+  "c": "S=1.6 SPP=64 RES=2k OUT=../out/r2e4 python excel4.py"
  }
 ]
