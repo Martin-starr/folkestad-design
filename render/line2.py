@@ -1,0 +1,161 @@
+"""Garie Bevan: what hangs on the line. 28 metres of real job types from their own gallery, on nothing, seen by the same straight camera as night.py.
+   PART=0|1 (14 m each)   STATE=old|steel|coat|hot   S=.25"""
+from ukit import *
+from objects import join,tube,prism
+import numpy as np
+S=float(E('S','.25')); SPP=int(E('SPP','24')); out=E('OUT','out/line'); RES=E('RES','2k'); PART=int(E('PART','0')); STATE=E('STATE','coat'); TW=14.0; HT=4.62; W=2400; H=round(W*HT/TW)
+s=reset(int(W*S),int(H*S),SPP,'AgX'); s.render.film_transparent=True; s.cycles.max_bounces=6; s.cycles.diffuse_bounces=3; s.cycles.sample_clamp_indirect=4; photo.look(lk='AgX - Medium High Contrast',exp=float(E('EXP','0')))
+TOPZ=4.36; J=[]      # (objects, colour)
+def norm(objs,h,x,rot=0,top=3.86,tilt=0):
+    """Scale to h metres high, turn, hang with its top at `top`."""
+    a,b=bounds(objs); e=D.objects.new('e',None); bpy.context.collection.objects.link(e); e.location=((a.x+b.x)/2,(a.y+b.y)/2,b.z); refresh()
+    for q in objs:
+        if q.parent is None or q.parent not in objs: M=q.matrix_world.copy(); q.parent=e; q.matrix_parent_inverse=e.matrix_world.inverted(); q.matrix_world=M
+    k=h/(b.z-a.z); e.scale=(k,)*3; e.rotation_euler=(0,math.radians(tilt),math.radians(rot)); e.location=(x,0,top); refresh(); return objs
+def hook(x,top,k=1.0):      # a wire with a proper hook, its bowl right where the thing hangs
+    P=[(x,0,TOPZ+.02),(x,0,top+.21*k),(x-.012*k,0,top+.165*k),(x-.040*k,0,top+.12*k)]+[(x-.050*k*math.cos(t),0,top+.055*k-.055*k*math.sin(t)) for t in np.linspace(-.25,math.pi+.15,22)]+[(x+.062*k,0,top+.095*k)]; J.append(([tube(P,.0095*k)],None))
+def hang(x,w,top=3.86,wire=True):
+    for q in(-w/2,w/2): hook(x+q,top)
+def rodp(a,b,r,seg=20): a,b=Vector(a),Vector(b); d=b-a; o=cyl((0,0,0),r,d.length,None,(0,0,0),seg,0,'r'); o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y'); o.location=(a+b)/2; return o
+# 1 a bike frame
+def bike():
+    bb,st,hd,hb,dr=(0,0,0),(-.17,0,.52),(.46,0,.56),(.49,0,.44),(-.42,0,.03); o=[rodp(bb,st,.017),rodp(st,hd,.017),rodp(bb,hb,.021),rodp((.455,0,.60),(.498,0,.42),.022)]
+    for y in(-.055,.055): o+=[rodp((dr[0],y,dr[2]),(-.03,y*.35,0),.010),rodp((dr[0],y,dr[2]),(st[0]+.012,y*.3,st[2]-.06),.009),cyl((dr[0],y,dr[2]),.026,.008,None,(math.pi/2,0,0),24,.001)]
+    o.append(cyl((0,0,0),.023,.075,None,(math.pi/2,0,0),32,.002)); f=[(.505,.0,.40),(.525,0,.34)]
+    for y in(-.05,.05): o+=[rodp((.505,y,.385),(.60,y,.02),.012)]
+    o+=[rodp((.505,-.05,.385),(.505,.05,.385),.014),rodp((.505,0,.385),(.498,0,.44),.016)]; refresh(); return [join(o,'bike')]
+# 2 a cast-iron column radiator
+def radiator(n=11):
+    o=[]
+    for i in range(n):
+        x=(i-(n-1)/2)*.062
+        for y in(-.055,0,.055): o.append(cyl((x,y,.36),.021,.60,None,(0,0,0),28,.006))
+        for z in(.06,.66): c=cyl((x,0,z),.030,.17,None,(math.pi/2,0,0),28,.022); c.scale=(1,1,1); o.append(c)
+    for z in(.06,.66): o.append(cyl((0,0,z),.017,.062*n+.05,None,(0,math.pi/2,0),24,.003))
+    for s_ in(-1,1):
+        for y in(-.05,.05): o.append(cyl((s_*(n-1)/2*.062,y,.01),.018,.06,None,(0,0,0),20,.004))
+    refresh(); return [join(o,'radiator')]
+def unicorn():
+    q=bring('horse_statue_01',RES)[0]; M=q.matrix_world.copy(); me=q.data.copy(); me.transform(M); o=D.objects.new('horse',me); bpy.context.collection.objects.link(o); D.objects.remove(q,do_unlink=True); a,b=bounds([o]); import bmesh
+    bm=bmesh.new(); bm.from_mesh(me); zc=a.z+(b.z-a.z)*float(E('CUT','.118')); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z<zc],context='VERTS')
+    # what is left of the stand's rim is a small island: keep only the biggest piece
+    seen=set(); best=[]; 
+    for v0 in bm.verts:
+        if v0 in seen: continue
+        st=[v0]; seen.add(v0); isl=[]
+        while st:
+            v=st.pop(); isl.append(v)
+            for e in v.link_edges:
+                w=e.other_vert(v)
+                if w not in seen: seen.add(w); st.append(w)
+        if len(isl)>len(best): best=isl
+    k=set(best); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v not in k and False],context='VERTS'); bm.to_mesh(me); bm.free(); return o
+def horn(base,tip,r=.045,turns=5,n=160,m=40):
+    b,t=Vector(base),Vector(tip); d=t-b; L=d.length; z=d.normalized(); x=z.orthogonal().normalized(); y=z.cross(x); v=[];f=[]
+    for i in range(n+1):
+        u=i/n; rr=r*(1-u)**.92+.002
+        for k in range(m): a=2*math.pi*k/m; g=1+.10*math.cos(a-turns*2*math.pi*u*1.0*1); p=b+d*u+(x*math.cos(a)+y*math.sin(a))*rr*g; v.append(tuple(p))
+    for i in range(n):
+        for k in range(m): f.append((i*m+k,i*m+(k+1)%m,(i+1)*m+(k+1)%m,(i+1)*m+k))
+    o=mesh('horn',v,f); [setattr(p,'use_smooth',True) for p in o.data.polygons]; return o
+def slide():
+    n,m=220,28; v=[];f=[]; R0=.78
+    for i in range(n+1):
+        u=i/n; a=u*2*math.pi*1.25; c=Vector((R0*math.cos(a),R0*math.sin(a),2.35*(1-u))); t=Vector((-R0*math.sin(a),R0*math.cos(a),-2.35/(2*math.pi*1.25))).normalized(); o_=Vector((math.cos(a),math.sin(a),0)); up=t.cross(o_)*-1
+        for k in range(m+1): q=math.pi*1.12*(k/m)-math.pi*.06; p=c+o_*(-.36*math.cos(q))-up*(.36*math.sin(q))*(1 if up.z>0 else -1); v.append(tuple(p))
+    for i in range(n):
+        for k in range(m): f.append((i*(m+1)+k,i*(m+1)+k+1,(i+1)*(m+1)+k+1,(i+1)*(m+1)+k))
+    o=mesh('slide',v,f); [setattr(p,'use_smooth',True) for p in o.data.polygons]; w=o.modifiers.new('s','SOLIDIFY'); w.thickness=.022; r1=tube([v[i*(m+1)] for i in range(n+1)],.028); r2=tube([v[i*(m+1)+m] for i in range(n+1)],.028); pl=cyl((0,0,1.3),.055,2.7,None,(0,0,0),40,.004); refresh(); return [join([o,r1,r2,pl],'slide')]
+def monkey():
+    o=[]
+    for y in(-.32,.32): o+=[tube([(-1.35,y,0),(-1.35,y,1.55),(-1.28,y,1.70),(-1.12,y,1.76),(1.12,y,1.76),(1.28,y,1.70),(1.35,y,1.55),(1.35,y,0)],.030)]
+    for i in range(8): o.append(rodp((-1.0+i*.286,-.32,1.76),(-1.0+i*.286,.32,1.76),.020))
+    for x in(-1.35,1.35):
+        for z in(.35,.70,1.05,1.40): o.append(rodp((x,-.32,z),(x,.32,z),.020))
+    refresh(); return [join(o,'monkey')]
+def bollard(): return [join([cyl((0,0,.55),.075,1.10,None,(0,0,0),48,.004),cyl((0,0,1.115),.082,.05,None,(0,0,0),48,.018),cyl((0,0,.92),.079,.012,None,(0,0,0),48,.003),cyl((0,0,.78),.079,.012,None,(0,0,0),48,.003),cyl((0,0,.006),.13,.012,None,(0,0,0),48,.002)],'bol')]
+def spline(P,n=10):
+    P=[Vector((*p,0)) for p in P]; o=[]; N=len(P)
+    for i in range(N):
+        a,b,c,d=P[i-1],P[i],P[(i+1)%N],P[(i+2)%N]
+        for k in range(n): t=k/n; o.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
+    return o
+def dog():      # cut out of 10 mm plate, the way garden dogs are
+    B=[(-1.00,.575),(-.93,.625),(-.82,.665),(-.735,.745),(-.66,.80),(-.56,.805),(-.475,.755),(-.40,.665),(-.24,.605),(0,.585),(.30,.585),(.56,.585),(.70,.560),(.775,.565),(.87,.655),(.965,.80),(1.055,.93),(1.085,.915),(1.035,.75),(.945,.585),(.855,.46),(.835,.35),(.855,.20),(.835,.085),(.87,.035),(.845,.0),(.66,.0),(.675,.085),(.655,.19),(.575,.265),(.36,.265),(.06,.245),(-.20,.225),(-.295,.18),(-.30,.085),(-.265,.035),(-.29,.0),(-.475,.0),(-.465,.085),(-.485,.21),(-.545,.33),(-.625,.44),(-.70,.485),(-.83,.485),(-.955,.505),(-1.005,.535)]
+    def plate(P,y,t,nm):
+        n=len(P); V=[(p.x,y,p.y) for p in P]+[(p.x,y+t,p.y) for p in P]; o=mesh(nm,V,[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]); bv=o.modifiers.new('b','BEVEL'); bv.width=.004; bv.segments=2; bv.limit_method='ANGLE'; return o
+    body=plate(spline(B),-.009,.018,'dog'); ear=plate(spline([(-.60,.775),(-.52,.765),(-.455,.665),(-.435,.535),(-.485,.445),(-.555,.470),(-.600,.575),(-.625,.695)]),-.040,.014,'ear'); eye=cyl((-.735,-.012,.690),.021,.012,None,(math.pi/2,0,0),28,0,'eye'); refresh(); return [body,ear],[eye]
+def wing(L=3.1):      # an outer wing panel: ribs, a line of rivets on each, the gap round the aileron
+    n,m=90,64; V=[];F=[]
+    prof=[(1-math.cos(t))/2 for t in np.linspace(0,math.pi,m//2+1)]; th=lambda q:.60*(.2969*math.sqrt(q)-.126*q-.3516*q*q+.2843*q**3-.1036*q**4)*1.05
+    for i in range(n+1):
+        u=i/n; tip=max(0,(u-.90)/.10); c=(.98-.40*u)*math.sqrt(max(.0009,1-tip**2.2)); z0=.98-.10*u-(.98-.10*u-.52)*(1-math.sqrt(max(.0009,1-tip**2.2)))*.6; ring=[(q,th(q)) for q in prof]+[(q,-th(q)) for q in prof[-2:0:-1]]
+        for q,y in ring: V.append((u*L-L/2,-y*c*.55,z0-q*c))
+    k=len(ring)
+    for i in range(n):
+        for j in range(k): F.append((i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j))
+    F+=[tuple(range(k))[::-1],tuple(n*k+j for j in range(k))]; o=mesh('wing',V,F); [setattr(p,'use_smooth',True) for p in o.data.polygons]; dt=[]; dk_=[]
+    surf=lambda u,q:(u*L-L/2,-th(q)*(.98-.40*u)*.55,(.98-.10*u)-q*(.98-.40*u))
+    for rb in np.linspace(.03,.88,10):
+        for q in np.linspace(.05,.93,24): x_,y_,z_=surf(rb,q); dt.append(cyl((x_,y_-.001,z_),.0052,.004,None,(math.pi/2,0,0),10,0,'rv'))
+    for q in(.28,.66):
+        for u in np.linspace(.02,.88,70): x_,y_,z_=surf(u,q); dt.append(cyl((x_,y_-.001,z_),.0042,.004,None,(math.pi/2,0,0),8,0,'rv'))
+    gp=lambda P:tube([(x_,y_-.0005,z_) for x_,y_,z_ in P],.0045)
+    dk_+=[gp([surf(u,.735) for u in np.linspace(.44,.86,30)]),gp([surf(.44,q) for q in np.linspace(.735,.995,10)]),gp([surf(.86,q) for q in np.linspace(.735,.995,10)])]; refresh(); return [join([o]+dt,'wing')],dk_
+def beam(L=8.0):
+    h,w,t=.62,.26,.018; o=[box(-L/2,-w/2,0,L,w,t,None,.002,'fl'),box(-L/2,-w/2,h-t,L,w,t,None,.002,'fl'),box(-L/2,-.006,t,L,.012,h-2*t,None,0,'web')]
+    for i in range(9): x_=-L/2+.02+i*(L-.04)/8; o.append(box(x_-.007,-w/2+.01,t,.014,w-.02,h-2*t,None,0,'stiff'))
+    for s_ in(-1,1): o.append(box(s_*(L/2+.012)-.012,-w/2-.05,-.05,.024,w+.10,h+.10,None,.003,'end')); o+=[cyl((s_*(L/2+.03),yy,zz),.020,.03,None,(0,math.pi/2,0),6,0,'bolt') for yy in(-.13,.13) for zz in(.02,.22,.42,.60)]
+    refresh(); return [join(o,'beam')]
+def wrap(obs):      # bubble wrap and tape
+    dg=bpy.context.evaluated_depsgraph_get(); vs=[];fs=[]
+    for o in obs: e=o.evaluated_get(dg); me=e.to_mesh(); k=len(vs); vs+=[tuple(o.matrix_world@v.co) for v in me.vertices]; fs+=[tuple(k+i for i in p.vertices) for p in me.polygons]; e.to_mesh_clear()
+    o=mesh('wrap',vs,fs); r_=o.modifiers.new('r','REMESH'); r_.mode='VOXEL'; r_.voxel_size=.034; d_=o.modifiers.new('d','DISPLACE'); d_.strength=.10; d_.mid_level=0; s_=o.modifiers.new('s','SMOOTH'); s_.factor=.6; s_.iterations=34; r2=o.modifiers.new('r2','REMESH'); r2.mode='VOXEL'; r2.voxel_size=.024; r2.use_smooth_shade=True; s2=o.modifiers.new('s2','SMOOTH'); s2.factor=.5; s2.iterations=6
+    tx=D.textures.new('cr','CLOUDS'); tx.noise_scale=.16; tx.noise_depth=2; d2=o.modifiers.new('d2','DISPLACE'); d2.texture=tx; d2.strength=.05; d2.mid_level=.5; return o
+def wrapmat():
+    m=Mat('bub'); t=m.t; t.nodes.remove(m.b); vo=t.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=13; vo.inputs['Randomness'].default_value=.18; t.links.new(m.c.outputs['Object'],vo.inputs['Vector']); dome=m.ramp(vo.outputs[0],[(.0,(1,1,1)),(.42,(.55,.55,.55)),(.56,(0,0,0))]); bp=t.nodes.new('ShaderNodeBump'); bp.inputs['Distance'].default_value=.02; bp.inputs['Strength'].default_value=1; t.links.new(dome,bp.inputs['Height'])
+    tr=t.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.93,.95,.97,1); df=t.nodes.new('ShaderNodeBsdfDiffuse'); df.inputs[0].default_value=(.86,.90,.94,1); gl=t.nodes.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=.16; gl.inputs[0].default_value=(1,1,1,1); lw=t.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.42
+    for q in(df,gl,lw): t.links.new(bp.outputs[0],q.inputs['Normal'])
+    a=t.nodes.new('ShaderNodeMixShader'); t.links.new(m.math('ADD',.20,m.math('MULTIPLY',lw.outputs['Facing'],.55)),a.inputs[0]); t.links.new(tr.outputs[0],a.inputs[1]); t.links.new(df.outputs[0],a.inputs[2]); b=t.nodes.new('ShaderNodeMixShader'); t.links.new(m.math('ADD',.07,m.math('MULTIPLY',lw.outputs['Fresnel'],.55)),b.inputs[0]); t.links.new(a.outputs[0],b.inputs[1]); t.links.new(gl.outputs[0],b.inputs[2])
+    sp=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(m.c.outputs['Object'],sp.inputs[0]); k=0.0      # brown tape, four times round
+    for nx,nz,d_ in TAPE: k=m.math('MAXIMUM',k,m.math('LESS_THAN',m.math('ABSOLUTE',m.math('SUBTRACT',m.math('ADD',m.math('MULTIPLY',sp.outputs[0],nx),m.math('MULTIPLY',sp.outputs[2],nz)),d_)),.034))
+    tp=t.nodes.new('ShaderNodeBsdfPrincipled'); tp.inputs['Base Color'].default_value=(*srgb('#b98a52'),1); tp.inputs['Roughness'].default_value=.22; c_=t.nodes.new('ShaderNodeMixShader'); t.links.new(k,c_.inputs[0]); t.links.new(b.outputs[0],c_.inputs[1]); t.links.new(tp.outputs[0],c_.inputs[2]); t.links.new(c_.outputs[0],[q for q in t.nodes if q.type=='OUTPUT_MATERIAL'][0].inputs[0]); return m.m
+ITEM=E('ITEM'); DARK=[]; WR=None; UNI=E('UNI','#dc3f88')
+X=lambda x:x      # x along the line, first out is at the right
+def horse(x_,h_=2.52,top=3.47):
+    h=unicorn(); a,b=bounds([h]); hz=[horn((-.0445,-.0115,.1985),(-.0865,-.0160,.2415),r=.0044)]; o=norm([h]+hz,h_,x_,float(E('HR','180')),top); J.append((o,UNI)); hook(x_+.09,top-.27); hook(x_-.60,top-1.50); return o
+if ITEM:      # one thing alone on its hook, for the list
+    PART=ITEM; Z={'unicorn':(3.3,4.4),'slide':(4.0,4.3),'wing':(3.7,2.6),'beam':(8.8,2.4),'dog':(2.9,2.6),'hook':(1.4,1.8)}[ITEM]; TW=Z[0]; HT=Z[1]; W=1500; H=round(W*HT/TW); s.render.resolution_x=int(W*S); s.render.resolution_y=int(H*S); xm=TW/2
+    if ITEM=='unicorn': horse(xm)
+    if ITEM=='slide': J.append((norm(slide(),2.55,xm,20),'#c1121c')); hook(xm,3.86); hook(xm+.87,3.72)
+    if ITEM=='wing': w_,dk_=wing(); J.append((norm(w_+dk_,1.02,xm,0,3.4),'#c1121c')); DARK+=dk_; hang(xm-.15,2.1,3.40)
+    if ITEM=='beam': J.append((norm(beam(),.72,xm,0,3.4),'#2a78b8')); hang(xm,5.2,3.40)
+    if ITEM=='dog': d_,ey=dog(); J.append((norm(d_+ey,1.16,xm,0,3.4),'#f3a505')); DARK+=ey; hook(xm+.22,3.02); hook(xm-.62,3.34)
+    if ITEM=='hook': hook(xm,3.3,2.2)
+elif PART==0:
+    for i in range(3): J.append((norm(bollard(),1.12,3.9+i*.52,0,3.4),'#0e0e10' if i!=1 else '#f3a505')); hang(3.9+i*.52,.0,3.4)
+    d_,ey=dog(); J.append((norm(d_+ey,1.10,7.35,0,3.42),'#f3a505')); DARK+=ey; hook(7.56,3.06); hook(6.76,3.36)
+    U=horse(11.1)
+    if STATE=='wrap': refresh(); WR=wrap(U)
+else:
+    o=-14; w_,dk_=wing(); J.append((norm(w_+dk_,1.02,16.05+o,0,3.42),'#c1121c')); DARK+=dk_; hang(15.9+o,2.1,3.42)
+    J.append((norm(radiator(),1.0,19.0+o,0,3.45),'#383e42')); hang(19.0+o,.5,3.45); J.append((norm(radiator(7),1.0,20.0+o,0,3.45),'#383e42')); hang(20.0+o,.3,3.45); J.append((norm(slide(),2.55,23.2+o,20),'#2a78b8')); hook(23.2+o,3.86); hook(24.07+o,3.72)
+def coat(c,r=.24): m=Mat('coat'); m.set(Base_Color=srgb(c),Roughness=r); m.bump(m.noise(120,2,.4),.05,.003); return m.m
+hk=Mat('hook'); hk.set(Base_Color=srgb('#50585a'),Metallic=.9,Roughness=.4)
+rm=Mat('old'); a_,b_=Scan(rm,tex('rusty_metal_04',RES),1.0),Scan(rm,tex('rusty_metal_05',RES),.9); f=rm.ramp(rm.noise(.9,3,.5),[(.38,(0,0,0)),(.6,(1,1,1))]); rm.set(Base_Color=rm.mix(f,a_.map('Color',True),b_.map('Color',True)),Roughness=a_.map('Roughness')); rm.bump(a_.map('Displacement'),.9,.004)
+sm=Mat('steel'); sm.set(Base_Color=sm.ramp(sm.noise(1.6,4,.5),[(.3,srgb('#9da2a3')),(.7,srgb('#c3c7c7'))]),Metallic=.85,Roughness=.58); sm.bump(sm.noise(260,4,.75),.4,.002)
+dm=Mat('gap'); dm.set(Base_Color=(.01,.01,.012),Roughness=.8)
+for obs,c in J: paint_all(obs,hk.m if c is None else {'old':rm.m,'steel':sm.m}.get(STATE) or coat(c))
+if DARK: paint_all(DARK,dm.m)
+if WR:
+    a,b=bounds([WR]); cx,cz_=(a.x+b.x)/2,(a.z+b.z)/2; TAPE=[(1,.35,cx+.35*cz_-.34),(1,-.55,cx-.55*cz_+.30),(.25,1,.25*cx+cz_+.10),(.3,1,.3*cx+cz_-.62)]; paint_all([WR],wrapmat()); s.cycles.transparent_max_bounces=24
+bg=s.world.node_tree.nodes['Background']; Xm=TW/2
+if STATE=='hot':
+    bg.inputs[0].default_value=(1,.42,.14,1); bg.inputs[1].default_value=.10
+    for y,p in((2.4,620),(-1.6,300)): light((Xm,y,1.1),(Xm,0,2.4),TW+6,p,(1,.40,.12),size_y=2.6)
+    light((Xm,.2,.05),(Xm,0,3),TW+6,520,(1,.55,.24),size_y=1.0)
+else:
+    bg.inputs[0].default_value=(.42,.52,.70,1); bg.inputs[1].default_value=float(E('AMB','.30')); light((Xm-4,-2.4,7.2),(Xm,0,2.2),TW+4,float(E('KEY','620')),(1,.90,.76),size_y=1.6); light((Xm+5,3.6,5.4),(Xm,0,2.4),TW+4,float(E('RIM','420')),(.80,.90,1),size_y=1.2); light((Xm,-8,1.2),(Xm,0,2),TW+4,float(E('FILL','120')),(.85,.92,1),size_y=2)
+for l in D.objects:
+    if l.type=='LIGHT': l.visible_camera=False
+TL=math.radians(8); cz=2.30 if not ITEM else 4.52-HT/2; cam=camera((Xm,-60*math.cos(TL),cz+60*math.sin(TL)),(Xm,0,cz),50,None,None,TW); cam.data.clip_end=300; os.makedirs(os.path.dirname(out) or '.',exist_ok=True); refresh(); t0=time.time(); render(f'{out}-{STATE}{PART}.png'); print(STATE,PART,'seconds',round(time.time()-t0),flush=True)

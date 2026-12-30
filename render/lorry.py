@@ -1,0 +1,86 @@
+"""A 7.5 tonne curtain-sider seen from its right side, drawn from scratch. Local metres: x forward (0 the tail, 8 the nose), y -1.2 the side towards us, z up."""
+from ukit import *
+from objects import lathe,tube,make_stair
+import numpy as np
+def paint(name,c,r=.16,coat=.6,metal=0): m=Mat(name); m.set(Base_Color=srgb(c),Roughness=r,Metallic=metal); m.b.inputs['Coat Weight'].default_value=coat; m.b.inputs['Coat Roughness'].default_value=.03; m.bump(m.noise(3,2,.4),.012,.01); return m.m
+def matt(name,c,r=.7,metal=0,bump=0,sc=60): m=Mat(name); m.set(Base_Color=srgb(c),Roughness=r,Metallic=metal); (m.bump(m.noise(sc,4,.7),bump,.004) if bump else None); return m.m
+def poly(name,P,y0,y1,mt,bv=.0,seg=3):      # an outline in x and z, given a width
+    n=len(P); V=[(x,y0,z) for x,z in P]+[(x,y1,z) for x,z in P]; ar=sum(P[i][0]*P[(i+1)%n][1]-P[(i+1)%n][0]*P[i][1] for i in range(n)); F=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]
+    if ar<0: F=[f[::-1] for f in F]
+    o=mesh(name,V,F,mt)
+    if bv: b=o.modifiers.new('b','BEVEL'); b.width=bv; b.segments=seg; b.limit_method='ANGLE'; b.angle_limit=math.radians(28); b.harden_normals=False; [setattr(p,'use_smooth',True) for p in o.data.polygons]; w=o.modifiers.new('w','WEIGHTED_NORMAL'); w.keep_sharp=False
+    return o
+def smooth_line(P,n=8,closed=True):
+    P=[Vector((*p,0)) for p in P]; N=len(P); o=[]
+    for i in range(N if closed else N-1):
+        a,b,c,d=(P[i-1],P[i],P[(i+1)%N],P[(i+2)%N]) if closed else (P[max(0,i-1)],P[i],P[i+1],P[min(N-1,i+2)])
+        for k in range(n): t=k/n; q=.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3); o.append((q.x,q.y))
+    if not closed: o.append((P[-1].x,P[-1].y))
+    return o
+def arc(cx,cz,r,a0,a1,n=24): return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/n)),cz+r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+def build(body='#17464d',curtain='#17464d',load=None):
+    """Returns (everything but the load, the load)."""
+    O=[]; A=lambda o:(O.append(o),o)[1]
+    P=paint('cab',body); CU=Mat('curt'); CU.set(Base_Color=CU.mix(CU.noise(2,4,.6),srgb(curtain),tuple(v*.82 for v in srgb(curtain))),Roughness=.42); CU.bump(CU.noise(420,2,.5),.10,.0008); CU.b.inputs['Coat Weight'].default_value=.15; CU=CU.m
+    AL=matt('alu','#c3c7c9',.34,.9,.05,200); BK=matt('blk','#15181a',.55); PL=matt('plast','#22272a',.62,0,.12,400); CH=matt('chas','#2a2f31',.6,.2,.15,40); RU=matt('rub','#17181a',.82,0,.2,90); GL=Mat('glass'); GL.set(Base_Color=srgb('#0c1214'),Roughness=.03); GL.b.inputs['Specular IOR Level'].default_value=.9; GL=GL.m; RM=matt('rim','#a9afb1',.42,.6); WH=matt('white','#e9ebe8',.5); PLY=Mat('ply'); q=Scan(PLY,tex('rough_wood','2k'),.5); PLY.set(Base_Color=PLY.mix(.5,q.map('Color',True),srgb('#7a4a2a')),Roughness=.6); PLY=PLY.m; AM=Mat('amber'); AM.set(Base_Color=srgb('#e8860f'),Roughness=.25); AM=AM.m; RE=Mat('red'); RE.set(Base_Color=srgb('#a80f10'),Roughness=.22); RE=RE.m
+    # ---------------------------------------------------------------- wheels
+    def wheel(x,y,out,front):      # out: +1 the dish bulges, -1 it is hollow
+        r=.405; tp=[(-.115,.26),(-.128,.30),(-.130,.345),(-.120,.385),(-.095,.402),(-.052,.405),(-.049,.393),(-.036,.393),(-.033,.405),(.033,.405),(.036,.393),(.049,.393),(.052,.405),(.095,.402),(.120,.385),(.130,.345),(.128,.30),(.115,.26),(.10,.24),(-.10,.24)]; t=lathe(tp,128,'tyre'); t.data.materials.clear(); t.data.materials.append(RU)
+        d=[(-.105,.262),(-.115,.255),(-.105,.238),(-.05,.228),(-.02 if out>0 else .05,.200),(-.055 if out>0 else .065,.165),(-.085 if out>0 else .068,.130),(-.085 if out>0 else .068,.001)]; w=lathe(d,96,'disc'); w.data.materials.clear(); w.data.materials.append(RM); hb=lathe([(-.17 if out>0 else -.02,.001),(-.168 if out>0 else -.018,.050),(-.15 if out>0 else 0,.062),(-.08 if out>0 else .068,.072)],48,'hub'); hb.data.materials.clear(); hb.data.materials.append(RM if front else CH); ps=[t,w,hb]
+        for k in range(8): a=2*math.pi*k/8; ps.append(cyl((-.047 if out>0 else .046,.183*math.cos(a),.183*math.sin(a)),.022,.02,BK,(0,math.pi/2,0),20,0,'hole'))
+        for k in range(10): a=2*math.pi*k/10+.15; ps.append(cyl((-.098 if out>0 else .05,.112*math.cos(a),.112*math.sin(a)),.012,.04,CH,(0,math.pi/2,0),6,0,'nut'))
+        R_=Matrix.Rotation(math.radians(90),4,'Z')      # the lathe turns round x: its low end looks out of the page, towards -y
+        for o in ps: refresh(); M=o.matrix_world.copy(); o.matrix_world=Matrix.Translation((x,y,r))@R_@M; A(o)
+    wheel(6.72,-1.02,1,True); wheel(1.72,-1.07,-1,False); wheel(1.72,-.80,1,False); wheel(6.72,1.0,1,True); wheel(1.72,1.0,1,False)
+    # ---------------------------------------------------------------- frame, tank, guards
+    for y in(-.46,.38): A(box(.15,y,.62,7.1,.08,.24,CH,.004,'rail'))
+    A(box(1.55,-.9,.36,.34,1.8,.12,CH,.02,'axle')); A(box(6.55,-.9,.36,.34,1.8,.12,CH,.02,'axle'))
+    tk=poly('tank',[(5.02,.46),(5.10,.40),(5.80,.40),(5.88,.46),(5.88,.84),(5.80,.90),(5.10,.90),(5.02,.84)],-1.12,-.52,AL,.035,4); A(tk); [A(box(x,-1.13,.385,.035,.62,.53,CH,.004,'band')) for x in(5.22,5.64)]; A(cyl((5.42,-.98,.915),.045,.05,BK,(0,0,0),28,.006))
+    A(box(4.36,-1.08,.46,.50,.5,.40,PL,.03,'batt')); 
+    for z in(.44,.74): A(box(2.42,-1.17,z,1.76,.03,.11,AL,.010,'guard'))
+    for x in(2.62,3.90): A(box(x,-1.13,.40,.05,.05,.62,CH,.004,'gpost'))
+    mg=[(1.72+.50*math.cos(a),.42+.50*math.sin(a)) for a in np.linspace(math.radians(8),math.radians(172),30)]; mi=[(1.72+.47*math.cos(a),.42+.47*math.sin(a)) for a in np.linspace(math.radians(172),math.radians(8),30)]; A(poly('guardr',mg+mi,-1.17,-.62,PL)); A(box(1.19,-1.16,.22,.012,.5,.34,RU,0,'flap'))
+    A(box(-.02,-1.1,.44,.10,2.2,.13,AL,.01,'under')); A(box(.0,-1.16,.60,.09,.34,.16,RE,.01,'tail')); A(box(.0,-1.165,.78,.09,.12,.07,AM,.01,'tail2'))
+    for x in(.62,2.75,4.15): A(box(x,-1.205,.905,.07,.012,.035,AM,.004,'mark'))
+    # ---------------------------------------------------------------- body
+    L=5.98; Z0,Z1=1.10,3.42; A(box(.02,-1.17,.98,L-.02,2.34,.12,PLY,.002,'floor')); A(box(0,-1.205,.94,L,.05,.17,AL,.006,'rave')); A(box(0,-1.212,1.055,L,.012,.012,CH,0,'lip'))
+    [A(cyl((x,-1.215,.985),.007,.03,CH,(0,0,0),10,0,'hookbar')) for x in np.arange(.16,L,.29)]
+    A(box(L-.07,-1.18,Z0,.07,2.36,Z1-Z0,WH,.006,'head')); A(box(L-.10,-1.205,Z0-.12,.12,.07,Z1-Z0+.20,AL,.010,'hpost')); A(box(0,-1.205,Z0-.12,.11,.07,Z1-Z0+.20,AL,.010,'rpost')); A(box(0,-1.15,Z0,.06,2.30,Z1-Z0,WH,.004,'doors'))
+    A(box(0,-1.21,Z1-.12,L+.02,.07,.20,AL,.012,'cant')); A(box(0,-1.17,Z1+.06,L,2.34,.030,WH,.010,'roof')); A(box(.05,-1.198,Z1-.135,L-.1,.03,.02,BK,0,'track'))
+    fr=Mat('far'); fr.set(Base_Color=srgb('#cfd6d3'),Roughness=.6); n=160; V=[];F=[]      # the far curtain, seen from inside: pale, with a little slack
+    for i in range(n+1): x=.05+(L-.10)*i/n; y=1.16+.012*math.sin(i*.33)+.006*math.sin(i*1.1); V+=[(x,y,Z0-.02),(x,y,Z1+.09)]
+    A(mesh('farc',V,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(n)],fr.m)); [A(box(x,1.10,Z0,.05,.05,Z1-Z0,AL,.004,'fpost')) for x in(2.05,4.05)]
+    for zz in(1.55,2.05,2.55): A(box(.1,1.12,zz,L-.2,.022,.11,PLY,.003,'lath'))
+    n=460; V=[];F=[]; X0,X1=.13,1.02      # our curtain, pushed back and gathered in folds
+    for i in range(n+1):
+        t=i/n; ph=t*2*math.pi*9.5; am=.058*(1+.35*math.sin(t*17)); 
+        for j in range(14): v=j/13; V.append((X0+(X1-X0)*t+.026*math.sin(ph*2+.6)*(1-.25*v)+.012*math.sin(v*5+t*9),-1.135-am*math.sin(ph+.25*math.sin(v*4+t*6))*(1-.15*v)-.035*math.sin(v*math.pi)*.5,Z0-.05+(Z1-Z0-.08)*v))
+    F=[(i*14+j,(i+1)*14+j,(i+1)*14+j+1,i*14+j+1) for i in range(n) for j in range(13)]; c=mesh('curtain',V,F,CU); [setattr(p,'use_smooth',True) for p in c.data.polygons]; A(c)
+    for k in range(5): x=X0+.10+k*.175; A(box(x,-1.225,Z0-.07,.045,.006,.40,WH,0,'web')); A(box(x-.006,-1.236,Z0+.02,.058,.016,.08,AL,.003,'buckle'))
+    # ---------------------------------------------------------------- cab
+    arch=arc(6.72,.43,.515,0,180,26); prof=[(7.24,.36)]+[(7.86,.34),(7.955,.42),(7.985,.60),(7.985,.98),(7.965,1.34),(7.925,1.62),(7.80,1.98),(7.66,2.32),(7.56,2.50),(7.42,2.585),(7.18,2.62),(6.50,2.63),(6.36,2.60),(6.30,2.52),(6.27,2.30),(6.255,.80),(6.20,.62)]+arch[::-1][2:-0]
+    A(poly('cabin',prof,-1.06,1.06,P,.055,5))
+    A(poly('bump',[(7.27,.30),(7.80,.29),(7.975,.36),(8.02,.50),(8.02,.76),(7.92,.83),(7.60,.83),(7.52,.72),(7.27,.70)],-1.075,1.075,PL,.035,4))
+    A(poly('archtrim',arc(6.72,.43,.560,-4,184,30)+arc(6.72,.43,.505,184,-4,30),-1.082,-.95,PL,.008,2))
+    gx=[(6.44,1.86),(7.30,1.80),(7.46,1.83),(7.40,2.06),(7.22,2.44),(7.14,2.50),(6.50,2.50),(6.44,2.44)]; A(poly('sideglass',gx,-1.068,-1.02,GL,.012,2)); A(poly('gasket',[(6.405,1.825),(7.31,1.762),(7.505,1.80),(7.44,2.075),(7.25,2.475),(7.16,2.535),(6.48,2.535),(6.405,2.465)],-1.064,-1.02,BK,.004,2)); A(box(7.21,-1.074,1.80,.028,.03,.62,BK,.003,'qbar'))
+    A(poly('screen',[(7.945,1.60),(7.835,1.92),(7.695,2.27),(7.60,2.46),(7.54,2.44),(7.63,2.25),(7.77,1.90),(7.88,1.60)],-.95,.95,GL,.01,2)); A(poly('visor',[(7.56,2.56),(7.86,2.40),(7.875,2.42),(7.60,2.62)],-.98,.98,matt('vis','#1d2325',.25),.006,2))
+    ln=lambda Q:A((lambda t:(t.data.materials.append(BK),t)[1])(tube([(x,-1.0615,z) for x,z in Q],.0055)))
+    ln([(7.55,1.80),(7.53,1.30),(7.42,.98),(7.28,.86)]); ln([(6.375,2.50),(6.355,1.6),(6.35,1.12)]); ln(arc(6.72,.43,.70,55,168,18)); ln([(7.55,1.80),(7.50,2.05),(7.30,2.50),(7.17,2.57),(6.46,2.57),(6.375,2.50)]); ln([(6.36,1.58),(7.53,1.55)])
+    A(box(6.47,-1.085,1.62,.19,.03,.045,PL,.012,'handle')); A(box(6.29,-1.10,1.35,.022,.03,.95,BK,.008,'grab')); A(poly('steps',[(7.30,.46),(7.56,.46),(7.56,.74),(7.36,.80)],-1.080,-1.02,BK,.004,2)); [A(box(7.31,-1.095,z,.24,.05,.018,AL,.003,'tread')) for z in(.50,.70)]
+    A(box(7.80,-1.075,1.05,.11,.03,.085,AM,.012,'ind')); hl=Mat('lamp'); hl.set(Base_Color=srgb('#dfe6e8'),Roughness=.05); A(poly('headl',[(7.70,.58),(7.985,.56),(8.026,.62),(8.02,.72),(7.72,.72)],-1.085,-.70,hl.m,.02,3)); A(box(7.93,-.72,1.02,.065,1.44,.30,PL,.02,'grille'))
+    A(tube([(7.66,-1.05,2.42),(7.74,-1.20,2.44),(7.78,-1.27,2.38)],.013)); O[-1].data.materials.append(BK); A(tube([(7.80,-1.05,1.72),(7.80,-1.20,1.70),(7.80,-1.27,1.78)],.013)); O[-1].data.materials.append(BK); A(box(7.73,-1.37,1.80,.13,.20,.56,BK,.04,'mirror')); 
+    A(poly('fairing',smooth_line([(7.20,2.62),(6.95,2.86),(6.70,3.14),(6.50,3.34)],8,False)+[(6.40,3.36),(6.38,2.62)],-1.0,1.0,P,.05,4)); A(box(6.03,-.85,.86,.24,1.7,2.3,matt('gap','#101314',.8),.0,'dark')); A(tube([(6.14,-.98,.9),(6.14,-1.0,1.6),(6.14,-.98,2.5)],.045)); O[-1].data.materials.append(PL)
+    A(box(6.62,-.9,1.35,.5,1.8,.9,matt('seat','#1a1e21',.8),.08,'seat'))
+    # ---------------------------------------------------------------- the staircase, on its side, on three timbers, strapped down
+    st=make_stair(H=3.5,n=15,turn=1.12,R=1.12); refresh(); st.matrix_world=Matrix.Translation((1.62,-.02,2.27))@Matrix.Rotation(math.radians(float(E('SPIN','40'))),4,'X')@Matrix.Rotation(math.radians(90),4,'Y'); LD=[st]; OR=matt('strap','#e0761c',.6)
+    [A(box(x,-.75,1.10,.12,1.5,.055,PLY,.004,'timber')) for x in(1.95,3.35,4.70)]
+    for x in(2.35,3.50,4.62):
+        V=[];Q=[(-1.19,1.03),(-1.18,1.16),(-.155,2.315)]+[(-.02+.118*math.cos(a),2.27+.118*math.sin(a)) for a in np.linspace(math.radians(140),math.radians(40),14)]+[(.12,2.315),(1.10,1.16)]
+        for y,z in Q: V+=[(x,y,z),(x+.05,y,z)]
+        A(mesh('strap',V,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(Q)-1)],OR)); rq=box(-.012,-.02,-.075,.074,.035,.15,AL,.006,'ratchet'); rq.location=(x,-1.07,1.30); rq.rotation_euler=(math.radians(-41),0,0); A(rq)
+    gl_=light((3.0,0,Z1+.02),(3.0,0,0),5.2,float(E('INSIDE','95')),(1,.99,.96),size_y=2.0); O.append(gl_)      # daylight through the roof sheet
+    refresh(); return O,LD
+def park(objs,loc):
+    e=D.objects.new('lorry',None); bpy.context.collection.objects.link(e); refresh()
+    for o in objs: M=o.matrix_world.copy(); o.parent=e; o.matrix_parent_inverse=Matrix(); o.matrix_world=M
+    refresh(); e.location=loc; refresh(); return e

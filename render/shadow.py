@@ -10,7 +10,7 @@ for x in(D2[0]-.02,D2[1]):
 refresh(); V=[];F=[]
 for q in st:
     dg=bpy.context.evaluated_depsgraph_get(); me=D.meshes.new_from_object(q.evaluated_get(dg)); M=np.array(q.matrix_world); co=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',co); co=co.reshape(-1,3)@M[:3,:3].T+M[:3,3]; b=len(V); V+=[tuple(c) for c in co]; F+=[tuple(b+i for i in p.vertices) for p in me.polygons]
-t=BVHTree.FromPolygons(V,F); L=-Vector((-.56,.62,-.62)).normalized(); X0,X1,Z0,Z1=-3.3,2.1,-1.75,4.7; pm=400; w,h=round((X1-X0)*pm),round((Z1-Z0)*pm); im=np.zeros((h,w),'u1'); t0=time.time(); rc=t.ray_cast
+t=BVHTree.FromPolygons(V,F); L=-Vector((-.56,.62,-.62)).normalized(); X0,X1,Z0,Z1=-3.3,2.1,-2.95,4.7; pm=400; w,h=round((X1-X0)*pm),round((Z1-Z0)*pm); im=np.zeros((h,w),'u1'); t0=time.time(); rc=t.ray_cast
 for j in range(h):
     z=Z1-(j+.5)/pm; row=im[j]
     for i in range(w):
