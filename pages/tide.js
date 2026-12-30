@@ -89,7 +89,7 @@ function pier([x0,y0,x1,y1]){
  {const e=n*SP;id=2;bar(at(e-1,0,DZ+.3),at(e+7.5,0,DZ+.3),9,.6);id=1;for(const a of[.5,3.4,6.6])for(const v of[-3.9,0,3.9])rod(at(e+a,v,-1.2),at(e+a,v,DZ),.26,10);id=2;bar(at(e+1.2,-1.6,DZ+1.85),at(e+4.6,-1.6,DZ+1.85),2.8,2.5);bar(at(e+.9,-1.6,DZ+3.22),at(e+4.9,-1.6,DZ+3.22),3.4,.24);for(const[a,b,r]of[[.6,6.4,.42],[6.4,6.6,.95],[6.6,7.7,.5],[7.7,8.05,.66]])rod(at(e+5.6,2.2,DZ+a),at(e+5.6,2.2,DZ+b),r,12)}
  return{v:new Float32Array(V),p:[x0,y0,...ax],sp:SP}}
 window.Tide=function(cv,opt){
- const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+ const gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},IX={A:0,B:1,C:2,N:3,G:4,K:5,M:6};
  const prog=(v,f)=>{const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,v));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,f));['p','q','n','k'].forEach((a,i)=>gl.bindAttribLocation(P,i?i-1:0,a));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));const U={};P.u=(k,...x)=>{if(!(k in U))U[k]=gl.getUniformLocation(P,k);if(U[k])gl['uniform'+x.length+'f'](U[k],...x)};gl.useProgram(P);for(const k in IX){const l=gl.getUniformLocation(P,k);if(l)gl.uniform1i(l,IX[k])}return P};
  const Pf=prog(VS,FS),Pg=prog(GV,GF),Pk=prog(GV,KF),Pm=prog(GV,MF),geo=pier(opt.pier),S={h:4.4,t:0,a:-9,b:-9,zm:1,px:0,F:opt.focus||[.5,.5]},c=opt.cam;
