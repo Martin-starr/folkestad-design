@@ -1,0 +1,22 @@
+/* Paint: one still photograph in layers, mixed live. WebGL2, no library. Flat walls are smoothed from a coarser copy and get a grain finer than one step of colour, so the compression never shows. Paint(canvas,shader,{name:{src,near}},{f:[x,y],z}) or null */
+function Paint(cv,fs,tx,o={}){
+ const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+ const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},P=gl.createProgram();
+ gl.attachShader(P,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;out vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 v;out vec4 o;uniform vec2 R,S,F;uniform float Z;vec2 cover(vec2 q){float s=max(R.x/S.x,R.y/S.y)*Z;return F+(q-F)*R/(S*s);}\nvec3 soft(sampler2D t,vec2 u){vec3 a=texture(t,u,-.5).rgb,b=textureLod(t,u,4.).rgb,d=abs(a-b)*255.;return mix(b,a,smoothstep(1.4,3.6,max(d.r,max(d.g,d.b))));}\nfloat rnd(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\n'+fs.replace(/texture\((\w+),(\w+),-\.5\)\.rgb/g,'soft($1,$2)').replace('void main(','void pic(')+'\nvoid main(){pic();vec2 g=gl_FragCoord.xy;o.rgb+=(rnd(g)+rnd(g+71.7)-1.)*.0056;}'));
+ gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);const l=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+ const U={},A={f:o.f||[.5,.5],z:o.z||1,on:0,size:[1,1],w:0,h:0},loc=k=>k in U?U[k]:(U[k]=gl.getUniformLocation(P,k)),N=Object.keys(tx);let q=0;
+ N.forEach((n,i)=>gl.uniform1i(loc(n),i));
+ A.set=(k,v)=>{gl['uniform'+(v.length===undefined?'1f':v.fv||v.length+'fv')](loc(k),v);A.draw()};
+ A.arr=(k,n,v)=>{gl['uniform'+n+'fv'](loc(k),v);A.draw()};
+ A.draw=()=>{if(!q&&A.on)q=requestAnimationFrame(()=>{q=0;A.now()})};
+ A.now=()=>{if(!A.on||!A.w)return;gl.uniform2f(loc('R'),cv.width,cv.height);gl.uniform2f(loc('S'),...A.size);gl.uniform2f(loc('F'),...A.f);gl.uniform1f(loc('Z'),A.z);gl.drawArrays(gl.TRIANGLES,0,3)};
+ A.fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,3,Math.sqrt((o.max||7.5e6)/(w*h)));A.w=w;A.h=h;const a=Math.round(w*d),b=Math.round(h*d);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b;gl.viewport(0,0,a,b)}A.now()};
+ const k=()=>{const s=Math.max(A.w/A.size[0],A.h/A.size[1])*A.z;return[A.w/(A.size[0]*s),A.h/(A.size[1]*s)]};
+ A.uv=(x,y)=>{const[a,b]=k();return[A.f[0]+(x/A.w-A.f[0])*a,A.f[1]+(y/A.h-A.f[1])*b]};A.xy=(u,w)=>{const[a,b]=k();return[((u-A.f[0])/a+A.f[0])*A.w,((w-A.f[1])/b+A.f[1])*A.h]};
+ A.drop=im=>{if(im&&im._t){gl.deleteTexture(im._t);im._t=0}};A.put=(n,im)=>{const i=N.indexOf(n),r=tx[n].near,had=im._t;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,im._t=had||gl.createTexture());if(had)return A.draw();const al=tx[n].alpha;gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,r?gl.NONE:gl.BROWSER_DEFAULT_WEBGL);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!al);const g1=tx[n].grey;gl.texImage2D(gl.TEXTURE_2D,0,al?gl.RGBA:g1?gl.R8:gl.RGB,al?gl.RGBA:g1?gl.RED:gl.RGB,gl.UNSIGNED_BYTE,im);
+  for(const s of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,s,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,r?gl.NEAREST:gl.LINEAR);if(r)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);else{gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}};
+ A.img=s=>new Promise((y,n)=>{const m=new Image;m.onload=()=>(m.decode?m.decode().catch(()=>{}):Promise.resolve()).then(()=>y(m));m.onerror=()=>n(Error('missing '+s));m.src=s});
+ A.load=ns=>Promise.all(ns.map(n=>A.img(tx[n].src).then(m=>{A.put(n,m);if(!A.on&&!tx[n].near&&!tx[n].alpha&&!tx[n].free){A.size=[m.naturalWidth,m.naturalHeight];cv.dataset.src=A.size.join('x')}return m})));
+ A.go=()=>{A.on=1;cv.dataset.pic='';A.fit();new ResizeObserver(A.fit).observe(cv);cv.classList.add('on')};
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cv.classList.remove('on');A.on=0});return A}
