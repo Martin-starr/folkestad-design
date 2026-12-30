@@ -1,22 +1,12 @@
 [
  {
-  "n": "sp3-d-white",
-  "s": "surepowder2",
-  "c": "S=1.6 SPP=56 RES=2k WHAT=white OUT=../out/sp3-d python surepowder3.py"
+  "n": "night-1",
+  "s": "night",
+  "c": "BAY=1 S=1.6 SPP=56 OUT=../out/night python night.py"
  },
  {
-  "n": "sp3-d-black",
-  "s": "surepowder2",
-  "c": "S=1.6 SPP=56 RES=2k WHAT=black OUT=../out/sp3-d python surepowder3.py"
- },
- {
-  "n": "sp3-p-white",
-  "s": "surepowder2",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k WHAT=white OUT=../out/sp3-p python surepowder3.py"
- },
- {
-  "n": "sp3-p-black",
-  "s": "surepowder2",
-  "c": "PORTRAIT=1 S=1.25 SPP=56 RES=2k WHAT=black OUT=../out/sp3-p python surepowder3.py"
+  "n": "night-2",
+  "s": "night",
+  "c": "BAY=2 S=1.6 SPP=56 OUT=../out/night python night.py"
  }
 ]

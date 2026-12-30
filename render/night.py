@@ -106,12 +106,16 @@ for k,x in enumerate((3.8,10.5,14.6,21.2,27.4,35.0,42.4,46.6,52.0)):
     if near(x-3,x+3): lamp(x,1.6,4.75,(420,0,300,0,430,170,430,330,160)[k]*float(E('LAMPS','1')))
 # ---------------------------------------------------------------- outside: one night, painted from left to right
 def night_sky():
-    w,h=4096,1024; u=np.linspace(X0-14,X1+14,w)[None,:].repeat(h,0); v=np.linspace(1,0,h)[:,None].repeat(w,1); t=np.clip(u/56,-.2,1.2)
+    w,h=10240,1024; u=np.linspace(X0-14,X1+14,w)[None,:].repeat(h,0); v=np.linspace(1,0,h)[:,None].repeat(w,1); t=np.clip(u/56,-.2,1.2)
     lerp=lambda q,st:np.stack([np.interp(q,[a for a,_ in st],[srgb(c)[i] for _,c in st]) for i in range(3)],-1)
     top=lerp(t,[(0,'#5f7fa8'),(.13,'#33507c'),(.3,'#0f1d38'),(.62,'#0b1730'),(.8,'#2f4c78'),(.93,'#86a7c9'),(1.05,'#b6cfe2')]); low=lerp(t,[(0,'#f5b277'),(.12,'#c97a62'),(.28,'#1f3357'),(.62,'#16284a'),(.8,'#a98a93'),(.92,'#fbd2a6'),(1.05,'#ffe9c6')])
     im=low+(top-low)*np.clip(v*1.25,0,1)[...,None]**.8; r=np.random.default_rng(5); dark=np.clip(1-abs(t-.46)/.24,0,1)
-    for _ in range(420): x,y=r.integers(4,w-4),r.integers(4,int(h*.72)); im[y:y+2,x:x+2]+=r.uniform(.15,1.1)*dark[y,x]
-    mx=int((float(E('MOON','39.35'))-(X0-14))/(X1-X0+28)*w); my=int(h*.36); yy,xx=np.mgrid[0:h,0:w]; sx=(X1-X0+28)/w; sz=9.0/h; d=np.hypot((xx-mx)*sx,(yy-my)*sz); im+=np.clip((.40-d)/.02,0,1)[...,None]*np.array([2.2,2.1,1.85])+np.exp(-d*1.5)[...,None]*np.array([.06,.07,.10])
+    sx=(X1-X0+28)/w; sz=9.0/h
+    for _ in range(300):      # stars: small, round, most of them faint
+        x,y=int(r.integers(12,w-12)),int(r.integers(12,int(h*.72))); q=r.random()**3; gy,gx=np.mgrid[-5:6,-5:6]; d=np.hypot(gx*sx,gy*sz); im[y-5:y+6,x-5:x+6]+=(np.exp(-(d/(.009+.006*q))**2)*(.35+2.6*q)*dark[y,x])[...,None]*np.array([.95,.97,1.05])
+    mx=int((float(E('MOON','39.35'))-(X0-14))/(X1-X0+28)*w); my=int(h*.425); yy,xx=np.mgrid[0:h,0:w]; dx,dz=(xx-mx)*sx/.40,(yy-my)*sz/.40; d=np.hypot(dx,dz); sea=np.zeros((h,w))      # the moon, with its seas
+    for a,b_,q,k in((-.34,-.40,.30,.9),(-.02,-.30,.24,.75),(.26,-.22,.22,.9),(.40,.02,.20,.7),(-.50,-.02,.34,.8),(-.30,.28,.24,.55),(.58,-.36,.12,.8),(.10,.10,.14,.35),(-.14,.02,.20,.45)): sea+=k*np.exp(-(((dx-a)/q)**2+((dz-b_)/(q*.86))**2)*1.5)
+    ed=np.clip((1.0-d)/.022,0,1); im=im*(1-ed[...,None])+ed[...,None]*np.array([1.10,1.06,.95])*(1-.52*np.clip(sea,0,1.1))[...,None]*(.80+.20*np.sqrt(np.clip(1-d*d,0,1)))[...,None]; im+=((1-ed)*np.exp(-np.clip(d-1,0,99)*.62))[...,None]*np.array([.06,.07,.10])
     for k,(a,b_,c) in enumerate(((.30,.12,.55),(.20,.09,.30),(.10,.05,.13))):      # the moors, each ridge darker
         x=np.linspace(0,1,w); y=a+b_*(.55*np.sin(x*9+k*2.1)+.3*np.sin(x*23+k)+.15*np.sin(x*57+k*3)); m=np.clip((y[None,:]-v)*h/2.5,0,1)[...,None]; hill=(low*.55+top*.25)*c; im=im*(1-m)+hill*m
     i=D.images.new('sky',w,h,float_buffer=True); a=np.ones((h,w,4),'f4'); a[...,:3]=im[::-1]; i.pixels.foreach_set(a.ravel()); return i
