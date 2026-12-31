@@ -868,7 +868,8 @@
       cur = -1,
       gut = 0,
       rr = 0,
-      xx = 0;
+      xx = 0,
+      on = 0;
     el.style.setProperty("--len", LL.toFixed(3));
     /* the handset and the first picture of every film are unpacked as soon as they are here, so the phone never stands without its body or with an empty screen */
     [$(".hs", ph), ...F.map((f) => $("img", f.e))].forEach((i) =>
@@ -978,7 +979,6 @@
       };
     const fn = (p) => {
       const x = (xx = at(p * LL)),
-        k = Math.round(x),
         i = Math.min(n - 2, Math.floor(x)),
         f = x - i,
         /* the join between two sites follows the edge between their panels for as long as that edge is behind the glass */
@@ -997,9 +997,13 @@
         css(bars[j], { transform: `translate3d(${px(-o * W)},0,0)` });
       });
       F.forEach((q, j) => vis(q.e, Math.abs(j - x) < 1.02));
-      /* the film of the panel that has (all but) landed plays. The one before it runs on until it is mostly gone */
-      const want = Math.abs(x - k) < 0.22 ? k : -1;
-      if (want !== cur && (want >= 0 || Math.abs(x - cur) > 0.5)) {
+      films();
+    };
+    /* the film of the panel that has (all but) landed plays, and only while the stage is in sight: nothing of a film is fetched before that. The one before it runs on until it is mostly gone */
+    const films = () => {
+      const k = Math.round(xx),
+        want = on && Math.abs(xx - k) < 0.22 ? k : -1;
+      if (want !== cur && (want >= 0 || !on || Math.abs(xx - cur) > 0.5)) {
         cur = want;
         F.forEach((q, j) => (j === cur ? play(q) : halt(q)));
         if (cur >= 0) ph.href = $("a.opn", P[cur]).href;
@@ -1019,12 +1023,8 @@
         transform:
           a < 1 ? `translate3d(0,${px((1 - out(a)) * H * 0.2)},0)` : "none",
       });
-      if (a <= 0 || t < -H * (LL + 1.05)) {
-        if (cur >= 0) {
-          F.forEach(halt);
-          cur = -1;
-        }
-      }
+      on = a > 0 && t >= -H * (LL + 1.05) ? 1 : 0;
+      films();
     };
     /* the phone is the thing on top: it moves a little with the mouse */
     if (fine && !calm) {
