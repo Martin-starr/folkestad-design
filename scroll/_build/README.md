@@ -36,6 +36,7 @@ SITE=/path/to/folkestad-design python3 scroll/_build/films.py pellaby    # one
 Writes `assets/scroll/f-<name>.mp4` (H.264), `.av1.mp4`, `.webp` and `.avif` (the first picture).
 ESE, Pellaby and Brackling are recorded from their pages in this repo. Verminord is drawn with the process animation the front page already had (`assets/ny3/prosess-*.js`).
 Needs Playwright with Chrome, and ffmpeg with libx264 and libsvtav1.
+The page asks for the AV1 film only where the device plays it in hardware. Everywhere else it takes the H.264 one.
 
 ## Check
 
@@ -46,6 +47,8 @@ python3 scroll/_build/t/hero.py /scroll/       # one notch opens the first scree
 python3 scroll/_build/t/sink.py /scroll/       # resize while a stage is sunk: the phone's screens still fit
 python3 scroll/_build/t/nav.py /scroll/ 393 659 1   # header links, anchors, the form's messages
 python3 scroll/_build/t/handset.py /scroll/ 5  # the phone's body is drawn right after a jump
+python3 scroll/_build/t/films.py /scroll/ 393 659 1  # no film is fetched before the work is in sight, one plays at a time
+python3 scroll/_build/t/cover.py /scroll/ 390 844 1  # where the gate reports text on text across two sections: is the lower text really in sight?
 python3 scroll/_build/t/nojs.py /scroll/ out.png 393 659 1   # the page without scripts
 python3 scroll/_build/shots.py /scroll/ out.png phone 0 300 791 '#reel:0.3033'   # exact moments as pictures
 ```
