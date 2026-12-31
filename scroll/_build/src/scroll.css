@@ -1,0 +1,118 @@
+/* ---------- the scroll version: what is new on top of the home page ---------- */
+.lb{font-weight:700;font-size:.8125rem;line-height:1.2;letter-spacing:.09em;text-transform:uppercase}
+
+/* 1. the first screen is cut in two along its middle, and the halves part */
+.go .dive{height:calc(100lvh*6.05)}
+.pin{--cut:50lvh}
+.dive{background:#0d0c09}
+.hole{z-index:1;opacity:1}
+.hf{position:absolute;left:0;right:0;z-index:2}
+.go .hf,.go .hi{will-change:transform}
+.hf1{top:0;height:var(--cut);z-index:3}
+.hf2{top:var(--cut);bottom:0;overflow:clip}
+.hf1.on{overflow:clip}
+.hf.on{box-shadow:0 0 2.75rem .125rem #060b4a80}
+.hf1::after,.hf2::after{content:"";position:absolute;left:0;right:0;height:1px;z-index:3;opacity:0;pointer-events:none}
+.hf1::after{bottom:0;background:#0a0f3d59}
+.hf2::after{top:0;background:#ffffffb3}
+.hf.on::after{opacity:1}
+.hi{position:absolute;left:0;right:0;top:0;height:100lvh}
+.hf2 .hi{top:calc(var(--cut)*-1)}
+.pin>.base{z-index:4}
+.pin>.tbl{z-index:5}
+.pin>.base .ask{display:flex}
+.base a.b{height:4.25rem;padding:0 1.6rem;font-size:1.0625rem}
+
+/* the offer, on the paint. Its one line stands on the cut, so it is read through the gap from the first pixel */
+.hole .po{position:absolute;inset:0;z-index:0}
+.cta{position:absolute;left:0;right:0;top:0;height:calc(var(--cut)*2);z-index:2;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);row-gap:clamp(1rem,3.2svh,2rem);will-change:transform}
+.cta>*{grid-column:1/-1}
+.cta .lb{align-self:end;opacity:.92}
+.ch{font-weight:800;font-size:var(--d1);line-height:.84;letter-spacing:-.082em;word-spacing:.04em;margin-left:-.045em;transform-origin:0 50%;justify-self:start}
+.cw{display:inline-block;white-space:nowrap}
+.cb{align-self:start;display:flex;flex-wrap:wrap;align-items:flex-start;gap:.75rem calc(var(--gap)*3)}
+.cta .ask{flex:0 1 36rem;min-width:0}
+.cta .cs{flex:0 1 21em;padding-top:1.95rem;font-size:var(--t1);line-height:1.28;letter-spacing:-.034em;text-wrap:balance}
+.cta .l,.cta .say{color:#fff}
+.cta .row{box-shadow:none}
+.cta .b{background:var(--ink)}
+.cta .b::before{background:#101a8c}
+.cta .row:focus-within{box-shadow:0 0 0 3px var(--blue),0 0 0 6px #fff}
+.cta :focus-visible{outline-color:#fff}
+.hole.flat{position:relative;inset:auto;opacity:1;visibility:visible;padding-block:var(--sec)}
+.hole.flat .cta{position:relative;height:auto;display:grid}
+
+/* what is being covered sinks a little and goes darker */
+.dmo{position:absolute;inset:0;z-index:9;background:#0d0c09;opacity:0;pointer-events:none;will-change:opacity}
+.go .pin,.go .wst,.go .spin{transform-origin:50% 36%}
+.go .wall::before,.go .show::before{content:"";position:absolute;inset:100lvh 0 0;z-index:-1;background:#0d0c09}
+
+/* 3. the work goes by sideways, behind one phone */
+.hd{padding-bottom:clamp(2.25rem,5.4vw,5rem)}
+.show{position:relative;z-index:2}
+.go .show{height:calc(100lvh*(var(--len,4.9) + 1))}
+.spin{position:relative;--mg:var(--gut);--rr:calc(var(--r)*.82)}
+.go .spin{position:sticky;top:0;height:100lvh;overflow:clip}
+.spin.cv::after{--wo:.34;z-index:4}
+.go .trk{position:absolute;inset:0 auto 0 0;display:flex;width:calc(var(--n)*100%);will-change:transform}
+.pn{position:relative;background:var(--g);color:var(--f)}
+.go .pn{flex:0 0 calc(100%/var(--n));height:100%;overflow:clip}
+.pt{position:relative;z-index:1;height:100svh;align-content:center;padding-block:5.5rem 4.5rem}
+.pt>*{grid-column:1/span 6}
+.pk{display:flex;align-items:center;gap:1.1em;margin-bottom:clamp(1rem,2.6svh,1.75rem);white-space:nowrap}
+.pk b{font-weight:800}
+.pk i{font-style:normal;opacity:.55;margin-left:-.55em}
+.pk .tg{display:flex;align-items:center;gap:.55em}
+.pk .tg::before{content:"";width:.55em;height:.55em;border-radius:50%;background:currentColor}
+.nm{font-weight:800;font-size:min(11.2vw,25svh);line-height:.84;letter-spacing:-.082em;margin-left:-.05em;padding-bottom:.06em}
+.nm>span{display:inline-block}
+.nm>span>span{display:block}
+.pn .t1{margin-top:clamp(1.25rem,3.6svh,2.25rem);max-width:17.5em;text-wrap:balance}
+.pn .opn{display:inline-flex;align-items:center;gap:.6em;min-height:3rem;margin-top:clamp(.75rem,2.4svh,1.5rem);font-weight:700;justify-self:start}
+.pn .opn .ar{transition:transform .6s var(--e)}
+@media(hover:hover){.pn .opn:hover .ar{transform:translateX(.3em)}}
+.pn :focus-visible{outline-color:currentColor}
+.go .pk{transform:translate3d(calc(var(--o,0)*7vw),0,0)}
+.go .nm{transform:translate3d(calc(var(--o,0)*15vw),0,0)}
+.go .pn .t1{transform:translate3d(calc(var(--o,0)*25vw),0,0)}
+.go .pn .opn{transform:translate3d(calc(var(--o,0)*34vw),0,0)}
+.bars{position:absolute;z-index:2;left:var(--gut);bottom:clamp(1.5rem,4.4svh,2.75rem);width:min(21rem,30vw);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.375rem}
+.bars i{position:relative;height:2px;overflow:clip;background:color-mix(in srgb,currentColor 26%,transparent)}
+.bars i::after{content:"";position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transform:scaleX(clamp(0,calc(var(--x,0) - var(--j) + 1),1))}
+html:not(.go) .bars{display:none}
+.ph{position:absolute;z-index:5;display:block;--pw:min(24.5vw,calc(83svh/2.067));width:var(--pw);aspect-ratio:1/2.067;left:calc(70.5% - var(--pw)/2);top:calc((100svh - var(--pw)*2.067)/2 + 1.75svh);will-change:transform;-webkit-tap-highlight-color:transparent;outline-offset:1rem}
+.ph .hs{position:absolute;width:168.1%;max-width:none;left:-21.24%;top:-13.76%;height:auto;pointer-events:none}
+.ph .scr{inset:1.75% 3.6%;background:#0d0c09;transform:translateZ(0);isolation:isolate}
+.fs{position:absolute;inset:0 auto 0 0;display:flex;width:calc(var(--n)*100%);will-change:transform}
+.fr{position:relative;flex:0 0 calc(100%/var(--n));height:100%;overflow:clip;background:var(--g)}
+.scr .fr img,.fr video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.fr video{opacity:0;transition:opacity .45s}
+.fr video.on{opacity:1}
+.pn .still{display:none}
+html:not(.go) .ph{display:none}
+html:not(.go) .pt{height:auto;padding-block:var(--sec);grid-template-rows:repeat(4,min-content) 1fr}
+html:not(.go) .pn .still{display:block;grid-column:8/span 3;grid-row:1/span 5;align-self:center;width:100%;height:auto;border-radius:1.5rem;box-shadow:0 0 0 .375rem #17150f,0 1.5rem 3rem -1rem #0009}
+@media(hover:hover) and (pointer:fine){html:not(.calm) .ph{cursor:none}}
+
+@media(max-aspect-ratio:4/5){
+.base a.b{height:3.625rem;padding:0 1.35rem}
+.cta{row-gap:clamp(.75rem,2.4svh,1.25rem)}
+.cw>span{display:block}
+.cta .ask,.cta .cs{flex:1 1 100%}
+.cta .cs{padding-top:0;font-size:1.0625rem;line-height:1.32;letter-spacing:-.02em}
+.cta .l{position:static;width:auto;height:auto;clip-path:none;margin:0 0 .45rem 1.1rem;font-size:.875rem}
+.pt{align-content:start;padding-block:6.5rem 0}
+.pt>*{grid-column:1/-1}
+.pk{margin-bottom:.7rem}
+.nm{font-size:min(15.4vw,11.5svh);letter-spacing:-.078em;white-space:nowrap}
+.nm>span>span{display:inline}
+.pn .t1{margin-top:.75rem;font-size:1.0625rem;line-height:1.3;max-width:none}
+.pn .opn{margin-top:.2rem}
+.ph{--pw:min(61vw,calc(47svh/1.38));left:calc(50% - var(--pw)/2);top:max(47svh,20.25rem)}
+.bars{left:var(--gut);right:var(--gut);top:4.75rem;bottom:auto;width:auto}
+html:not(.go) .pn .still{grid-column:1/span 7;grid-row:auto;margin-top:1.5rem}
+}
+@media(max-width:47.99rem){.cta .row .ar{display:none}}
+/* the narrowest phones: the whole example address can be read in the field */
+@media(max-width:23.4rem){.fld{padding:0 .375rem 0 .95rem;font-size:1rem}.row .b{padding:0 .9rem;font-size:1rem}}
+@media(min-aspect-ratio:4/5) and (max-width:64rem){.cta .cs{padding-top:0}}
