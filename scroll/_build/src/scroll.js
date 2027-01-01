@@ -992,7 +992,11 @@
         /* a panel that is out of sight stays in the page as it is, so its link can still be reached with the keyboard */
         const o = Math.max(-1, Math.min(1, j - x));
         /* it is only not drawn, so no sliver of it shows along the edge of the stage */
-        css(e, { "--o": o.toFixed(4), opacity: o > -1 && o < 1 ? "" : "0" });
+        css(e, {
+          "--o": o.toFixed(4),
+          "--bl": (Math.abs(o) < 0.03 ? 0 : Math.abs(o) * (fine ? 8 : 5)).toFixed(1),
+          opacity: o > -1 && o < 1 ? "" : "0",
+        });
         /* the bars lie in every panel and are held still on the screen, so each panel draws them in its own colour */
         css(bars[j], { transform: `translate3d(${px(-o * W)},0,0)` });
       });
