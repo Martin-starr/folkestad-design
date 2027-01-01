@@ -19,6 +19,9 @@ flip=lambda im:im.transpose(Image.FLIP_LEFT_RIGHT)
 def sky(im,cut,add):
     """more air above, for the words: the top part (cut, in parts of the height) is drawn out by add"""
     w,h=im.size; a,b=round(h*cut),round(h*(cut+add)); c=Image.new('RGB',(w,h+b-a)); c.paste(im.crop((0,0,w,a)).resize((w,b),Image.BICUBIC),(0,0)); c.paste(im.crop((0,a,w,h)),(0,b)); return c.crop((0,0,w,h))
+def veil(im,c,k,y0,y1):
+    """light falls in from above: the top is calm, and the words on it are easy to read"""
+    a=np.asarray(im).astype(float); h=a.shape[0]; m=(k*(1-ss(np.arange(h)/h,y0,y1)))[:,None,None]; return Image.fromarray((a*(1-m)+np.array(c,float)*m).clip(0,255).astype('uint8'))
 def part(im,x0,x1):
     w,h=im.size; return im.crop((round(w*x0),0,round(w*x1),h))
 # ---- ese: the hall. The rust goes, and the steel is there. The door behind the words is painted over
@@ -43,7 +46,7 @@ def pier(k):
 def night(hot,wide=1):
     b=op('scroll2/nightbake/bay2-3840.webp')
     if wide: H=b.height; W=round(H*AD); x=round(W*.37); c=Image.new('RGB',(W,H),(12,14,17)); c.paste(b,(x,0)); c=shade(c,lambda u,v:np.maximum(1-ss(u,.50,.73),.55*(1-ss(v,.10,.5))))
-    else: c=shade(sky(crop(b.crop((700,0,2500,2400)),AP,x=.5),.20,.08),lambda u,v:.92*(1-ss(v,.24,.56)))
+    else: c=shade(sky(crop(b.crop((700,0,2500,2400)),AP,x=.5),.20,.08),lambda u,v:.96*(1-ss(v,.33,.58)))
     if hot: return c
     a=np.asarray(c).astype(float); g=a@np.array([.3,.5,.2]); return Image.fromarray((np.stack([g*.20+7,g*.23+9,g*.30+13],-1)).clip(0,255).astype('uint8'))
 # ---- verminord: the open sack, cut out, on the navy of their site
@@ -51,12 +54,12 @@ def sack(portrait):
     b=Image.open(os.environ['SACK']).convert('RGB'); N=(27,43,74)
     E=[(112,1302),(140,1281),(286,1151),(400,1136),(700,1069),(900,1012),(1060,991),(1120,952),(1146,947),(1180,955),(1300,971),(1500,989),(1700,1006),(1900,1016),(2000,1024),(2150,1026),(2330,1026),(2500,1023),(2700,1019),(2880,1013),(2880,3200),(600,3200),(560,3142),(470,3062),(400,3002),(330,2922),(262,2842),(203,2792),(168,2690),(137,2600),(104,2490),(66,2400),(30,2300),(14,2200),(28,2100),(36,1960),(48,1850),(62,1720),(85,1600),(95,1480),(112,1380)]
     m=Image.new('L',b.size,0); ImageDraw.Draw(m).polygon(E,fill=255); m=m.filter(ImageFilter.GaussianBlur(2.2)).point(lambda v:max(0,min(255,round((v-96)*255/110))))
-    if portrait: W,H,k,x,y=1240,2160,.66,-60,850
+    if portrait: W,H,k,x,y=1240,2160,.66,-60,960
     else: W,H,k,x,y=2880,1565,.70,1330,590
     w,h=round(b.width*k),round(b.height*k); q,m=b.resize((w,h),Image.LANCZOS),m.resize((w,h),Image.LANCZOS); o=(x-round(14*k),y-round(947*k)); c=Image.new('RGB',(W,H),N)
     d=Image.new('L',(W,H),0); d.paste(m,(o[0]-50,o[1]+36)); d=d.filter(ImageFilter.GaussianBlur(60)).point(lambda v:round(v*.55)); c.paste(Image.new('RGB',(W,H),(8,13,26)),(0,0),d); c.paste(q,o,m); return c
 P=dict(
- ese=(lambda:(hall('old'),hall('clean')),lambda:tuple(crop(sky(op(f'ese/p-{k}.webp'),.30,.05),AP) for k in ('old','clean'))),
+ ese=(lambda:(hall('old'),hall('clean')),lambda:tuple(veil(crop(sky(op(f'ese/p-{k}.webp'),.30,.05),AP),(223,228,225),.62,.20,.44) for k in ('old','clean'))),
  verminord=(lambda:(None,sack(0)),lambda:(None,sack(1))),
  pinkyard=(lambda:tuple(crop(part(yard('d',3840,k),0,.93),AD,y=.5) for k in (0,1)),lambda:tuple(crop(sky(yard('p',1550,k),.30,.08),AP,x=.5) for k in (0,1))),
  ebbmark=(lambda:tuple(flip(crop(pier(k),AD,y=1)) for k in ('old','coat')),lambda:tuple(crop(sky(op(f'scroll2/ebbmark/p-pier-{k}-1550.webp'),.16,.17),AP,x=.9) for k in ('old','coat'))),

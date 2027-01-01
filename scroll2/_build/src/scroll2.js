@@ -101,6 +101,7 @@
     measure1();
     SK.forEach((e, i) => (e.style.transform = k[i]));
   };
+  let laid = 0;
   const measure1 = () => {
     for (const s of S) {
       const r = s.el.getBoundingClientRect(),
@@ -115,6 +116,7 @@
       }
       s.size && s.size();
     }
+    laid && laid();
   };
   const frame = (now) => {
     const dt = Math.max(4, Math.min(50, now - last));
@@ -979,15 +981,19 @@
       const at_ = (s) => top + (s / LL) * this.len;
       st = [at_(P0 * 0.3), ...P.map((_, i) => at_(P0 + i * (TD + PD) + TD + PD / 2))];
       pin._s = trk._s = fs._s = ph._s = p0._s = lv._s = null;
-      P.forEach((e, i) => (e._s = W1[i]._s = null));
-      if (calm) return;
-      const h = nx.getBoundingClientRect().top + scrollY;
-      /* wide: the three words that follow are stops too */
-      RAIL.set(
-        [...st.map((y, i) => [y, i ? st[2] - st[1] : H]), [h, h - st[n]], ...(T ? [] : [1, 2].map((i) => [h + i * H * STEP, H * STEP]))],
-        0,
-        0,
-      );
+      P.forEach((e, i) => (e._s = W1[i]._s = N[i]._s = null));
+    };
+    /* the stops: the line, every site, and the three words that follow. Upright the questions are one more */
+    const rail = () => {
+      const h = nx.getBoundingClientRect().top + scrollY,
+        L = [...st.map((y, i) => [y, i ? st[2] - st[1] : H]), [h, h - st[n]]];
+      tall.matches
+        ? [...$$("h3", nx).slice(1), $("#know")].forEach((e, i) => {
+            const y = Math.round(e.getBoundingClientRect().top + scrollY - (i < 2 ? 66 : 0));
+            L.push([y, y - L[L.length - 1][0]]);
+          })
+        : L.push([h + H * STEP, H * STEP], [h + 2 * H * STEP, H * STEP]);
+      RAIL.set(L, 0, 0);
     };
     /* where the row stands after s screens: it rests on the line, and then on every site, and eases over in between */
     const at = (s) => {
@@ -1064,9 +1070,10 @@
         /* it is only not drawn, so no sliver of it shows along the edge of the stage */
         css(e, {
           "--o": o.toFixed(4),
-          "--bl": (Math.abs(o) < 0.03 ? 0 : Math.abs(o) * (fine ? 9 : 5)).toFixed(1),
           opacity: o > -1 && o < 1 ? "" : "0",
         });
+        /* the name comes into focus as it lands, and goes soft as it leaves */
+        css(N[j], { filter: Math.abs(o) < 0.03 || o <= -1 || o >= 1 ? "none" : `blur(${(Math.abs(o) * (fine ? 9 : 5)).toFixed(1)}px)` });
         /* the coat goes on while the place lands, and where it stops half-way it goes on as the place leaves */
         const s0 = P0 + j * (TD + PD) + TD,
           s = p * LL,
@@ -1133,7 +1140,7 @@
           Math.abs(y - scrollY) > innerHeight * 1.6 ? travel(y) : RAIL.go(y);
         }),
       );
-    return { size, fn, near, top: () => top, x: () => xx };
+    return { size, fn, near, rail, top: () => top };
   };
   /* 4. three words. Wide: one stage. The word you have come to stands as large as the stage allows, in its full coat, and the two others wait, thin. Upright: every word fills the page, one after the other. The drop of paint is the full stop of the word that counts */
   const how = (el) => {
@@ -1749,6 +1756,8 @@
             b = 1 - map(t, 0.1, 0.42);
           css(e, {
             "--dt": out(map(t, 0.5, 0.8)).toFixed(3),
+            /* and it goes quiet before it slides under the menu */
+            opacity: c01((r.bottom - 84) / (r.height * 0.62)).toFixed(3),
             fontWeight: Math.round(lerp(200, 800, q) / 4) * 4,
             letterSpacing: lerp(-0.046, -0.062, q).toFixed(4) + "em",
             filter: b > 0.02 ? `blur(${(b * (fine ? 10 : 6)).toFixed(1)}px)` : "none",
@@ -1800,7 +1809,8 @@
     scene($(".fin"), L.fn, { size: L.size, cover: 0, lag: fine ? 110 : 70 });
     S.L = S[S.length - 1];
     S.wk = () => C.top();
-    /* the first screen is shut or open. If the scroll comes to rest in between, it goes on to the nearer of the two, the way it was going */
+    laid = C.rail;
+    /* the first screen is shut or open, and the last full stop is a full stop or the whole floor. If the scroll comes to rest in between, it goes on to the nearer of the two, the way it was going */
     {
       let tm = 0,
         dn = 0,
@@ -1812,7 +1822,9 @@
           /* something is still moving the page: look again when it has come to rest */
           if (run || RAIL.busy()) return later();
           const a = S.A,
-            p = (scrollY - a.top) / a.len;
+            p = (scrollY - a.top) / a.len,
+            l = S.L,
+            q = (scrollY - l.top) / l.len;
           if (p > o * 0.035 && p < o * 0.985)
             travel(
               a.top + a.len * ((dir > 0 ? p > o * 0.05 : p > o * 0.9) ? A.fn.rest : 0),
@@ -1820,6 +1832,7 @@
               ease,
               900,
             );
+          if (q > 0.11 && q < 0.87) travel((dir > 0 ? q > 0.13 : q > 0.8) ? l.y() : l.top, 0, ease, 1000);
         },
         later = () => {
           clearTimeout(tm);
@@ -1889,7 +1902,7 @@
         s &&
         (innerWidth < 768
           ? y > S.wk() - innerHeight * 0.06 && y < s.top + s.len * 0.42
-          : y > S.A.top + S.A.len * S.A.fn.rest * 0.8);
+          : y > S.A.top + S.A.len * S.A.fn.rest * 0.8 && y < S.L.y() - innerHeight * 0.2);
     hd.classList.toggle("pill", y > innerHeight * 0.35);
     hd.classList.toggle("away", d > 0 && y > 40 && !on);
   };
@@ -2211,15 +2224,18 @@
       },
     };
   })();
-  /* the first screen works like a door: one notch opens it onto the offer, and one notch back from there shuts it */
+  /* the first screen works like a door: one notch opens it onto the offer, and one notch back from there shuts it. So does the last full stop: one notch, and it is the floor */
   const door = (d) => {
-    const a = S.A;
+    const a = S.A,
+      l = S.L;
     if (!a) return 0;
     const y = run ? to : scrollY,
       o = a.top + a.len * a.fn.open,
-      r = a.top + a.len * a.fn.rest;
-    if (d > 0 ? y >= o * 0.985 : y > r + 2 || y <= a.top) return 0;
-    travel(d > 0 ? r : a.top, 0, io, 1250);
+      r = a.top + a.len * a.fn.rest,
+      e = l.y();
+    if (d > 0 ? y < o * 0.985 : y <= r + 2 && y > a.top) travel(d > 0 ? r : a.top, 0, io, 1250);
+    else if (d > 0 ? y >= l.top - 2 && y < e - 2 : y > l.top + 2 && y <= e + 2) travel(d > 0 ? e : l.top, 0, io, 1500);
+    else return 0;
     return 1;
   };
   if (fine && !calm) {

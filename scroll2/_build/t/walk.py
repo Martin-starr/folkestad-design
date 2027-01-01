@@ -35,6 +35,8 @@ async def wide(b,path):
     at=[a['at'] for a in seen]; i=at.index('line') if 'line' in at else 0; row=at[i:]; print('     ',' > '.join(at))
     want(len(row)==10 and len(set(row))==10 and not any('~' in x for x in row),'every notch is one stop: the line, six sites, three steps')
     want(all(a['play']==[k] for k,a in enumerate(seen[i+1:i+7])),f"the film of the site in sight plays, and no other ({[a['play'] for a in seen[i+1:i+7]]})")
+    y=await g.evaluate("document.querySelector('#price').getBoundingClientRect().top+scrollY"); k=await g.evaluate('scrollY'); await g.evaluate(f'scrollTo(0,{y})'); await rest(g); await g.mouse.wheel(0,100); await rest(g,4200); a=await g.evaluate(NOW); await g.mouse.wheel(0,-100); await rest(g,4200); e=await g.evaluate('scrollY'); want(a['at']=='end' and abs(e-y)<3,f"the last full stop is one notch ({a['at']}), and one notch back ({e-y:.0f} px off)")
+    await g.evaluate(f'scrollTo(0,{k})'); await rest(g)
     for _ in range(3): await g.mouse.wheel(0,-100); await rest(g)
     a=await g.evaluate(NOW); want(len(row)>6 and a['at']==row[6],f"three notches back: {a['at']}")
     # sunk under the next sheet, resized there, and back
@@ -65,10 +67,16 @@ async def finger(b,path,w=393,h=659):
         await cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}); await g.wait_for_timeout(250); await rest(g,4200)
     await swipe(h*.4); a=await g.evaluate(NOW); want(a['at']=='offer',f"one swipe opens the first screen ({a['at']})")
     y=await g.evaluate("document.querySelector('.show').getBoundingClientRect().top+scrollY"); await g.evaluate(f'scrollTo({{top:{y}-innerHeight*.75,behavior:"instant"}})'); await rest(g); seen=[]
-    for i in range(12):
-        await swipe(h*.42); a=await g.evaluate(NOW); seen.append(a['at'])
-        if a['at'].startswith('step') or a['at']=='between' and i>6: break
-    print('     ',' > '.join(seen)); i=seen.index('line') if 'line' in seen else 0; row=seen[i:i+7]; want(len(set(row))==7 and not any('~' in x for x in row),'every swipe is one stop: the line and six sites')
+    KN="Math.abs(document.querySelector('#know').getBoundingClientRect().top)<3"
+    for i in range(15):
+        await swipe(h*.42); a=await g.evaluate(NOW); seen.append('questions' if await g.evaluate(KN) else a['at'])
+        if seen[-1]=='questions': break
+    print('     ',' > '.join(seen)); i=seen.index('line') if 'line' in seen else 0; row=seen[i:]; want(len(row)==11 and len(set(row))==11 and not any('~' in x for x in row),'every swipe is one stop: the line, six sites, three steps, the questions')
+    await g.evaluate("scrollTo({top:document.querySelector('#price').getBoundingClientRect().top+scrollY,behavior:'instant'})"); await rest(g)
+    for i in range(4):
+        await swipe(h*.42); a=await g.evaluate(NOW)
+        if a['at']=='end': break
+    want(a['at']=='end',f"from the price to the last screen: {i+1} swipes ({a['at']})")
     o=await g.evaluate('document.documentElement.scrollWidth'); want(o<=w,f'nothing is wider than the screen ({o})'); want(not er,f'no errors {sorted(set(er))[:4]}'); await c.close()
 async def main(paths):
     async with async_playwright() as p:

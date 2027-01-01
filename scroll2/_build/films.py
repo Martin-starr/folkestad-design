@@ -26,7 +26,7 @@ PAGES={
  'nightbake':('/scroll2/nightbake/',[(0,0),(.8,0),(1.5,1.04),(.3,1.04),(1.4,2.07),(.2,2.07),(1.4,3.11),(.2,3.11),(1.4,4.15),(.3,4.15),(1.4,5.18),(.5,5.18),(1.5,7.25),(.9,7.25)]),
  'sixtymicron':('/scroll2/sixtymicron/',[(0,0),(.8,0),(1.9,1.95),(.4,1.95),(2.3,4.62),(.6,4.62),(1.8,6.62),(.2,6.62),(1.2,7.55),(.2,7.55),(1.2,8.5),(.8,8.5)]),
 }
-CRF={}
+CRF={'pinkyard':(28,44)}       # rust and gravel in motion weigh more: a little firmer here, and it does not show at the size of the phone
 def enc(d,name,n):
     x,v=CRF.get(name,(24,36)); o=f'{OUT}/f-{name}'; a=['ffmpeg','-y','-loglevel','error','-framerate',str(FPS),'-i',f'{d}/%04d.png']
     subprocess.run(a+['-c:v','libx264','-preset','veryslow','-crf',str(x),'-pix_fmt','yuv420p','-profile:v','high','-movflags','+faststart','-an',o+'.mp4'],check=True)

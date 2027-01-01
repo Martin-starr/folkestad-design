@@ -38,6 +38,8 @@
 /* then it is cut in two straight through the paint, and the halves part */
 .go .dive{height:calc(100lvh*6.45)}
 .go .wall{height:calc(100lvh*3.45)}
+/* on a low screen the steel hangs a little lower, so the menu never lies on its letters */
+@media(min-aspect-ratio:4/5){.wall{--qy:max(calc((100svh - 800*var(--u))/2 - 24*var(--u)),calc(4.75rem - 55*var(--u)))}}
 .dive{background:#0d0c09}
 .hole{z-index:1;opacity:1}
 .hf{position:absolute;left:0;right:0;z-index:2}
@@ -120,7 +122,8 @@
 .pk i{font-style:normal;opacity:.7;margin-left:-.55em}
 .pk .tg{display:flex;align-items:center;gap:.55em}
 .pk .tg::before{content:"";width:.55em;height:.55em;border-radius:50%;background:currentColor}
-.nm{font-weight:400;font-size:10vw;line-height:.92;letter-spacing:-.045em;margin-left:-.035em;padding-bottom:.06em;white-space:nowrap}
+/* the box is larger than the letters, so no tail of a y is cut off where a browser softens the name */
+.nm{font-weight:400;font-size:10vw;line-height:.92;letter-spacing:-.045em;padding:.1em .1em .34em;margin:-.1em -.1em -.28em -.135em;white-space:nowrap}
 .nm>span{display:inline-block}
 .nm>span>span{display:block}
 .pn .t1{margin-top:clamp(1rem,3svh,1.75rem);max-width:17.5em;text-wrap:balance}
@@ -154,7 +157,7 @@ html:not(.go) .bars{display:none}
 .go .pl_ .pt{padding-left:var(--tl);padding-right:var(--gut)}
 .go .wk .pt>*{grid-column:1/-1}
 .go .ab .pt{align-content:end;padding-bottom:clamp(4rem,10.5svh,6.5rem)}
-.go .ab .nm{padding-bottom:0}
+.go .ab .nm{margin-bottom:-.34em}
 .go .ab .pt .t1{grid-column:1;grid-row:3;max-width:13.6em;margin-top:clamp(.75rem,2.4svh,1.5rem)}
 .go .ab .pt .opn{grid-column:2;grid-row:3;align-self:end;min-height:0;margin:0 0 .12em}
 }
@@ -238,9 +241,6 @@ html:not(.go) .ob{top:calc(100% - var(--sec) - 11.5rem)}
 .wf .row .ar{display:inline}
 .wf .ask .l{font-size:.875rem}
 }
-/* the name of a site comes into focus as it lands, and goes soft as it leaves */
-.go .pn .nm{filter:blur(calc(var(--bl,0)*1px))}
-@media(prefers-reduced-motion:reduce){.go .pn .nm{filter:none}}
 /* one space for every letter of a large line, and the comma in the price belongs to its figure */
 .end .hv{letter-spacing:-.064em}
 .end h2{font-size:calc(var(--z2)*var(--u)*var(--fe,1))}
