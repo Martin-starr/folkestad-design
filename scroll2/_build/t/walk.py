@@ -9,10 +9,10 @@ BASE=os.environ.get('BASE')
 if not BASE: s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=os.environ['SITE'])); threading.Thread(target=s.serve_forever,daemon=True).start(); BASE=f'http://127.0.0.1:{s.server_address[1]}'
 GL=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']
 # what a visitor sees now: the scroll, the site on the phone, the step that counts, the offer, the last screen
-NOW="""()=>{const $=s=>document.querySelector(s),H=innerHeight,r=$('.show').getBoundingClientRect(),t=$('.trk').getBoundingClientRect(),x=-t.left/innerWidth,k=Math.round(x),w=r.top<=2&&r.bottom>=H*1.2;
+NOW="""()=>{const V=[...document.querySelectorAll('.wk')].map((p,i)=>p.querySelector('.sc')||document.querySelectorAll('.fr')[i].querySelector('video')),$=s=>document.querySelector(s),H=innerHeight,r=$('.show').getBoundingClientRect(),t=$('.trk').getBoundingClientRect(),x=-t.left/innerWidth,k=Math.round(x),w=r.top<=2&&r.bottom>=H*1.2;
  const hw=$('.how').getBoundingClientRect(),st=[...document.querySelectorAll('.stp h3')].map(e=>+getComputedStyle(e).fontWeight),f=$('.fin').getBoundingClientRect();
- return {y:Math.round(scrollY),at:w?(k?document.querySelectorAll('.nm')[k-1].textContent.trim():'line')+(Math.abs(x-k)>.01?' ~':''):hw.top<=2&&hw.bottom>=H*.9?'step '+(1+st.indexOf(Math.max(...st))):getComputedStyle($('.hole')).visibility==='visible'&&$('.hf1').getBoundingClientRect().bottom<2?'offer':scrollY<4?'top':$('.end.up')?'end':'between',
-  films:[...document.querySelectorAll('.fr video')].map(v=>!!v.querySelector('source')),play:[...document.querySelectorAll('.fr video')].map((v,i)=>v.paused?-1:i).filter(i=>i>=0),on:document.activeElement.id||document.activeElement.textContent.trim().slice(0,30)}}"""
+ return {y:Math.round(scrollY),at:w?(k?document.querySelectorAll('.nm')[k-1].textContent.trim():'line')+(Math.abs(x-k)>.01?' ~':''):hw.top<=2&&hw.bottom>=H*.9?'step '+(1+st.indexOf(Math.max(...st))):Math.abs($('#know').getBoundingClientRect().top)<3?'questions':Math.abs(f.top)<3&&$('#price').getBoundingClientRect().bottom>H&&!$('.end.up')?'price':getComputedStyle($('.hole')).visibility==='visible'&&$('.hf1').getBoundingClientRect().bottom<2?'offer':scrollY<4?'top':$('.end.up')?'end':'between',
+  films:V.map(v=>!!v.querySelector('source')),play:V.map((v,i)=>v.paused?-1:i).filter(i=>i>=0),on:document.activeElement.id||document.activeElement.textContent.trim().slice(0,30)}}"""
 bad=[]
 def want(c,what):
     print('  ','ok  ' if c else 'NOT ',what); c or bad.append(what)
@@ -31,18 +31,16 @@ async def wide(b,path):
     await g.evaluate(f'scrollTo(0,{y}-innerHeight*.8)'); await rest(g); seen=[]; want(not any(f['films']),'no film is asked for before the work is in sight')
     for i in range(24):
         await g.mouse.wheel(0,100); await rest(g); await g.wait_for_timeout(700); a=await g.evaluate(NOW); seen.append(a)
-        if a['at']=='step 3': break
+        if a['at']=='end': break
     at=[a['at'] for a in seen]; i=at.index('line') if 'line' in at else 0; row=at[i:]; print('     ',' > '.join(at))
-    want(len(row)==10 and len(set(row))==10 and not any('~' in x for x in row),'every notch is one stop: the line, six sites, three steps')
+    want(len(row)==13 and len(set(row))==13 and not any('~' in x for x in row),'every notch is one stop: the line, six sites, three steps, the questions, the price, the last screen')
     want(all(a['play']==[k] for k,a in enumerate(seen[i+1:i+7])),f"the film of the site in sight plays, and no other ({[a['play'] for a in seen[i+1:i+7]]})")
-    y=await g.evaluate("document.querySelector('#price').getBoundingClientRect().top+scrollY"); k=await g.evaluate('scrollY'); await g.evaluate(f'scrollTo(0,{y})'); await rest(g); await g.mouse.wheel(0,100); await rest(g,4200); a=await g.evaluate(NOW); await g.mouse.wheel(0,-100); await rest(g,4200); e=await g.evaluate('scrollY'); want(a['at']=='end' and abs(e-y)<3,f"the last full stop is one notch ({a['at']}), and one notch back ({e-y:.0f} px off)")
-    await g.evaluate(f'scrollTo(0,{k})'); await rest(g)
-    for _ in range(3): await g.mouse.wheel(0,-100); await rest(g)
-    a=await g.evaluate(NOW); want(len(row)>6 and a['at']==row[6],f"three notches back: {a['at']}")
+    for _ in range(6): await g.mouse.wheel(0,-100); await rest(g)
+    a=await g.evaluate(NOW); want(len(row)>6 and a['at']==row[6],f"six notches back: {a['at']}")
     # sunk under the next sheet, resized there, and back
-    await g.evaluate("(()=>{const r=document.querySelector('.how').getBoundingClientRect();scrollBy(0,r.top-innerHeight*.35)})()"); await g.wait_for_timeout(500); await g.set_viewport_size({'width':1280,'height':800}); await g.wait_for_timeout(900)
-    JS="(()=>{const s=document.querySelector('.ph .scr').getBoundingClientRect(),f=document.querySelectorAll('.fr')[5].getBoundingClientRect();return [Math.abs(f.left-s.left),Math.abs(f.width-s.width)]})()"
-    d=await g.evaluate(JS); await g.evaluate("(()=>{const r=document.querySelector('.show').getBoundingClientRect();scrollBy(0,r.bottom-innerHeight*1.66)})()"); await g.wait_for_timeout(1500); d=await g.evaluate(JS); want(max(d)<1.5,f'resized while the stage was sunk, the last site still fills the glass ({d[0]:.1f} {d[1]:.1f} px)')
+    await g.evaluate("(()=>{const r=document.querySelector('.how').getBoundingClientRect();scrollBy(0,r.top-innerHeight*.35)})()"); await g.wait_for_timeout(500); await g.set_viewport_size({'width':1280,'height':800}); await g.wait_for_timeout(300); await rest(g,6000)
+    JS="(()=>{const s=document.querySelector('.ph .scr').getBoundingClientRect(),f=document.querySelectorAll('.fr')[4].getBoundingClientRect();return [Math.abs(f.left-s.left),Math.abs(f.width-s.width)]})()"
+    await g.mouse.wheel(0,-100); await rest(g); await g.mouse.wheel(0,-100); await rest(g); await g.wait_for_timeout(900); a=await g.evaluate(NOW); d=await g.evaluate(JS); want(a['at']==row[5] and max(d)<1.5,f"resized while the stage was sunk, and back: {a['at']} fills the glass ({d[0]:.1f} {d[1]:.1f} px)")
     await c.close()
     # menu, anchors, form, keyboard
     c=await b.new_context(viewport={'width':1440,'height':900}); g=await page(c,path,er)

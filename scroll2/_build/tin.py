@@ -119,3 +119,8 @@ if FR:
 if not os.environ.get('CAT'): s.render.film_transparent=False
 s.view_settings.exposure=E('EXP',0)
 render(sys.argv[1] if len(sys.argv)>1 else 'out/tin.png'); print('done',W,H)
+# How the tin on the page was made (studio.py and photo.py are in the site-studio skill, the sky is artist_workshop from Poly Haven, CC0):
+#   TILT=24 SKY=artist_workshop AMB=.9 SUN=2.2 WP=1.25 WW=2.6 WH=3.0 WX=-1.4 WY=4.6 CAT=1
+#   ONLY=tin    FR=-1.2,1.2,-1.65,.95 PX=800 SPP=100 ADAPT=.015 FW=1.15  python tin.py tin.png      -> tin-640|960|1400|1920
+#   ONLY=shadow FR=-1.6,3.0,-3.4,1.2  PX=170 SPP=48                      python tin.py shadow.png   -> tin-shade
+#   mark.png is the word mark in Manrope 800, 2718 x 900, on a see-through ground. The dark line at the foot of the tin was taken off afterwards.

@@ -12,10 +12,10 @@ F=dict(
  own=(f'{S}/assets/ny3/manrope.woff2',dict(wght=800),'',54),
  ese=(f'{B}/_build/src/host.woff2',dict(wght=800),'ESE Solutions',54),
  verminord=(f'{S}/assets/ny3/ibm-plex-sans-latin-700-normal.woff2',{},'Verminord',54),
- ebbmark=(f'{B}/ebbmark/anybody.woff2',dict(wdth=130,wght=500),'Ebbmark',54),
+ ebbmark=(f'{B}/ebbmark/anybody.woff2',dict(wdth=130,wght=500),'Ebbmark0123456789, ',54),
  nightbake=(f'{B}/nightbake/sofia-xc.woff2',dict(wght=500),'Nightbake',54),
  pinkyard=(f'{B}/pinkyard/parkinsans.woff2',dict(wght=500),'Pinkyard',54),
- sixtymicron=(f'{B}/sixtymicron/geologica.woff2',dict(wght=250),'Sixty Micron',54),
+ sixtymicron=(f'{B}/sixtymicron/geologica.woff2',dict(wght=250),'Sixty Micron0123456789, ',54),
  dripwell=(f'{A}/fraunces-latin-758179.woff2',dict(opsz=144,wght=900),'',54),
  skerrow=(f'{A}/mona-sans-latin-43de09.woff2',dict(wdth=125,wght=900),'',54),
  pellaby=(f'{A}/hanken-grotesk-latin-e9265a.woff2',dict(wght=100),'',54),
@@ -24,7 +24,7 @@ UP,DN=.96,.26
 for n,(f,ax,tx,xh) in F.items():
     t=TTFont(f)
     if ax: t=instancer.instantiateVariableFont(t,ax,inplace=False)
-    o=subset.Options(); o.layout_features=['kern','liga','locl']; o.hinting=False; o.name_IDs=[0,1,2,13,14]; o.notdef_outline=True; s=subset.Subsetter(o); s.populate(text=LINE+tx+'.'); s.subset(t)
+    o=subset.Options(); o.layout_features=['kern','liga','locl','tnum']; o.hinting=False; o.name_IDs=[0,1,2,13,14]; o.notdef_outline=True; s=subset.Subsetter(o); s.populate(text=LINE+tx+'.'); s.subset(t)
     gs=t.getGlyphSet(); from fontTools.pens.boundsPen import BoundsPen
     b=BoundsPen(gs); gs[t.getBestCmap()[ord('i' if False else 'n')]].draw(b); x=b.bounds[3]/t['head'].unitsPerEm
     u=round(t['head'].unitsPerEm*x/(xh/100)); t['head'].unitsPerEm=u      # a smaller em makes the same letters larger

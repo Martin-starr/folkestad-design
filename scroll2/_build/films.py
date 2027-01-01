@@ -27,13 +27,15 @@ PAGES={
  'sixtymicron':('/scroll2/sixtymicron/',[(0,0),(.8,0),(1.9,1.95),(.4,1.95),(2.3,4.62),(.6,4.62),(1.8,6.62),(.2,6.62),(1.2,7.55),(.2,7.55),(1.2,8.5),(.8,8.5)]),
 }
 CRF={'pinkyard':(28,44)}       # rust and gravel in motion weigh more: a little firmer here, and it does not show at the size of the phone
+STILL={'ebbmark','sixtymicron'}       # these two fill the screen with a scene of their own (scenes.py). Of their films only the first picture is used, where motion is off
 def enc(d,name,n):
     x,v=CRF.get(name,(24,36)); o=f'{OUT}/f-{name}'; a=['ffmpeg','-y','-loglevel','error','-framerate',str(FPS),'-i',f'{d}/%04d.png']
-    subprocess.run(a+['-c:v','libx264','-preset','veryslow','-crf',str(x),'-pix_fmt','yuv420p','-profile:v','high','-movflags','+faststart','-an',o+'.mp4'],check=True)
-    subprocess.run(a+['-c:v','libsvtav1','-preset','4','-crf',str(v),'-pix_fmt','yuv420p','-svtav1-params','tune=0','-movflags','+faststart','-an',o+'.av1.mp4'],check=True)
+    if name not in STILL:
+      subprocess.run(a+['-c:v','libx264','-preset','veryslow','-crf',str(x),'-pix_fmt','yuv420p','-profile:v','high','-movflags','+faststart','-an',o+'.mp4'],check=True)
+      subprocess.run(a+['-c:v','libsvtav1','-preset','4','-crf',str(v),'-pix_fmt','yuv420p','-svtav1-params','tune=0','-movflags','+faststart','-an',o+'.av1.mp4'],check=True)
     im=Image.open(f'{d}/0000.png').convert('RGB'); im.save(o+'.webp',quality=84,method=6)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{d}/0000.png','-c:v','libaom-av1','-still-picture','1','-crf','30','-cpu-used','4','-pix_fmt','yuv420p',o+'.avif'],check=True)
-    print(name,n,'frames',f'{n/FPS:.1f}s',*(f"{e} {os.path.getsize(o+e)//1024}KB" for e in('.mp4','.av1.mp4','.webp','.avif')),flush=True)
+    print(name,n,'frames',f'{n/FPS:.1f}s',*(f"{e} {os.path.getsize(o+e)//1024}KB" for e in('.mp4','.av1.mp4','.webp','.avif') if os.path.exists(o+e)),flush=True)
 def sheet(d,name):
     fs=sorted(glob.glob(d+'/*.png')); ims=[Image.open(f).convert('RGB').resize((W//2*1,H//2*1)) for f in fs]; S=Image.new('RGB',((W//2+6)*len(ims),H//2),'#ff00aa')
     for i,m in enumerate(ims): S.paste(m,(i*(W//2+6),0))

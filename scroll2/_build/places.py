@@ -1,7 +1,7 @@
 """The places behind the phone in the work section: the first picture of each site, in the two shapes the panel has, and each in two states: before, and with its coat on.
    SITE=/path/to/site python3 places.py [name ...]        writes SITE/assets/scroll2/w-<name>-d-1600|2880 and -p-780|1240 (the coat is on), w-<name>-bd-1600 and -bp-780 (before), .avif and .webp
-   Ebbmark and Nightbake are turned round on wide screens, because there the phone stands on the left.
-   Verminord's picture is cut out of the photograph on the front page of verminord.no (Martin's own company). Fetch it first and say where it is: SACK=sekk.jpg
+   Nightbake is turned round on wide screens, because there the phone stands on the left. Ebbmark and Sixty Micron have no phone: their pictures come from scenes.py
+   Verminord's picture is a part of the photograph on the front page of verminord.no (Martin's own company). Fetch it first and say where it is: SACK=sekk.jpg
    curl -o sekk.jpg https://www.verminord.no/img/opt/hero-sekk-apen-2880.jpg"""
 import os,sys
 from PIL import Image,ImageDraw,ImageFilter
@@ -36,12 +36,6 @@ def yard(v,w,coat):
     D=h-b; m=ss(D.max(-1),5,18)[...,None]; n=np.round(np.asarray(Image.fromarray(d[...,0].astype('uint8')).filter(ImageFilter.MaxFilter(9))).astype(float)/20)*20; c=np.ones(o.shape)
     for k,x in COL.items(): c[n==k]=[int(x[i:i+2],16)/255 for i in (1,3,5)]
     return Image.fromarray((o*(1-m)+(b+D*c)*m).clip(0,255).astype('uint8'))
-# ---- ebbmark: the pier. The marks on the nearest pile are painted out, since the picture is turned round
-def pier(k):
-    a=np.asarray(op(f'scroll2/ebbmark/d-pier-{k}-3840.webp')).astype(float).copy(); y0,y1=1120,1790
-    for y in range(y0,y1):
-        x0=round(3274-(y-1120)*.0275); r=a[y,x0-4:x0+26]; s=a[y,x0+30:x0+60]; a[y,x0-4:x0+26]=s[::-1]*np.linspace(.90,1,30)[:,None]
-    return Image.fromarray(a.astype('uint8'))
 # ---- nightbake: the oven glows out of the dark. Before that it is cold
 def night(hot,wide=1):
     b=op('scroll2/nightbake/bay2-3840.webp')
@@ -49,22 +43,16 @@ def night(hot,wide=1):
     else: c=shade(sky(crop(b.crop((700,0,2500,2400)),AP,x=.5),.20,.08),lambda u,v:.96*(1-ss(v,.33,.58)))
     if hot: return c
     a=np.asarray(c).astype(float); g=a@np.array([.3,.5,.2]); return Image.fromarray((np.stack([g*.20+7,g*.23+9,g*.30+13],-1)).clip(0,255).astype('uint8'))
-# ---- verminord: the open sack, cut out, on the navy of their site
+# ---- verminord: the open sack, where it stands. Wide, you look right down into it
 def sack(portrait):
-    b=Image.open(os.environ['SACK']).convert('RGB'); N=(27,43,74)
-    E=[(112,1302),(140,1281),(286,1151),(400,1136),(700,1069),(900,1012),(1060,991),(1120,952),(1146,947),(1180,955),(1300,971),(1500,989),(1700,1006),(1900,1016),(2000,1024),(2150,1026),(2330,1026),(2500,1023),(2700,1019),(2880,1013),(2880,3200),(600,3200),(560,3142),(470,3062),(400,3002),(330,2922),(262,2842),(203,2792),(168,2690),(137,2600),(104,2490),(66,2400),(30,2300),(14,2200),(28,2100),(36,1960),(48,1850),(62,1720),(85,1600),(95,1480),(112,1380)]
-    m=Image.new('L',b.size,0); ImageDraw.Draw(m).polygon(E,fill=255); m=m.filter(ImageFilter.GaussianBlur(2.2)).point(lambda v:max(0,min(255,round((v-96)*255/110))))
-    if portrait: W,H,k,x,y=1240,2160,.66,-60,960
-    else: W,H,k,x,y=2880,1565,.70,1330,590
-    w,h=round(b.width*k),round(b.height*k); q,m=b.resize((w,h),Image.LANCZOS),m.resize((w,h),Image.LANCZOS); o=(x-round(14*k),y-round(947*k)); c=Image.new('RGB',(W,H),N)
-    d=Image.new('L',(W,H),0); d.paste(m,(o[0]-50,o[1]+36)); d=d.filter(ImageFilter.GaussianBlur(60)).point(lambda v:round(v*.55)); c.paste(Image.new('RGB',(W,H),(8,13,26)),(0,0),d); c.paste(q,o,m); return c
+    b=Image.open(os.environ['SACK']).convert('RGB')
+    if portrait: return b.crop((230,500,2070,2830)).resize((1240,1570),Image.LANCZOS)
+    im=crop(b.crop((352,1480,2880,2900)),AD,y=.1); return shade(im,lambda u,v:.64*(1-ss(u,.26,.66)))
 P=dict(
  ese=(lambda:(hall('old'),hall('clean')),lambda:tuple(veil(crop(sky(op(f'ese/p-{k}.webp'),.30,.05),AP),(223,228,225),.62,.20,.44) for k in ('old','clean'))),
  verminord=(lambda:(None,sack(0)),lambda:(None,sack(1))),
  pinkyard=(lambda:tuple(crop(part(yard('d',3840,k),0,.93),AD,y=.5) for k in (0,1)),lambda:tuple(crop(sky(yard('p',1550,k),.30,.08),AP,x=.5) for k in (0,1))),
- ebbmark=(lambda:tuple(flip(crop(pier(k),AD,y=1)) for k in ('old','coat')),lambda:tuple(crop(sky(op(f'scroll2/ebbmark/p-pier-{k}-1550.webp'),.16,.17),AP,x=.9) for k in ('old','coat'))),
- nightbake=(lambda:(flip(night(0)),flip(night(1))),lambda:(night(0,0),night(1,0))),
- sixtymicron=(lambda:tuple(crop(part(op(f'scroll2/sixtymicron/d-{k}-2880.webp'),0,.85),AD,y=.36) for k in ('tower-white','first')),lambda:tuple(crop(sky(op(f'scroll2/sixtymicron/p-{k}-1550.webp'),.20,.20),AP) for k in ('tower-white','first'))))
+ nightbake=(lambda:(flip(night(0)),flip(night(1))),lambda:(night(0,0),night(1,0))))
 def put(im,f,q=(80,58)): im.save(f+'.webp',quality=q[0],method=6); im.save(f+'.avif',quality=q[1],speed=4)
 for n,(d,p) in P.items():
     if (sys.argv[1:] and n not in sys.argv[1:]) or (n=='verminord' and 'SACK' not in os.environ): continue

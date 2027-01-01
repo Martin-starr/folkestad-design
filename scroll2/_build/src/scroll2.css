@@ -1,14 +1,16 @@
 /* ---------- the scroll version, round 3: what is new on top of the home page ---------- */
 .lb{font-weight:700;font-size:.8125rem;line-height:1.2;letter-spacing:.09em;text-transform:uppercase}
 
-/* 1. the first screen: two words as large as the screen allows, and a tin of paint for a full stop. Everything hangs on two measures: --hf, the size of the words, and --hy, where they start */
-.pin{--hf:min(23.4vw,37.5svh);--hy:13.5svh;--D:calc(var(--hf)*1.2);--tx:calc((var(--gut) + var(--hf)*3.08 + 100vw - var(--gut) - var(--D)*.62)*.5);--ty:calc(var(--hy) + var(--hf)*1.3);--cut:var(--ty);--mid:50svh}
+/* 1. the first screen: two words as large as the screen allows, the rest of the sentence under them, and a tin of paint alone beside them. Everything hangs on two measures: --hf, the size of the words, and --hy, where they start. The middle of the paint lies between the two words: that is where the screen is cut */
+.pin{--hf:min(23.4vw,37.5svh);--hy:13.5svh;--D:min(34vw,54svh);--tx:calc((var(--gut) + var(--hf)*2.43 + 100vw)*.5);--ty:calc(var(--hy) + var(--hf)*.7525);--cut:var(--ty);--mid:50svh;--sx:.5554;--sz:.249}
+html[lang="nb"] .pin{--sx:0}
 .cam{--wo:.62}
 .cl0 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cam h1{position:static;font-size:var(--hf);letter-spacing:-.064em}
+.cam h1{position:static;font-size:var(--hf);letter-spacing:-.046em}
 .cam h1 .hv>span{z-index:2;left:calc(var(--gut) - .055em);top:calc(var(--hy) + .72em - .813em);letter-spacing:inherit;animation:none}
 .cam h1 .hv>.h1{top:calc(var(--hy) + 1.52em - .813em)}
-.cam h1 .hv>.h2{left:calc(var(--tx) - var(--D)*.5 - .03em);top:calc(var(--hy) - .135em);font-size:.262em;font-weight:300;line-height:.98;letter-spacing:-.06em;word-spacing:0}
+.cam h1 .hv>.h2{left:calc(var(--gut) + var(--hf)*var(--sx));top:calc(var(--hy) + var(--hf)*1.771 - .883em);font-size:calc(var(--hf)*var(--sz));font-weight:300;line-height:1;letter-spacing:-.05em;word-spacing:0}
+@media(min-aspect-ratio:4/5){.cam .h2 br{display:none}}
 .tin{position:absolute;z-index:5;left:var(--tx);top:var(--ty);width:0;height:0}
 .tin img{position:absolute;max-width:none;height:auto}
 .tin .t{left:calc(var(--D)*-.6483);top:calc(var(--D)*-.525);width:calc(var(--D)*1.2973);transform-origin:50% 37.36%}
@@ -19,9 +21,9 @@
 .go .cam.in .tin .t{animation:land 1s .12s both}
 .go .cam.in .tin .sh{animation:lands 1s .12s both}
 /* and the words, thin until then, get their coat from it */
-.go .cam:not(.in) h1{font-weight:200;letter-spacing:-.05em}
+.go .cam:not(.in) h1{font-weight:200}
 .go .cam.in h1{animation:coat .7s .74s cubic-bezier(.22,.8,.3,1) both}
-@keyframes coat{from{font-weight:200;letter-spacing:-.05em}to{font-weight:800;letter-spacing:-.064em}}
+@keyframes coat{from{font-weight:200}to{font-weight:800}}
 @keyframes land{0%{transform:scale(1.7);opacity:0;animation-timing-function:cubic-bezier(.5,0,.85,.45)}18%{opacity:1}64%{transform:none;animation-timing-function:ease-out}76%{transform:scale(1.014);animation-timing-function:ease-in}88%{transform:scale(.997)}100%{transform:none;opacity:1}}
 @keyframes lands{0%{transform:translate(24%,19%) scale(1.3);opacity:0;animation-timing-function:cubic-bezier(.5,0,.85,.45)}18%{opacity:.12}64%{transform:none;opacity:.72;animation-timing-function:ease-out}76%{transform:translate(.7%,.55%) scale(1.008);opacity:.69}100%{transform:none;opacity:.72}}
 .pin>.base{align-items:center}
@@ -29,11 +31,14 @@
 .pin>.base .sub{grid-column:4/span 4}
 @media(max-aspect-ratio:4/5){
 /* upright the tin stands between the words and the button, as large as that room allows */
-.pin{--hf:38.6vw;--hy:12.6svh;--t0_:calc(var(--hy) + var(--hf)*1.52 + .7rem);--t1_:calc(100svh - 4.9rem);--D:min(57vw,(var(--t1_) - var(--t0_))/1.24);--tx:66.5vw;--ty:calc((var(--t0_) + var(--t1_))*.5 - var(--D)*.166)}
-.cam h1 .hv>.h2{left:var(--gut);top:calc(var(--ty) - 1.45em);font-size:7.6vw}
+.pin{--hf:37.2vw;--hy:12.6svh;--t0_:calc(var(--hy) + var(--hf)*1.52 + .7rem);--t1_:calc(100svh - 4.9rem);--D:min(57vw,(var(--t1_) - var(--t0_))/1.24);--tx:66.5vw;--ty:calc((var(--t0_) + var(--t1_))*.5 - var(--D)*.166)}
+.cam h1 .hv>.h2{left:var(--gut);top:calc(var(--ty) - 1.45em);font-size:7.6vw;line-height:.98}
 .pin>.base .sub{display:none}
 .pin>.base .ask{grid-column:1/-1}
 }
+
+/* y and t would touch */
+.ky{letter-spacing:.006em}
 
 /* then it is cut in two straight through the paint, and the halves part */
 .go .dive{height:calc(100lvh*6.45)}
@@ -64,7 +69,7 @@
 .cta{position:absolute;left:0;right:0;top:0;height:calc(var(--mid)*2);z-index:2;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);row-gap:clamp(1rem,3.2svh,2rem);will-change:transform}
 .cta>*{grid-column:1/-1}
 .cta .lb{align-self:end;opacity:.92}
-.ch{font-weight:800;font-size:var(--d1);line-height:.84;letter-spacing:-.062em;word-spacing:.04em;margin-left:-.045em;transform-origin:0 50%;justify-self:start}
+.ch{font-weight:800;font-size:var(--d1);line-height:.84;letter-spacing:-.046em;word-spacing:.04em;margin-left:-.045em;transform-origin:0 50%;justify-self:start}
 .cw{display:inline-block;white-space:nowrap}
 .cb{align-self:start;display:flex;flex-wrap:wrap;align-items:flex-start;gap:.75rem calc(var(--gap)*3)}
 .cta .ask{flex:0 1 36rem;min-width:0}
@@ -89,7 +94,7 @@
 .go .show{height:calc(100lvh*(var(--len,8.24) + 1))}
 .spin{position:relative;border-radius:inherit}
 .go .spin{position:sticky;top:0;height:100lvh;overflow:clip}
-.spin.cv::after{--wo:.34;z-index:4}
+.spin.cv::after{display:none}
 .go .trk{position:absolute;inset:0 auto 0 0;display:flex;width:calc(var(--n)*100%);will-change:transform}
 .pn{position:relative}
 .go .pn{flex:0 0 calc(100%/var(--n));min-width:0;height:100%;overflow:clip}
@@ -114,6 +119,13 @@
 .wd img{position:absolute;left:-7%;top:0;width:114%;height:100%;object-fit:cover;object-position:50% 50%;transform:translate3d(calc(var(--o,0)*-6.1%),0,0)}
 .go .w1{clip-path:inset(0 calc(100% - var(--k,1)*100%) 0 0)}
 .go .wd.up .w1{clip-path:none;transform:translate3d(0,calc((1 - var(--k,1))*16%),0)}
+/* two sites fill the screen with their own first scene. It plays once, and its last picture stays */
+.sc{position:absolute;left:-7%;top:0;width:114%;height:100%;object-fit:cover;opacity:0;transform:translate3d(calc(var(--o,0)*-6.1%),0,0)}
+.sc.on{opacity:1}
+.go .fl_ .w1{clip-path:none;opacity:0;transition:opacity .5s}
+.go .fl_.dun .w1{opacity:1}
+.rdg{font-weight:400;line-height:.8;letter-spacing:-.045em;white-space:nowrap;font-variant-numeric:tabular-nums}
+html:not(.go) .rdg{display:none}
 /* the text stands where the headline stands on the site itself: top left, in the calm part of the picture */
 .pt{position:relative;z-index:1;height:100svh;align-content:start;padding-block:clamp(5.25rem,13.5svh,8.5rem) 4.5rem}
 .pt>*{grid-column:1/span 6}
@@ -135,7 +147,8 @@
 .go .nm{transform:translate3d(calc(var(--o,0)*15vw),0,0)}
 .go .pn .pt .t1{transform:translate3d(calc(var(--o,0)*25vw),0,0)}
 .go .pn .opn{transform:translate3d(calc(var(--o,0)*34vw),0,0)}
-.bars{position:absolute;z-index:2;left:var(--gut);bottom:clamp(1.5rem,4.4svh,2.75rem);width:min(24rem,34vw);display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:.375rem}
+@media(min-aspect-ratio:4/5){.bars{display:none}}
+.bars{position:absolute;z-index:2;left:var(--gut);display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:.375rem}
 .bars i{position:relative;height:2px;overflow:clip;background:color-mix(in srgb,currentColor 30%,transparent)}
 .bars i::after{content:"";position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transform:scaleX(clamp(0,calc(var(--x,0) - var(--j) + 1),1))}
 html:not(.go) .bars{display:none}
@@ -160,6 +173,15 @@ html:not(.go) .bars{display:none}
 .go .ab .nm{margin-bottom:-.34em}
 .go .ab .pt .t1{grid-column:1;grid-row:3;max-width:13.6em;margin-top:clamp(.75rem,2.4svh,1.5rem)}
 .go .ab .pt .opn{grid-column:2;grid-row:3;align-self:end;min-height:0;margin:0 0 .12em}
+.go .wk.fl_ .pt{grid-template-columns:auto auto minmax(0,1fr);padding-right:var(--gut);column-gap:3.25rem}
+.go .fl_ .pt .rdg{grid-column:1;align-self:end;font-size:min(7vw,12svh);margin-left:-.04em}
+.go .fl_ .pt .t1{grid-column:2;align-self:end;margin:0;max-width:15.5em}
+.go .fl_ .pt .opn{grid-column:3;align-self:end;min-height:0;margin:0 0 .12em}
+.go .w-ebbmark .pt{align-content:stretch;grid-template-rows:auto auto minmax(0,1fr);padding-bottom:clamp(2rem,5.4svh,3.5rem)}
+.go .w-ebbmark .pt>:nth-child(n+3){grid-row:3}
+.go .w-sixtymicron .pt{padding-bottom:clamp(2rem,5.4svh,3.5rem)}
+.go .w-sixtymicron .pt>:nth-child(n+3){grid-row:3;margin-top:clamp(.75rem,2.6svh,1.75rem)}
+.go .w-sixtymicron .pt .rdg{font-size:min(4.6vw,8svh)}
 }
 .pn .still{display:none}
 html:not(.go) .ph,html:not(.go) .wd{display:none}
@@ -189,6 +211,12 @@ html:not(.go) .lc{margin-right:-.03em}
 .p0 .t1{margin-top:3.2svh}
 .pn .opn{margin-top:.2rem}
 .ph{--pw:min(61vw,calc(47svh/1.38));left:calc(50% - var(--pw)/2);top:max(47svh,20.25rem)}
+.go .w-verminord .wd,.go .w-sixtymicron .wd{top:var(--yb)}
+.go .w-sixtymicron .wd :is(img,video){object-position:50% 62%}
+/* on a short phone the pier moves down until its rail is clear of the words. The sky above it has the colour of the sky */
+.go .w-ebbmark .wd{top:max(0px,calc(var(--yb) - 29%));-webkit-mask:linear-gradient(#0000,#000 12%);mask:linear-gradient(#0000,#000 12%)}
+.go .fl_ .pt .rdg{position:absolute;left:0;bottom:1.6rem;font-size:19vw}
+.go .w-sixtymicron .pt .rdg{left:auto;right:0;text-align:right;bottom:auto;top:calc(var(--yb) - 2.72rem);font-size:1.9rem}
 .bars{left:var(--gut);right:var(--gut);top:4.75rem;bottom:auto;width:auto}
 html:not(.go) .pn .still{grid-column:1/span 7;grid-row:auto;margin-top:1.5rem}
 }
@@ -205,7 +233,7 @@ html:not(.go) .pn .still{grid-column:1/span 7;grid-row:auto;margin-top:1.5rem}
 .wf .ask{--ff:min(7.5vw,12.6svh);display:flex;flex-direction:column;margin:0 0 .9rem;max-width:none}
 .wf .row{position:relative;height:auto;padding:0 0 .5rem;border-radius:0;background:none;box-shadow:none;border-bottom:.1875rem solid var(--ink);align-items:center;gap:var(--gap);transition:border-color .3s}
 .wf .row:focus-within{box-shadow:none;border-color:var(--blue)}
-.wf .fld{height:calc(var(--ff)*1.22);padding:0;border-radius:0;font-size:calc(var(--ff)*var(--fq,1));font-weight:800;letter-spacing:-.072em;color:var(--ink);caret-color:var(--blue)}
+.wf .fld{height:calc(var(--ff)*1.34);padding:0;border-radius:0;font-size:calc(var(--ff)*var(--fq,1));font-weight:800;letter-spacing:-.072em;color:var(--ink);caret-color:var(--blue)}
 .wf .fld:placeholder-shown{font-weight:200;letter-spacing:-.055em}
 .wf .row .b{flex:none;height:4.25rem;padding:0 1.6rem}
 .wf .row::before{content:"";position:absolute;left:calc(var(--ff)*-.075);top:calc(var(--ff)*.17);width:max(.1875rem,calc(var(--ff)*.035));height:calc(var(--ff)*.88);background:var(--blue)}
@@ -220,7 +248,7 @@ html:not(.go) .pn .still{grid-column:1/span 7;grid-row:auto;margin-top:1.5rem}
 /* the stage: three words in one column. The one that counts is large, the two others wait */
 .go .hst{display:block;--pu:min(1.1svh,.68vw);--tz:clamp(1.125rem,min(2.05vw,3.5svh),2.25rem)}
 .go .stp{display:contents}
-.go .stp h3{position:absolute;left:var(--gut);top:0;margin:0;transform-origin:0 0;will-change:transform}
+.go .stp h3{position:absolute;left:var(--gut);top:0;margin:0;line-height:.72;transform-origin:0 0;will-change:transform}
 .go .stp .wt{position:absolute;left:var(--gut);top:0;margin:0;display:block;width:min(27em,44vw);font-size:var(--tz);line-height:1.2;will-change:transform,opacity}
 .go .stp .wf{width:auto;right:var(--gut)}
 .go .stp .wt .t1,.go .stp .wt .wn{font-size:inherit;letter-spacing:-.036em}
@@ -228,9 +256,9 @@ html:not(.go) .pn .still{grid-column:1/span 7;grid-row:auto;margin-top:1.5rem}
 /* without motion the three words stand one under the other, and the things lie beside the last two */
 html:not(.go) .hst{--pu:min(.62svh,.42vw)}
 html:not(.go) .ob{top:calc(100% - var(--sec) - 11.5rem)}
-.ob2{--ox:14.5;--oy:1}
-.ob3{--ox:-.5;--oy:14}
-.ob3>img{-webkit-mask:linear-gradient(#000 70.5%,#0000 78%);mask:linear-gradient(#000 70.5%,#0000 78%)}
+.ob2{--w:calc(31*var(--pu));--ox:13;--oy:-1}
+.ob3{--w:calc(34*var(--pu));--ox:-7.5;--oy:19.5}
+
 }
 @media(max-aspect-ratio:4/5){
 .wf .ask{--ff:11.7vw;margin:0 0 .75rem}
@@ -242,9 +270,10 @@ html:not(.go) .ob{top:calc(100% - var(--sec) - 11.5rem)}
 .wf .ask .l{font-size:.875rem}
 }
 /* one space for every letter of a large line, and the comma in the price belongs to its figure */
-.end .hv{letter-spacing:-.064em}
+.end .hv,.stp h3,.say2{letter-spacing:-.046em}
+.once{letter-spacing:-.052em}
 .end h2{font-size:calc(var(--z2)*var(--u)*var(--fe,1))}
-html[lang="nb"] .end h2{--fe:.955}
+html[lang="nb"] .end h2{--fe:.92}
 .fig{letter-spacing:-.07em}
 html[lang="nb"] .fig{font-size:calc(var(--fs)*.955)}
 .fig .cm{margin-inline:-.128em -.126em}
@@ -252,8 +281,15 @@ html[lang="nb"] .fig{font-size:calc(var(--fs)*.955)}
 @media(max-aspect-ratio:4/5){html[lang="nb"] .once{line-height:.99}}
 /* the two links at the foot stand on the lines of the address beside them */
 @media(min-width:64.01rem){.ft .lnk{margin-bottom:-.625rem}.ft .lnk li{min-height:3.5rem}}
+/* wide: the questions are one screen */
+@media(min-aspect-ratio:4/5){
+.know{min-height:calc(100svh + var(--r));padding-block:clamp(5rem,11svh,7.5rem) calc(var(--r) + 3svh)}
+.qa summary{font-size:min(5.2vw,7.6svh);padding-block:2svh 2.3svh}
+.qa p{padding-bottom:2.8svh}
+.know .kh{padding-bottom:3.6svh}
+}
 /* the line over the questions takes the width of the page. The dot of its question mark is the full stop of the page */
-.know .kh{grid-column:1/-1;font-weight:800;font-size:min(calc((100vw - 2*var(--gut))/var(--kw)),28svh);line-height:.9;letter-spacing:-.062em;white-space:nowrap;margin-left:-.045em;padding-bottom:clamp(1.75rem,4vw,4rem)}
+.know .kh{grid-column:1/-1;font-weight:800;font-size:min(calc((100vw - 2*var(--gut))/var(--kw)),28svh);line-height:.9;letter-spacing:-.046em;white-space:nowrap;margin-left:-.045em;padding-bottom:clamp(1.75rem,4vw,4rem)}
 .qm{position:relative;display:inline-block}
 .qm>b{font-weight:inherit;display:inline-block;clip-path:inset(-.2em -.2em .305em -.2em)}
 .qm::after{content:"";position:absolute;left:.168em;bottom:.063em;width:.2em;height:.2em;border-radius:50%;background:var(--blue);transform:translateY(calc((1 - var(--dt,1))*-.9em)) scale(var(--dt,1))}
