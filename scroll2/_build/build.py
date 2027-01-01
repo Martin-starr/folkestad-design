@@ -19,10 +19,10 @@ LAND='onload="this.closest(&#39;.cam&#39;).classList.add(&#39;in&#39;)"'
 WORKS=[
  dict(k='ese',film='ese-{l}',m=.71,g='#dfe4e1',f='#0f1c17',sb='#c3c6c1',at='b',k1=.5),
  dict(k='verminord',film='verminord-{l}',g='#1b2b4a',f='#f7f4ef',sb='#ffffff'),
- dict(k='ebbmark',name='Ebbmark',film='ebbmark',full=1,g='#c2c9ce',f='#10242c',sb='#ccd7da',en='Bridges and piers. The tide goes out, and the work can start.',no='Bruer og kaier. Det blir fjære, og arbeidet kan begynne.'),
+ dict(k='ebbmark',name='Ebbmark',film='ebbmark',full=1,g='#c2c9ce',f='#10242c',sb='#ccd7da',n=('deep','dypt'),en='Bridges and piers. Scroll, and the tide goes out.',no='Bruer og kaier. Scroll, og det blir fjære.'),
  dict(k='nightbake',name='Nightbake',film='nightbake',g='#0c0e11',f='#f4ead9',sb='#0c0e12',ph='l',en='A night shift with an oven. One scroll is one night.',no='Et nattskift med ovn. Én scroll er én natt.'),
  dict(k='pinkyard',name='Pinkyard',film='pinkyard',m=.78,g='#dcbfb7',f='#12232f',sb='#debcb1',en='A paint yard. Tap the rust, and it comes back in colour.',no='Et lakkeri. Trykk på rusten, og den kommer tilbake i farge.'),
- dict(k='sixtymicron',name='Sixty Micron',film='sixtymicron',full=1,m=.42,g='#dfe2e4',f='#15181b',sb='#e6e8ea',at='b',en='Facades. From a whole building down to the paint on it.',no='Fasader. Fra et helt bygg og ned til lakken på det.')]
+ dict(k='sixtymicron',name='Sixty Micron',film='sixtymicron',full=1,m=.42,g='#dfe2e4',f='#15181b',sb='#e6e8ea',at='b',n=('wide','bredt'),en='Facades. Scroll from a whole building down to the paint on it.',no='Fasader. Scroll fra et helt bygg og ned til lakken på det.')]
 NUM=json.load(open(HERE+'/numbers.json',encoding='utf-8'))      # the numbers that run along with the two scenes, from scenes.py
 def one(pat,s,flags=re.S):
     m=re.search(pat,s,flags); assert m,pat[:70]; return m
@@ -64,9 +64,11 @@ def build(lang):
     sho=one(r'<span class="sho"[^>]*>(.*?)</span>',base.group(2)).group(1)
     h=h.replace(base.group(0),f'<div class="base g"><p class="ask"><a class="b" href="#send" data-to="free">{btn}</a></p><p class="sub">{sho}</p></div>',1)
     hole=one(r'(<div class="hole" aria-hidden="true">)(<picture class="po">.*?</picture>)<p class="say1">.*?</p><p class="say2">.*?</p></div>',h)
+    # thick paint that somebody has just stirred (paint.py), in place of the picture on the live page
+    po='<picture class="po">'+''.join(f'<source media="{m}" type="image/{e}" sizes="100vw" data-srcset="'+', '.join(f'{PIC}/paint-{v}-{w}.{e} {w}w' for w in ws)+'">' for m,v,ws in (('(max-aspect-ratio:4/5)','p',(780,1240)),('(min-aspect-ratio:4/5)','d',(1600,2880))) for e in ('avif','webp'))+f'<img alt="" decoding="async" data-src="{PIC}/paint-d-1600.webp"></picture>'
     cta=(f'<div class="cta g" id="free"><p class="lb">{d["start"]}</p><h2 class="ch"><span class="cw"><span>{d["c1"]}</span> <span>{d["c2"]}<i class="st"></i><span class="vh">.</span></span></span></h2>'
          f'<div class="cb"><form class="ask" id="f1" novalidate>{form}</form><p class="cs">{d["cs"]}</p></div></div>')
-    h=h.replace(hole.group(0),f'<div class="hole">{hole.group(2)}{cta}</div>',1)
+    h=h.replace(hole.group(0),f'<div class="hole">{po}{cta}</div>',1)
     # ---- Martin's notes, 1 Jan 2027: the words he marked, a field in the first step in place of the old page, and "Se selv"
     def swap(a,b,n=1):
         nonlocal h
@@ -93,7 +95,7 @@ def build(lang):
         two=os.path.exists(f'{SITE}{PIC}/w-{w["k"]}-bd-1600.avif'); wd=f'<div class="wd{"" if two else " up"}" aria-hidden="true">{pic("b","w0",(780,),(1600,)) if two else ""}{f"<video class={chr(34)}sc{chr(34)} muted playsinline preload={chr(34)}none{chr(34)} tabindex={chr(34)}-1{chr(34)} data-v={chr(34)}{PIC}/s-{w['k']}{chr(34)}></video>" if w.get("full") else ""}{pic("","w1",(780,1240),(1600,2880))}</div>'
         rn=''
         if w.get('full'):
-            q=[(t,x.replace('.',',') if lang=='no' else x) for t,x in NUM[w['k']]]; rn=f'<p class="rdg" aria-hidden="true" style="font-family:T-{w["k"]},Manrope" data-n="'+'|'.join(f'{t:g}:{x}' for t,x in q)+f'">{q[0][1]}</p>'
+            q=[(t,x.replace('.',',') if lang=='no' else x) for t,x in NUM[w['k']]]; rn=f'<p class="rdg" aria-hidden="true"><b style="font-family:T-{w["k"]},Manrope" data-n="'+'|'.join(f'{t:g}:{x}' for t,x in q)+f'">{q[0][1]}</b><span>{w["n"][lang=="no"]}</span></p>'
         P.append(f'<article class="pn wk w-{w["k"]}{" ab" if w.get("at")=="b" else ""}{" pl_" if w.get("ph")=="l" else ""}{" fl_" if w.get("full") else ""}" data-k="{w.get("k1",1)}" style="--g:{w["g"]};--f:{w["f"]}">{wd}<div class="pt g"><p class="pk lb"><span><b>{k+1:02d}</b></span><i>/ {n:02d}</i><span class="tg">{c["tag"]}</span></p><h3 class="nm"{" data-m="+chr(34)+str(w["m"])+chr(34) if "m" in w else ""} style="font-family:T-{w["k"]},Manrope">{nm}</h3>{rn}<p class="t1">{c["txt"]}</p>'
                  f'<a class="opn" {ext}href="{c["href"]}"><span class="a bare">{opn}<span class="vh">: {c["name"]}</span></span><span class="ar" aria-hidden="true">→</span></a>'
                  f'<img class="still" data-src="{film}.x" width="786" height="1690" alt="{c["alt"]}" decoding="async"><noscript><img class="still" src="{film}.webp" width="786" height="1690" alt="{c["alt"]}"></noscript></div>{bars}</article>')

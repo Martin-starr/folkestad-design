@@ -54,20 +54,23 @@ body=lathe('body',smooth([(.90,-.28),(.899,-1.0),(.899,-1.88),(.91,-1.90)],30),m
 under=lathe('under',smooth([(.740,-.19),(.80,-.16),(.88,-.14),(.899,-.2)],20),TIN,360); inner=lathe('inner',smooth([(.896,-.12),(.896,-.9)],8),matte('#c9ccd2',.4),360)
 # ---------- wet paint on the ring: a skin that lies on the metal where the field is above zero
 n=1440; m_=len(RIM); th=np.linspace(0,1,n,endpoint=False)[None]; sv=np.linspace(0,1,m_)[:,None]; U,V=np.broadcast_to(th,(m_,n)),np.broadcast_to(sv,(m_,n))
-def dab(a,sa,v,sv_,k): d=(U-a/360+.5)%1-.5; return k*np.exp(-(d/(sa/360))**2-((V-v)/sv_)**2)
+wob=.0075*np.sin(V*23+.6)+.0055*np.sin(V*51+2.1)+.0035*np.sin(V*97)      # no edge runs straight across the ring
+def dab(a,sa,v,sv_,k): d=(U+wob-a/360+.5)%1-.5; return k*np.exp(-(d/(sa/360))**2-((V-v)/sv_)**2)
 F=dab(238,15,.70,.20,1.7)+dab(236,13,.46,.20,1.75)+dab(238,13,.22,.20,1.8)+dab(252,6,.20,.12,1.35)+dab(224,5,.24,.12,1.3)+dab(262,3,.86,.06,1.2)+dab(212,3.5,.84,.06,1.2)
-F=F+.34*(fbm(U+.03*fbm(U,V,20,8,51),V,64,9,3,3)-.5)-.50
-E_=np.clip(F,0,None); hgt=np.where(F>0,.0175*np.sqrt(1-np.exp(-E_/.22))+.004*np.clip(F,0,1),-.004*np.clip(-F/.04,0,1))
+F=F+.62*(fbm(U+.03*fbm(U,V,20,8,51),V,58,8,3,3)-.5)-.50
+F=np.where(np.abs(U*360-237)<33,F,-1.)
+E_=np.clip(F,0,None); hgt=np.where(F>0,.0125*np.sqrt(1-np.exp(-E_/.30))+.004*np.clip(F,0,1),-.004*np.clip(-F/.04,0,1))
 skin=lathe('skin',RIM,WET,n,hgt,F>-.04)
 # ---------- and where it ran down the side
 def runs():
-    """one sheet that hangs over the edge, and from it runs of different length: thin in the neck, a full drop at the end"""
-    n2,m2=1100,420; a=np.linspace(212,268,n2)[None]; z=np.linspace(-.02,-1.30,m2)[:,None]; A=np.broadcast_to(a,(m2,n2)); Z2=np.broadcast_to(z,(m2,n2)); D2=(A-240)*math.radians(1)*.9; f=np.full((m2,n2),-9.); k=34.
-    def add(f,g): return np.logaddexp(f*k,g*k)/k
-    for c,w,L in ((223.5,.030,.40),(228.6,.041,.74),(234.0,.033,.30),(239.2,.047,1.02),(244.6,.034,.52),(249.6,.039,.36),(254.0,.027,.27)):
-        x0=(c-240)*math.radians(1)*.9; neck=w*(1-.20*np.clip((-Z2-.16)/max(L-.16,.05),0,1)); stem=np.minimum(neck-np.abs(D2-x0),(Z2+L-.03)*1.2); drop=w*1.03-np.hypot(D2-x0,(Z2+L-w*1.6)*.62); f=add(f,np.maximum(stem,drop)) if 0 else np.maximum(f,add(stem,drop))
-    top=np.minimum(.022+.030*np.cos(D2*9+.6)+.11+Z2+.02, .29-np.abs(D2)); f=add(f,top)
-    h=np.where(f>0,.026*np.sqrt(1-np.exp(-np.clip(f,0,None)/.020)),-.004); r=.9035+h; t=np.radians(A); return grid('runs',r*np.cos(t),r*np.sin(t),Z2.copy(),WET,False,f>-.004)
+    """paint that ran over the edge: a thin sheet with a soft lower edge, and a few runs. Each is a fine thread that ends in a drop, and it is as thick as it is wide"""
+    n2,m2=1500,560; a=np.linspace(214,266,n2)[None]; z=np.linspace(-.02,-1.25,m2)[:,None]; A=np.broadcast_to(a,(m2,n2)); Z2=np.broadcast_to(z,(m2,n2)); D2=(A-240)*math.radians(1)*.9; h=np.zeros((m2,n2)); ss=lambda v,p,q:(lambda t:t*t*(3-2*t))(np.clip((v-p)/(q-p),0,1)); k=420.
+    def add(p,q): return np.logaddexp(p*k,q*k)/k-math.log(2)/k*np.exp(-(p+q)*k*.5)
+    for c,L,nk,bu in ((225.2,.27,.0105,.019),(230.6,.80,.0125,.0270),(236.4,.40,.0095,.0185),(241.8,.57,.0115,.0235),(248.6,.235,.0095,.0175)):
+        x0=(c-240)*math.radians(1)*.9+.004*np.sin(Z2*9+c); cap=bu*1.15; y=-Z2; e=L-cap; b=nk*(1-.18*ss(y,.1,e))+(bu-nk)*ss(y,e-bu*4.2,e)+.030*np.exp(-np.clip(y-.085,0,None)/.030); b=np.where(y>e,b*np.sqrt(np.clip(1-((y-e)/cap)**2,0,1)),b); d=np.abs(D2-x0)
+        h=add(h,np.where(d<b,.74*np.minimum(b,bu*1.1)*np.sqrt(np.clip(1-(d/np.maximum(b,1e-5))**2,0,1)),0))
+    lo=.088+.016*np.cos(D2*21+.9)+.010*np.cos(D2*47+.2); lo=lo*ss(.262-np.abs(D2+.01),0,.07); h=add(h,.0135*np.sqrt(np.clip((lo+Z2)/.034,0,1)))
+    r=.9032+np.where(h>.0006,h,-.004); t=np.radians(A); return grid('runs',r*np.cos(t),r*np.sin(t),Z2.copy(),WET,False,h>.0003)
 run=runs()
 # ---------- the name on the side
 def mark():

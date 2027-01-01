@@ -53,7 +53,14 @@ P=dict(
  verminord=(lambda:(None,sack(0)),lambda:(None,sack(1))),
  pinkyard=(lambda:tuple(crop(part(yard('d',3840,k),0,.93),AD,y=.5) for k in (0,1)),lambda:tuple(crop(sky(yard('p',1550,k),.30,.08),AP,x=.5) for k in (0,1))),
  nightbake=(lambda:(flip(night(0)),flip(night(1))),lambda:(night(0,0),night(1,0))))
+# ---- the stirred paint behind the offer, from paint.py: PAINT=folder with paint-d.png and paint-p.png. Where the line of the offer stands, the glints are toned down
+def paint(v):
+    a=np.asarray(Image.open(f"{os.environ['PAINT']}/paint-{v}.png").convert('RGB')).astype(float); h,w=a.shape[:2]; y=np.arange(h)/h; y0,y1=(.37,.63) if v=='d' else (.33,.66); m=(ss(y,y0-.07,y0+.03)*(1-ss(y,y1-.03,y1+.07)))[:,None,None]; b=np.median(a.reshape(-1,3),0); d=a-b; return Image.fromarray((b+d*(1-m*.62*(d.max(-1,keepdims=True)>0))).clip(0,255).astype('uint8'))
 def put(im,f,q=(80,58)): im.save(f+'.webp',quality=q[0],method=6); im.save(f+'.avif',quality=q[1],speed=4)
+if 'PAINT' in os.environ:
+    for v,ws in (('d',(1600,2880)),('p',(780,1240))):
+        im=paint(v)
+        for w in ws: put(im.resize((w,round(im.height*w/im.width)),Image.LANCZOS),f'{O}/paint-{v}-{w}',(86,64)); print('paint',v,w,os.path.getsize(f'{O}/paint-{v}-{w}.avif')//1024,'KB')
 for n,(d,p) in P.items():
     if (sys.argv[1:] and n not in sys.argv[1:]) or (n=='verminord' and 'SACK' not in os.environ): continue
     for v,(a,b),ws in (('d',d(),(1600,2880)),('p',p(),(780,1240))):

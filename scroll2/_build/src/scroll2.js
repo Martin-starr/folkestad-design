@@ -753,7 +753,7 @@
         } else
           au = lerp(
             (W + 590 * c - X0) / (b.w * c),
-            0.1,
+            0.03,
             ease(map(S_, 1.95, 4.0)),
           );
         ok = !T && S_ > 3.45;
@@ -881,7 +881,7 @@
       fs = $(".fs", scr),
       /* two of the sites have no phone: their own first screen fills this one, and plays when it has landed */
       FL = P.map((e) => e.classList.contains("fl_")),
-      F = $$(".fr", fs).map((e, i) => ({ e, v: $("video", FL[i] ? P[i] : e), full: FL[i] && P[i], rn: $(".rdg", P[i]) })),
+      F = $$(".fr", fs).map((e, i) => ({ e, v: $("video", FL[i] ? P[i] : e), full: FL[i] && P[i], rn: $(".rdg b", P[i]) })),
       bars = P.map((e) => $(".bars", e)),
       N = P.map((e) => $(".nm", e)),
       /* every place lies there in two states. The upper one, with its coat on, is uncovered from the left */
@@ -1036,6 +1036,7 @@
           (av1
             ? `<source src="${u}.av1.mp4" type='video/mp4;codecs="av01.0.08M.08"'>`
             : "") + `<source src="${u}.mp4" type="video/mp4">`;
+        v.lastElementChild.addEventListener("error", () => f.full && f.on && end_(f));
         v.load();
         v.addEventListener("playing", () => v.classList.add("on"));
         /* at its end the film gives way to its first picture, and starts again from there */
@@ -1953,7 +1954,8 @@
       on =
         s &&
         (innerWidth < 768
-          ? y > S.wk() - innerHeight * 0.06 && y < s.top + s.len * 0.42
+          ? (y > S.wk() - innerHeight * 0.06 && y < s.top + s.len * 0.42) ||
+            Math.abs(y - S.A.top - S.A.len * S.A.fn.rest) < innerHeight * 0.3
           : y > S.A.top + S.A.len * S.A.fn.rest * 0.8 && y < S.L.y() - innerHeight * 0.2);
     hd.classList.toggle("pill", y > innerHeight * 0.35);
     hd.classList.toggle("away", d > 0 && y > 40 && !on);

@@ -66,6 +66,7 @@ html[lang="nb"] .pin{--sx:0}
 
 /* the offer, on the paint. Its one line stands on the cut, so it is read through the gap from the first pixel */
 .hole .po{position:absolute;inset:0;z-index:0}
+.hole .po img{object-position:50% 50%}
 .cta{position:absolute;left:0;right:0;top:0;height:calc(var(--mid)*2);z-index:2;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);row-gap:clamp(1rem,3.2svh,2rem);will-change:transform}
 .cta>*{grid-column:1/-1}
 .cta .lb{align-self:end;opacity:.92}
@@ -124,7 +125,9 @@ html[lang="nb"] .pin{--sx:0}
 .sc.on{opacity:1}
 .go .fl_ .w1{clip-path:none;opacity:0;transition:opacity .5s}
 .go .fl_.dun .w1{opacity:1}
-.rdg{font-weight:400;line-height:.8;letter-spacing:-.045em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rdg{line-height:.8;white-space:nowrap}
+.rdg b{display:inline-block;font-weight:400;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.rdg span{font-size:var(--t1);letter-spacing:-.034em;margin-left:.5em}
 html:not(.go) .rdg{display:none}
 /* the text stands where the headline stands on the site itself: top left, in the calm part of the picture */
 .pt{position:relative;z-index:1;height:100svh;align-content:start;padding-block:clamp(5.25rem,13.5svh,8.5rem) 4.5rem}
@@ -139,7 +142,7 @@ html:not(.go) .rdg{display:none}
 .nm>span{display:inline-block}
 .nm>span>span{display:block}
 .pn .t1{margin-top:clamp(1rem,3svh,1.75rem);max-width:17.5em;text-wrap:balance}
-.pn .opn{display:inline-flex;align-items:center;gap:.6em;min-height:3rem;margin-top:clamp(.5rem,2svh,1.25rem);font-weight:700;justify-self:start}
+.pn .opn{display:inline-flex;align-items:center;gap:.6em;min-height:3rem;margin-top:clamp(.5rem,2svh,1.25rem);font-weight:700;font-size:max(1.0625rem,min(1.4vw,1.5rem));letter-spacing:-.03em;justify-self:start}
 .pn .opn .ar{transition:transform .6s var(--e)}
 @media(hover:hover){.pn .opn:hover .ar{transform:translateX(.3em)}}
 .pn :focus-visible{outline-color:currentColor}
@@ -281,8 +284,15 @@ html[lang="nb"] .fig{font-size:calc(var(--fs)*.955)}
 @media(max-aspect-ratio:4/5){html[lang="nb"] .once{line-height:.99}}
 /* the two links at the foot stand on the lines of the address beside them */
 @media(min-width:64.01rem){.ft .lnk{margin-bottom:-.625rem}.ft .lnk li{min-height:3.5rem}}
-/* wide: the questions are one screen */
+/* a question under the mouse answers with its button. Only an open one is painted */
+.qa details:not([open]):hover{color:inherit}
+.qa details:not([open]):hover::after{clip-path:inset(100% 0 0)}
+.qa details:not([open]):hover .pl{background:var(--blue)}
+.qa details:not([open]):hover .pl::before,.qa details:not([open]):hover .pl::after{background:#fff}
+/* wide: the questions are one screen, and the price stands clear of the menu */
 @media(min-aspect-ratio:4/5){
+html[lang="nb"] .pr{--fo:.1025}
+.pr{--fs:min(calc((100vw - 2*var(--gut))*var(--fw)*.9),43svh);padding-top:clamp(4.75rem,10.5svh,7.5rem)}
 .know{min-height:calc(100svh + var(--r));padding-block:clamp(5rem,11svh,7.5rem) calc(var(--r) + 3svh)}
 .qa summary{font-size:min(5.2vw,7.6svh);padding-block:2svh 2.3svh}
 .qa p{padding-bottom:2.8svh}
@@ -299,3 +309,5 @@ html[lang="nb"] .fig{font-size:calc(var(--fs)*.955)}
 .know .kh{font-size:min(calc((100vw - 2*var(--gut))/var(--kp)),15svh);line-height:.88;padding-bottom:1.9rem}
 .know .kl{display:block}
 }
+/* on a phone the threads of the canvas are as large as the strokes of small type: there it is only hinted at */
+@media(max-aspect-ratio:4/5){.cv{--wo:.3}.cam{--wo:.34}.night.cv,.night .cv{--wo:.2}}
