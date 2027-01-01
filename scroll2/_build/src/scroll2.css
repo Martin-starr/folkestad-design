@@ -1,0 +1,313 @@
+/* ---------- the scroll version, round 3: what is new on top of the home page ---------- */
+.lb{font-weight:700;font-size:.8125rem;line-height:1.2;letter-spacing:.09em;text-transform:uppercase}
+
+/* 1. the first screen: two words as large as the screen allows, the rest of the sentence under them, and a tin of paint alone beside them. Everything hangs on two measures: --hf, the size of the words, and --hy, where they start. The middle of the paint lies between the two words: that is where the screen is cut */
+.pin{--hf:min(23.4vw,37.5svh);--hy:13.5svh;--D:min(34vw,54svh);--tx:calc((var(--gut) + var(--hf)*2.43 + 100vw)*.5);--ty:calc(var(--hy) + var(--hf)*.7525);--cut:var(--ty);--mid:50svh;--sx:.5554;--sz:.249}
+html[lang="nb"] .pin{--sx:0}
+.cam{--wo:.62}
+.cl0 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam h1{position:static;font-size:var(--hf);letter-spacing:-.046em}
+.cam h1 .hv>span{z-index:2;left:calc(var(--gut) - .055em);top:calc(var(--hy) + .72em - .813em);letter-spacing:inherit;animation:none}
+.cam h1 .hv>.h1{top:calc(var(--hy) + 1.52em - .813em)}
+.cam h1 .hv>.h2{left:calc(var(--gut) + var(--hf)*var(--sx));top:calc(var(--hy) + var(--hf)*1.771 - .883em);font-size:calc(var(--hf)*var(--sz));font-weight:300;line-height:1;letter-spacing:-.05em;word-spacing:0}
+@media(min-aspect-ratio:4/5){.cam .h2 br{display:none}}
+.tin{position:absolute;z-index:5;left:var(--tx);top:var(--ty);width:0;height:0}
+.tin img{position:absolute;max-width:none;height:auto}
+.tin .t{left:calc(var(--D)*-.6483);top:calc(var(--D)*-.525);width:calc(var(--D)*1.2973);transform-origin:50% 37.36%}
+.tin .sh{left:calc(var(--D)*-.8649);top:calc(var(--D)*-.66);width:calc(var(--D)*2.4865);opacity:.72;mix-blend-mode:multiply;transform-origin:34.78% 26.5%}
+.tin .wetp{left:calc(var(--D)*-.401);top:calc(var(--D)*-.3669);width:calc(var(--D)*.802);height:calc(var(--D)*.7338)}
+/* it is put down, like any full stop on this page: it comes from above, lands, and the paint in it moves */
+.go .cam:not(.in) .tin{opacity:0}
+.go .cam.in .tin .t{animation:land 1s .12s both}
+.go .cam.in .tin .sh{animation:lands 1s .12s both}
+/* and the words, thin until then, get their coat from it */
+.go .cam:not(.in) h1{font-weight:200}
+.go .cam.in h1{animation:coat .7s .74s cubic-bezier(.22,.8,.3,1) both}
+@keyframes coat{from{font-weight:200}to{font-weight:800}}
+@keyframes land{0%{transform:scale(1.7);opacity:0;animation-timing-function:cubic-bezier(.5,0,.85,.45)}18%{opacity:1}64%{transform:none;animation-timing-function:ease-out}76%{transform:scale(1.014);animation-timing-function:ease-in}88%{transform:scale(.997)}100%{transform:none;opacity:1}}
+@keyframes lands{0%{transform:translate(24%,19%) scale(1.3);opacity:0;animation-timing-function:cubic-bezier(.5,0,.85,.45)}18%{opacity:.12}64%{transform:none;opacity:.72;animation-timing-function:ease-out}76%{transform:translate(.7%,.55%) scale(1.008);opacity:.69}100%{transform:none;opacity:.72}}
+.pin>.base{align-items:center}
+.pin>.base .ask{grid-column:1/span 3}
+.pin>.base .sub{grid-column:4/span 4}
+@media(max-aspect-ratio:4/5){
+/* upright the tin stands between the words and the button, as large as that room allows */
+.pin{--hf:37.2vw;--hy:12.6svh;--t0_:calc(var(--hy) + var(--hf)*1.52 + .7rem);--t1_:calc(100svh - 4.9rem);--D:min(57vw,(var(--t1_) - var(--t0_))/1.24);--tx:66.5vw;--ty:calc((var(--t0_) + var(--t1_))*.5 - var(--D)*.166)}
+.cam h1 .hv>.h2{left:var(--gut);top:calc(var(--ty) - 1.45em);font-size:7.6vw;line-height:.98}
+.pin>.base .sub{display:none}
+.pin>.base .ask{grid-column:1/-1}
+}
+
+/* y and t would touch */
+.ky{letter-spacing:.006em}
+
+/* then it is cut in two straight through the paint, and the halves part */
+.go .dive{height:calc(100lvh*6.45)}
+.go .wall{height:calc(100lvh*3.45)}
+/* on a low screen the steel hangs a little lower, so the menu never lies on its letters */
+@media(min-aspect-ratio:4/5){.wall{--qy:max(calc((100svh - 800*var(--u))/2 - 24*var(--u)),calc(4.75rem - 55*var(--u)))}}
+.dive{background:#0d0c09}
+.hole{z-index:1;opacity:1}
+.hf{position:absolute;left:0;right:0;z-index:2}
+.go .hf,.go .hi{will-change:transform}
+.hf1{top:0;height:var(--cut);z-index:3}
+.hf2{top:var(--cut);bottom:0;overflow:clip}
+.hf1.on{overflow:clip}
+.hf.on{box-shadow:0 0 2.75rem .125rem #060b4a80}
+.hf1::after,.hf2::after{content:"";position:absolute;left:0;right:0;height:1px;z-index:3;opacity:0;pointer-events:none}
+.hf1::after{bottom:0;background:#0a0f3d59}
+.hf2::after{top:0;background:#ffffffb3}
+.hf.on::after{opacity:1}
+.hi{position:absolute;left:0;right:0;top:0;height:100lvh}
+.hf2 .hi{top:calc(var(--cut)*-1)}
+.pin>.base{z-index:4}
+.pin>.tbl{z-index:5}
+.pin>.base .ask{display:flex}
+.base a.b{height:4.25rem;padding:0 1.6rem;font-size:1.0625rem}
+
+/* the offer, on the paint. Its one line stands on the cut, so it is read through the gap from the first pixel */
+.hole .po{position:absolute;inset:0;z-index:0}
+.hole .po img{object-position:50% 50%}
+.cta{position:absolute;left:0;right:0;top:0;height:calc(var(--mid)*2);z-index:2;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);row-gap:clamp(1rem,3.2svh,2rem);will-change:transform}
+.cta>*{grid-column:1/-1}
+.cta .lb{align-self:end;opacity:.92}
+.ch{font-weight:800;font-size:var(--d1);line-height:.84;letter-spacing:-.046em;word-spacing:.04em;margin-left:-.045em;transform-origin:0 50%;justify-self:start}
+.cw{display:inline-block;white-space:nowrap}
+.cb{align-self:start;display:flex;flex-wrap:wrap;align-items:flex-start;gap:.75rem calc(var(--gap)*3)}
+.cta .ask{flex:0 1 36rem;min-width:0}
+.cta .cs{flex:0 1 21em;padding-top:1.95rem;font-size:var(--t1);line-height:1.28;letter-spacing:-.034em;text-wrap:balance}
+.cta .l,.cta .say{color:#fff}
+.cta .row{box-shadow:none}
+.cta .b{background:var(--ink)}
+.cta .b::before{background:#101a8c}
+.cta .row:focus-within{box-shadow:0 0 0 3px var(--blue),0 0 0 6px #fff}
+.cta :focus-visible{outline-color:#fff}
+.hole.flat{position:relative;inset:auto;opacity:1;visibility:visible;padding-block:var(--sec)}
+.hole.flat .cta{position:relative;height:auto;display:grid}
+
+/* what is being covered sinks a little and goes darker */
+.dmo{position:absolute;inset:0;z-index:9;background:#0d0c09;opacity:0;pointer-events:none;will-change:opacity}
+.go .pin,.go .wst,.go .spin{transform-origin:50% 36%}
+.go .wall::before{content:"";position:absolute;inset:100lvh 0 0;z-index:-1;background:#0d0c09}
+
+/* 3. the work. One line of type, then the sites go by sideways behind one phone */
+.work{padding-bottom:var(--r);background:var(--night)}
+.show{position:relative;z-index:2;border-radius:inherit}
+.go .show{height:calc(100lvh*(var(--len,8.24) + 1))}
+.spin{position:relative;border-radius:inherit}
+.go .spin{position:sticky;top:0;height:100lvh;overflow:clip}
+.spin.cv::after{display:none}
+.go .trk{position:absolute;inset:0 auto 0 0;display:flex;width:calc(var(--n)*100%);will-change:transform}
+.pn{position:relative}
+.go .pn{flex:0 0 calc(100%/var(--n));min-width:0;height:100%;overflow:clip}
+.wk{background:var(--g);color:var(--f)}
+/* the line: every letter stands in a cell of its own, and behind it waits the same letter in another typeface */
+.p0{display:flex;flex-direction:column;justify-content:center;min-height:100svh;padding:5.5rem var(--gut) 4.5rem;color:var(--paper)}
+.go .p0{height:100svh}
+.lv{display:block;font-family:T-own,Manrope;font-size:17vw;line-height:1.22;white-space:nowrap;margin-left:-.03em}
+.lw{display:inline-block;vertical-align:top}
+.lw+.lw{margin-left:.24em}
+.lc{position:relative;display:inline-block;vertical-align:top;height:1.22em;width:var(--a,auto);clip-path:inset(0 -.3em);transition:width .6s var(--e);transform:translate3d(calc(var(--o,0)*var(--k,0)*1.6vw),0,0)}
+.lc i{position:absolute;left:0;top:0;font-style:normal;font-weight:400;transition:transform .6s var(--e)}
+.lc i+i{transform:translate3d(0,104%,0)}
+.lc.on{width:var(--b)}
+.lc.on i{transform:translate3d(0,-104%,0)}
+.lc.on i+i{transform:none}
+.lv>.st{width:.22em;height:.22em;margin:.74em 0 0 .1em;vertical-align:top}
+.p0 .t1{max-width:23em;margin-top:clamp(1rem,3svh,2rem);text-wrap:balance;transform:translate3d(calc(var(--o,0)*18vw),0,0)}
+/* a site: its own place behind, its own typeface in front. The place lies there twice, and the one with its coat on is uncovered from the left */
+.wd{position:absolute;inset:0;overflow:clip}
+.wd picture{position:absolute;inset:0}
+.wd img{position:absolute;left:-7%;top:0;width:114%;height:100%;object-fit:cover;object-position:50% 50%;transform:translate3d(calc(var(--o,0)*-6.1%),0,0)}
+.go .w1{clip-path:inset(0 calc(100% - var(--k,1)*100%) 0 0)}
+.go .wd.up .w1{clip-path:none;transform:translate3d(0,calc((1 - var(--k,1))*16%),0)}
+/* two sites fill the screen with their own first scene. It plays once, and its last picture stays */
+.sc{position:absolute;left:-7%;top:0;width:114%;height:100%;object-fit:cover;opacity:0;transform:translate3d(calc(var(--o,0)*-6.1%),0,0)}
+.sc.on{opacity:1}
+.go .fl_ .w1{clip-path:none;opacity:0;transition:opacity .5s}
+.go .fl_.dun .w1{opacity:1}
+.rdg{line-height:.8;white-space:nowrap}
+.rdg b{display:inline-block;font-weight:400;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.rdg span{font-size:var(--t1);letter-spacing:-.034em;margin-left:.5em}
+html:not(.go) .rdg{display:none}
+/* the text stands where the headline stands on the site itself: top left, in the calm part of the picture */
+.pt{position:relative;z-index:1;height:100svh;align-content:start;padding-block:clamp(5.25rem,13.5svh,8.5rem) 4.5rem}
+.pt>*{grid-column:1/span 6}
+.pk{display:flex;align-items:center;gap:1.1em;margin-bottom:clamp(.75rem,2svh,1.25rem);white-space:nowrap}
+.pk b{font-weight:800}
+.pk i{font-style:normal;opacity:.7;margin-left:-.55em}
+.pk .tg{display:flex;align-items:center;gap:.55em}
+.pk .tg::before{content:"";width:.55em;height:.55em;border-radius:50%;background:currentColor}
+/* the box is larger than the letters, so no tail of a y is cut off where a browser softens the name */
+.nm{font-weight:400;font-size:10vw;line-height:.92;letter-spacing:-.045em;padding:.1em .1em .34em;margin:-.1em -.1em -.28em -.135em;white-space:nowrap}
+.nm>span{display:inline-block}
+.nm>span>span{display:block}
+.pn .t1{margin-top:clamp(1rem,3svh,1.75rem);max-width:17.5em;text-wrap:balance}
+.pn .opn{display:inline-flex;align-items:center;gap:.6em;min-height:3rem;margin-top:clamp(.5rem,2svh,1.25rem);font-weight:700;font-size:max(1.0625rem,min(1.4vw,1.5rem));letter-spacing:-.03em;justify-self:start}
+.pn .opn .ar{transition:transform .6s var(--e)}
+@media(hover:hover){.pn .opn:hover .ar{transform:translateX(.3em)}}
+.pn :focus-visible{outline-color:currentColor}
+.go .pk{transform:translate3d(calc(var(--o,0)*7vw),0,0)}
+.go .nm{transform:translate3d(calc(var(--o,0)*15vw),0,0)}
+.go .pn .pt .t1{transform:translate3d(calc(var(--o,0)*25vw),0,0)}
+.go .pn .opn{transform:translate3d(calc(var(--o,0)*34vw),0,0)}
+@media(min-aspect-ratio:4/5){.bars{display:none}}
+.bars{position:absolute;z-index:2;left:var(--gut);display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:.375rem}
+.bars i{position:relative;height:2px;overflow:clip;background:color-mix(in srgb,currentColor 30%,transparent)}
+.bars i::after{content:"";position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transform:scaleX(clamp(0,calc(var(--x,0) - var(--j) + 1),1))}
+html:not(.go) .bars{display:none}
+.ph{position:absolute;z-index:5;display:block;--pw:min(24.5vw,calc(83svh/2.067));width:var(--pw);aspect-ratio:1/2.067;left:calc(74% - var(--pw)/2);top:calc((100svh - var(--pw)*2.067)/2 + 1.75svh);will-change:transform;-webkit-tap-highlight-color:transparent;outline-offset:1rem}
+.ph .hs{position:absolute;width:168.1%;max-width:none;left:-21.24%;top:-13.76%;height:auto;pointer-events:none}
+.ph .scr{inset:1.75% 3.6%;background:#0d0c09;transform:translateZ(0);isolation:isolate}
+.fs{position:absolute;inset:0 auto 0 0;display:flex;width:calc(var(--m)*100%);will-change:transform}
+.fs .fr{position:relative;flex:0 0 calc(100%/var(--m));height:100%;overflow:clip;background:var(--g)}
+.fs .fr img,.fs .fr video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.fs .fr video{opacity:0;transition:opacity .45s}
+.fs .fr video.on{opacity:1}
+/* the top of the screen belongs to the phone: no page lies under the lens */
+.go .fs .fr img,.go .fs .fr video{top:4.9%;height:95.1%}
+/* the letters of this typeface stand wider */
+.w-ese .nm{letter-spacing:-.022em}
+/* wide: the words have the same measure everywhere, beside the phone. Some names stand at the foot of the picture, with one row of words under them */
+@media(min-aspect-ratio:4/5){
+.go .wk .pt{grid-template-columns:auto minmax(0,1fr);column-gap:2.75rem;padding-right:var(--tl)}
+.go .pl_ .pt{padding-left:var(--tl);padding-right:var(--gut)}
+.go .wk .pt>*{grid-column:1/-1}
+.go .ab .pt{align-content:end;padding-bottom:clamp(4rem,10.5svh,6.5rem)}
+.go .ab .nm{margin-bottom:-.34em}
+.go .ab .pt .t1{grid-column:1;grid-row:3;max-width:13.6em;margin-top:clamp(.75rem,2.4svh,1.5rem)}
+.go .ab .pt .opn{grid-column:2;grid-row:3;align-self:end;min-height:0;margin:0 0 .12em}
+.go .wk.fl_ .pt{grid-template-columns:auto auto minmax(0,1fr);padding-right:var(--gut);column-gap:3.25rem}
+.go .fl_ .pt .rdg{grid-column:1;align-self:end;font-size:min(7vw,12svh);margin-left:-.04em}
+.go .fl_ .pt .t1{grid-column:2;align-self:end;margin:0;max-width:15.5em}
+.go .fl_ .pt .opn{grid-column:3;align-self:end;min-height:0;margin:0 0 .12em}
+.go .w-ebbmark .pt{align-content:stretch;grid-template-rows:auto auto minmax(0,1fr);padding-bottom:clamp(2rem,5.4svh,3.5rem)}
+.go .w-ebbmark .pt>:nth-child(n+3){grid-row:3}
+.go .w-sixtymicron .pt{padding-bottom:clamp(2rem,5.4svh,3.5rem)}
+.go .w-sixtymicron .pt>:nth-child(n+3){grid-row:3;margin-top:clamp(.75rem,2.6svh,1.75rem)}
+.go .w-sixtymicron .pt .rdg{font-size:min(4.6vw,8svh)}
+}
+.pn .still{display:none}
+html:not(.go) .ph,html:not(.go) .wd{display:none}
+html:not(.go) .pt{height:auto;padding-block:var(--sec);grid-template-rows:repeat(4,min-content) 1fr}
+html:not(.go) .pn .still{display:block;grid-column:8/span 3;grid-row:1/span 5;align-self:center;width:100%;height:auto;border-radius:1.5rem;box-shadow:0 0 0 .375rem #17150f,0 1.5rem 3rem -1rem #0009}
+html:not(.go) .lc i:first-child{display:none}
+html:not(.go) .lc,html:not(.go) .lc i+i{position:static;width:auto;transform:none}
+html:not(.go) .lc{margin-right:-.03em}
+@media(hover:hover) and (pointer:fine){html:not(.calm) .ph{cursor:none}}
+
+@media(max-aspect-ratio:4/5){
+.base a.b{height:3.625rem;padding:0 1.35rem}
+.cta{row-gap:clamp(.75rem,2.4svh,1.25rem)}
+.cw>span{display:block}
+.cta .ask,.cta .cs{flex:1 1 100%}
+.cta .cs{padding-top:0;font-size:1.0625rem;line-height:1.32;letter-spacing:-.02em}
+.cta .l{position:static;width:auto;height:auto;clip-path:none;margin:0 0 .45rem 1.1rem;font-size:.875rem}
+.pt{align-content:start;padding-block:6.5rem 0}
+.pt>*{grid-column:1/-1}
+.pk{margin-bottom:.7rem}
+.nm>span>span{display:inline}
+.lw{display:block;height:.98em}
+.lw+.lw{margin-left:0}
+.lw:last-of-type,.lw:last-of-type+.st{display:inline-block}
+.pn .pt .t1{margin-top:.6rem;font-size:1.0625rem;line-height:1.3;max-width:none}
+.p0{padding-block:5rem 3rem}
+.p0 .t1{margin-top:3.2svh}
+.pn .opn{margin-top:.2rem}
+.ph{--pw:min(61vw,calc(47svh/1.38));left:calc(50% - var(--pw)/2);top:max(47svh,20.25rem)}
+.go .w-verminord .wd,.go .w-sixtymicron .wd{top:var(--yb)}
+.go .w-sixtymicron .wd :is(img,video){object-position:50% 62%}
+/* on a short phone the pier moves down until its rail is clear of the words. The sky above it has the colour of the sky */
+.go .w-ebbmark .wd{top:max(0px,calc(var(--yb) - 29%));-webkit-mask:linear-gradient(#0000,#000 12%);mask:linear-gradient(#0000,#000 12%)}
+.go .fl_ .pt .rdg{position:absolute;left:0;bottom:1.6rem;font-size:19vw}
+.go .w-sixtymicron .pt .rdg{left:auto;right:0;text-align:right;bottom:auto;top:calc(var(--yb) - 2.72rem);font-size:1.9rem}
+.bars{left:var(--gut);right:var(--gut);top:4.75rem;bottom:auto;width:auto}
+html:not(.go) .pn .still{grid-column:1/span 7;grid-row:auto;margin-top:1.5rem}
+}
+@media(max-width:47.99rem){.cta .row .ar{display:none}}
+/* the narrowest phones: the whole example address can be read in the field */
+@media(max-width:23.4rem){.fld{padding:0 .375rem 0 .95rem;font-size:1rem}.row .b{padding:0 .9rem;font-size:1rem}}
+@media(min-aspect-ratio:4/5) and (max-width:64rem){.cta .cs{padding-top:0}}
+
+/* 1 Jan 2027 */
+/* the link in an answer stands on a line of its own, so the full stop before it is never lost */
+.qa p a.a{display:table;margin-top:.7em}
+/* 4. three words. The first one has a field as large as a headline: what you type is the next line on the page */
+.wt.wf{grid-column:1/-1;display:block}
+.wf .ask{--ff:min(7.5vw,12.6svh);display:flex;flex-direction:column;margin:0 0 .9rem;max-width:none}
+.wf .row{position:relative;height:auto;padding:0 0 .5rem;border-radius:0;background:none;box-shadow:none;border-bottom:.1875rem solid var(--ink);align-items:center;gap:var(--gap);transition:border-color .3s}
+.wf .row:focus-within{box-shadow:none;border-color:var(--blue)}
+.wf .fld{height:calc(var(--ff)*1.34);padding:0;border-radius:0;font-size:calc(var(--ff)*var(--fq,1));font-weight:800;letter-spacing:-.072em;color:var(--ink);caret-color:var(--blue)}
+.wf .fld:placeholder-shown{font-weight:200;letter-spacing:-.055em}
+.wf .row .b{flex:none;height:4.25rem;padding:0 1.6rem}
+.wf .row::before{content:"";position:absolute;left:calc(var(--ff)*-.075);top:calc(var(--ff)*.17);width:max(.1875rem,calc(var(--ff)*.035));height:calc(var(--ff)*.88);background:var(--blue)}
+.go .wf .row::before{animation:bl 1.15s steps(1) infinite}
+.wf .row:focus-within::before,.wf .row:has(.fld:not(:placeholder-shown))::before{display:none}
+@keyframes bl{50%{opacity:0}}
+.wf .ask .l{order:2;color:inherit;opacity:.78;margin:.7rem 0 0;font-size:.9375rem}
+.wf .say{order:3;margin-left:0}
+@media(min-aspect-ratio:4/5){
+.wf .ask{position:relative}
+.wf .ask .l{position:absolute;right:0;top:100%;margin:0;transform:translateY(.95rem)}
+/* the stage: three words in one column. The one that counts is large, the two others wait */
+.go .hst{display:block;--pu:min(1.1svh,.68vw);--tz:clamp(1.125rem,min(2.05vw,3.5svh),2.25rem)}
+.go .stp{display:contents}
+.go .stp h3{position:absolute;left:var(--gut);top:0;margin:0;line-height:.72;transform-origin:0 0;will-change:transform}
+.go .stp .wt{position:absolute;left:var(--gut);top:0;margin:0;display:block;width:min(27em,44vw);font-size:var(--tz);line-height:1.2;will-change:transform,opacity}
+.go .stp .wf{width:auto;right:var(--gut)}
+.go .stp .wt .t1,.go .stp .wt .wn{font-size:inherit;letter-spacing:-.036em}
+.go .stp .wn{margin-bottom:.15em}
+/* without motion the three words stand one under the other, and the things lie beside the last two */
+html:not(.go) .hst{--pu:min(.62svh,.42vw)}
+html:not(.go) .ob{top:calc(100% - var(--sec) - 11.5rem)}
+.ob2{--w:calc(31*var(--pu));--ox:13;--oy:-1}
+.ob3{--w:calc(34*var(--pu));--ox:-7.5;--oy:19.5}
+
+}
+@media(max-aspect-ratio:4/5){
+.wf .ask{--ff:11.7vw;margin:0 0 .75rem}
+.wf .row{flex-wrap:wrap;padding:0;border:0;gap:0}
+.wf .fld{flex:1 1 100%;border-bottom:.1875rem solid var(--ink);transition:border-color .3s}
+.wf .row:focus-within .fld{border-color:var(--blue)}
+.wf .row .b{height:3.625rem;margin-top:1.1rem;padding:0 1.35rem}
+.wf .row .ar{display:inline}
+.wf .ask .l{font-size:.875rem}
+}
+/* one space for every letter of a large line, and the comma in the price belongs to its figure */
+.end .hv,.stp h3,.say2{letter-spacing:-.046em}
+.once{letter-spacing:-.052em}
+.end h2{font-size:calc(var(--z2)*var(--u)*var(--fe,1))}
+html[lang="nb"] .end h2{--fe:.92}
+.fig{letter-spacing:-.07em}
+html[lang="nb"] .fig{font-size:calc(var(--fs)*.955)}
+.fig .cm{margin-inline:-.128em -.126em}
+.qa summary{letter-spacing:-.056em}
+@media(max-aspect-ratio:4/5){html[lang="nb"] .once{line-height:.99}}
+/* the two links at the foot stand on the lines of the address beside them */
+@media(min-width:64.01rem){.ft .lnk{margin-bottom:-.625rem}.ft .lnk li{min-height:3.5rem}}
+/* a question under the mouse answers with its button. Only an open one is painted */
+.qa details:not([open]):hover{color:inherit}
+.qa details:not([open]):hover::after{clip-path:inset(100% 0 0)}
+.qa details:not([open]):hover .pl{background:var(--blue)}
+.qa details:not([open]):hover .pl::before,.qa details:not([open]):hover .pl::after{background:#fff}
+/* wide: the questions are one screen, and the price stands clear of the menu */
+@media(min-aspect-ratio:4/5){
+html[lang="nb"] .pr{--fo:.1025}
+.pr{--fs:min(calc((100vw - 2*var(--gut))*var(--fw)*.9),43svh);padding-top:clamp(4.75rem,10.5svh,7.5rem)}
+.know{min-height:calc(100svh + var(--r));padding-block:clamp(5rem,11svh,7.5rem) calc(var(--r) + 3svh)}
+.qa summary{font-size:min(5.2vw,7.6svh);padding-block:2svh 2.3svh}
+.qa p{padding-bottom:2.8svh}
+.know .kh{padding-bottom:3.6svh}
+}
+/* the line over the questions takes the width of the page. The dot of its question mark is the full stop of the page */
+.know .kh{grid-column:1/-1;font-weight:800;font-size:min(calc((100vw - 2*var(--gut))/var(--kw)),28svh);line-height:.9;letter-spacing:-.046em;white-space:nowrap;margin-left:-.045em;padding-bottom:clamp(1.75rem,4vw,4rem)}
+.qm{position:relative;display:inline-block}
+.qm>b{font-weight:inherit;display:inline-block;clip-path:inset(-.2em -.2em .305em -.2em)}
+.qm::after{content:"";position:absolute;left:.168em;bottom:.063em;width:.2em;height:.2em;border-radius:50%;background:var(--blue);transform:translateY(calc((1 - var(--dt,1))*-.9em)) scale(var(--dt,1))}
+@media(max-aspect-ratio:4/5){
+.know{padding-top:6.25rem}
+.go .wall{height:calc(100lvh*3.3)}
+.know .kh{font-size:min(calc((100vw - 2*var(--gut))/var(--kp)),15svh);line-height:.88;padding-bottom:1.9rem}
+.know .kl{display:block}
+}
+/* on a phone the threads of the canvas are as large as the strokes of small type: there it is only hinted at */
+@media(max-aspect-ratio:4/5){.cv{--wo:.3}.cam{--wo:.34}.night.cv,.night .cv{--wo:.2}}
