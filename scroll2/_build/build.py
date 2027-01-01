@@ -7,19 +7,22 @@ HERE=os.path.dirname(os.path.abspath(__file__)); SITE=os.environ.get('SITE',os.p
 JS=open(HERE+'/src/scroll2.js',encoding='utf-8').read(); CSS=open(HERE+'/src/scroll2.css',encoding='utf-8').read()
 MIN='--min' in sys.argv
 L=dict(
- en=dict(h=('Fresh','paint','for tired','websites'),alt='An open tin of blue paint, seen from straight above',s1a='The link to your website:',s1b='That is all I need.',words=[('>Compost from Norway. My own company.<','>Vermicompost from Norway. My own company.<')],src='index.html',out=f'{SLUG}/index.html',home='/',here=f'/{SLUG}/',other=f'/{SLUG}/no/',scr='Screens from the {} website',line='No two alike',ask='Any questions',faces='dripwell ebbmark nightbake skerrow pellaby brackling verminord pinkyard sixtymicron ese',intro='Every firm gets its own look. Two of these six are real. Four are invented, to show what is possible.',
+ en=dict(h=('Fresh','paint','for tired','websites'),alt='An open tin of blue paint, seen from above',s1a='The link to your website:',s1b='That is all I need.',words=[('>Compost from Norway. My own company.<','>Vermicompost from Norway. My own company.<')],src='index.html',out=f'{SLUG}/index.html',home='/',here=f'/{SLUG}/',other=f'/{SLUG}/no/',scr='Screens from the {} website',line='No two alike',ask=('Any','questions'),kw=(6.76,4.92),faces='dripwell ebbmark nightbake skerrow pellaby brackling verminord pinkyard sixtymicron ese',intro='Every firm gets its own look. Two of these six are real. Four are invented, to show what is possible.',
    start='Start here',c1='First coat',c2='free',cs='A new design comes back in two to three days. Then from £1,900, paid once.',of='of'),
- no=dict(h=('Nytt','strøk','for slitne','nettsider'),alt='Et åpent spann med blå maling, sett rett ovenfra',s1a='Lenken til nettsiden din:',s1b='Det er alt jeg trenger.',words=[('>Kompost fra Jæren. Mitt eget selskap.<','>Vermikompost fra Jæren. Mitt eget selskap.<'),('<h3><span>Se<i class="st"></i></span></h3>','<h3><span>Se selv<i class="st"></i></span></h3>'),('<p class="t1">Et nytt design. Åpne det på din egen telefon. Det koster ingenting.</p>','<p class="t1">Et nytt design. Åpne det på din egen telefon.</p>'),('<p>Martin Folkestad, på Klepp. Ett års','<p>Martin Folkestad. Ett års')],src='no/index.html',out=f'{SLUG}/no/index.html',home='/no/',here=f'/{SLUG}/no/',other=f'/{SLUG}/',scr='Skjermbilder fra nettsiden til {}',line='Ingen er like',ask='Noe du lurer på',faces='dripwell pellaby ebbmark nightbake skerrow brackling sixtymicron verminord pinkyard ese nightbake',intro='Hver bedrift får sitt eget uttrykk. To av de seks er ekte. Fire er funnet på, for å vise hva som går an.',
+ no=dict(h=('Nytt','strøk','for slitne','nettsider'),alt='Et åpent spann med blå maling, sett ovenfra',s1a='Lenken til nettsiden din:',s1b='Det er alt jeg trenger.',words=[('>Kompost fra Jæren. Mitt eget selskap.<','>Vermikompost fra Jæren. Mitt eget selskap.<'),('<h3><span>Se<i class="st"></i></span></h3>','<h3><span>Se selv<i class="st"></i></span></h3>'),('<p class="t1">Et nytt design. Åpne det på din egen telefon. Det koster ingenting.</p>','<p class="t1">Et nytt design. Åpne det på din egen telefon.</p>'),('<p>Martin Folkestad, på Klepp. Ett års','<p>Martin Folkestad. Ett års')],src='no/index.html',out=f'{SLUG}/no/index.html',home='/no/',here=f'/{SLUG}/no/',other=f'/{SLUG}/',scr='Skjermbilder fra nettsiden til {}',line='Ingen er like',ask=('Noe du','lurer på'),kw=(6.98,3.79),faces='dripwell pellaby ebbmark nightbake skerrow brackling sixtymicron verminord pinkyard ese nightbake',intro='Hver bedrift får sitt eget uttrykk. To av de seks er ekte. Fire er funnet på, for å vise hva som går an.',
    start='Start her',c1='Første strøk',c2='gratis',cs='Du får et nytt design etter to til tre dager. Så fra 24 000 kr, én gang.',of='av'))
 FACES=''.join(f'@font-face{{font-family:T-{n};src:url({PIC}/t-{n}.woff2) format("woff2");font-display:swap}}' for n in 'own ese verminord ebbmark nightbake pinkyard sixtymicron dripwell skerrow pellaby brackling'.split())
+# the tin is put down as soon as its picture is here, and the words get their coat from it
+LAND='onload="this.closest(&#39;.cam&#39;).classList.add(&#39;in&#39;)"'
 # the work, in the order it goes by. Name, link and words of ESE and Verminord come from the live page. The other four are invented: their sites lie in /scroll2/<k>/
+# g ground, f ink, sb the top of the phone's screen, m how much of the measure the name takes, at: where the name stands (b = at the bottom), ph: l = the phone stands on the left, k1 how far the coat has come when the page comes to rest
 WORKS=[
- dict(k='ese',film='ese-{l}',g='#dfe4e1',f='#0f1c17',pic=1),
- dict(k='pinkyard',name='Pinkyard',film='pinkyard',m=.8,g='#dcbfb7',f='#12232f',pic=1,en='A paint yard. Tap the rust, and it comes back in colour.',no='Et lakkeri. Trykk på rusten, og den kommer tilbake i farge.'),
- dict(k='verminord',film='verminord-{l}',g='#1b2b4a',f='#f7f4ef',pic=1),
- dict(k='ebbmark',name='Ebbmark',film='ebbmark',g='#b9c4c8',f='#10242c',pic=1,en='Bridges and piers. Scroll, and the tide goes out.',no='Bruer og kaier. Scroll, og det blir fjære.'),
- dict(k='nightbake',name='Nightbake',film='nightbake',g='#14110e',f='#f4ead9',pic=1,en='A night shift with an oven. One scroll is one night.',no='Et nattskift med ovn. Én scroll er én natt.'),
- dict(k='sixtymicron',name='Sixty Micron',film='sixtymicron',g='#dfe2e4',f='#15181b',pic=1,en='Facades. Scroll from a whole building down to the paint on it.',no='Fasader. Scroll fra et helt bygg og ned til lakken på det.')]
+ dict(k='ese',film='ese-{l}',m=.71,g='#dfe4e1',f='#0f1c17',sb='#c3c6c1',at='b',k1=.5),
+ dict(k='verminord',film='verminord-{l}',g='#1b2b4a',f='#f7f4ef',sb='#ffffff'),
+ dict(k='ebbmark',name='Ebbmark',film='ebbmark',g='#b9c4c8',f='#10242c',sb='#ccd7da',at='b',ph='l',en='Bridges and piers. Scroll, and the tide goes out.',no='Bruer og kaier. Scroll, og det blir fjære.'),
+ dict(k='nightbake',name='Nightbake',film='nightbake',g='#0c0e11',f='#f4ead9',sb='#0c0e12',ph='l',en='A night shift with an oven. One scroll is one night.',no='Et nattskift med ovn. Én scroll er én natt.'),
+ dict(k='pinkyard',name='Pinkyard',film='pinkyard',m=.78,g='#dcbfb7',f='#12232f',sb='#debcb1',en='A paint yard. Tap the rust, and it comes back in colour.',no='Et lakkeri. Trykk på rusten, og den kommer tilbake i farge.'),
+ dict(k='sixtymicron',name='Sixty Micron',film='sixtymicron',m=.68,g='#dfe2e4',f='#15181b',sb='#e6e8ea',at='b',en='Facades. Scroll from a whole building down to the paint on it.',no='Fasader. Scroll fra et helt bygg og ned til lakken på det.')]
 def one(pat,s,flags=re.S):
     m=re.search(pat,s,flags); assert m,pat[:70]; return m
 def sub1(pat,rep,s,flags=re.S):
@@ -43,18 +46,18 @@ def build(lang):
     h=re.sub(r'<script type="application/ld\+json">.*?</script>\n?','',h,flags=re.S)
     # ---- style: the live page's own, then what is new
     i=h.index('</style>'); h=h[:i]+cssmin(CSS)+h[i:]; h=h.replace('</style>','</style><style id="tf" media="print">'+FACES+'</style><noscript><style>'+FACES+'</style></noscript>',1)
-    h=sub1(r'(<noscript><style>)',lambda m:m.group(1)+'.hf,.bars,.ph,.still[data-src]{display:none!important}',h)
+    h=sub1(r'(<noscript><style>)',lambda m:m.group(1)+'.hf,.bars,.ph,.still[data-src],img:not([src]){display:none!important}.lv{font-size:14vw}.pt>noscript{display:contents}@media(max-aspect-ratio:4/5){.lv{font-size:27vw}}',h)
     # ---- header: this version keeps you in this version
     hd=one(r'<header class="top" id="hd">.*?</header>',h).group(0); n=hd
     n=n.replace(f'class="wm" href="{d["home"]}"',f'class="wm" href="{d["here"]}"'); n=re.sub(r'(<a class="lang" href=")[^"]+"',lambda m:m.group(1)+d['other']+'"',n)
     n=re.sub(r'<span class="cx">.*?</span><button class="b cx".*?</button>','',n,flags=re.S); assert n!=hd; h=h.replace(hd,n)
     # ---- first screen: two words, and a real tin of paint for a full stop. The words are type, the tin is a picture of its own, the cloth lies under both
     cam=one(r'<div class="cam" data-zoom><div class="orig">.*?</h1></div></div>',h).group(0); whole=one(r'<h1><span class="vh">(.*?)</span>',cam).group(1); a,b_,c,e=d['h']; TS='min(80vw,45vw + 9rem)'
-    src=lambda k,m='':f'<source{m} type="image/{k}" sizes="(max-aspect-ratio:4/5) 78vw, min(37.7vw, 60.4vh)" srcset="'+', '.join(f'{PIC}/tin-{w}.{k} {w}w' for w in (640,960,1400,1920))+'">'
+    src=lambda k,m='':f'<source{m} type="image/{k}" sizes="(max-aspect-ratio:4/5) 73vw, min(36.5vw, 58.4vh)" srcset="'+', '.join(f'{PIC}/tin-{w}.{k} {w}w' for w in (640,960,1400,1920))+'">'
     h=h.replace(cam,'<div class="cam cv"><picture class="cl0"><source media="(max-aspect-ratio:4/5)" type="image/avif" srcset="/assets/ny3/cloth-p-800.avif"><source type="image/avif" srcset="/assets/ny3/cloth-d-1600.avif"><source media="(max-aspect-ratio:4/5)" type="image/webp" srcset="/assets/ny3/cloth-p-800.webp"><img src="/assets/ny3/cloth-d-1600.webp" alt="" decoding="async"></picture>'
       f'<h1><span class="vh">{whole}</span><span class="hv" aria-hidden="true"><span class="h0">{a}</span><span class="h1">{b_}</span><span class="h2">{c}<br>{e}</span></span></h1>'
-      f'<div class="tin"><img class="sh" src="{PIC}/tin-shade.webp" width="700" height="674" alt="" decoding="async"><picture>{src("avif")}{src("webp")}<img class="t" src="{PIC}/tin-960.webp" width="1920" height="1920" alt="{d["alt"]}" decoding="async" fetchpriority="high"></picture><canvas class="wetp" aria-hidden="true"></canvas></div></div>',1)
-    pre=re.findall(r'<link rel="preload" as="image"[^>]*>',h); assert len(pre)==2,len(pre); h=h.replace(pre[1],'').replace(pre[0],f'<link rel="preload" as="image" type="image/avif" imagesrcset="'+', '.join(f'{PIC}/tin-{w}.avif {w}w' for w in (640,960,1400,1920))+'" imagesizes="(max-aspect-ratio:4/5) 78vw, min(37.7vw, 60.4vh)" fetchpriority="high">')
+      f'<div class="tin"><img class="sh" src="{PIC}/tin-shade.webp" width="782" height="782" alt="" decoding="async"><picture>{src("avif")}{src("webp")}<img class="t" src="{PIC}/tin-960.webp" width="1920" height="2080" alt="{d["alt"]}" decoding="async" fetchpriority="high" {LAND}></picture><canvas class="wetp" aria-hidden="true"></canvas></div></div>',1)
+    pre=re.findall(r'<link rel="preload" as="image"[^>]*>',h); assert len(pre)==2,len(pre); h=h.replace(pre[1],'').replace(pre[0],f'<link rel="preload" as="image" type="image/avif" imagesrcset="'+', '.join(f'{PIC}/tin-{w}.avif {w}w' for w in (640,960,1400,1920))+'" imagesizes="(max-aspect-ratio:4/5) 73vw, min(36.5vw, 58.4vh)" fetchpriority="high">')
     base=one(r'<div class="base g"><form class="ask" id="f1" novalidate>(.*?)</form>(<p class="sub">.*?</p>)</div>',h)
     form=base.group(1); btn=one(r'<button class="b" type="submit">(.*?)</button>',form).group(1)
     sho=one(r'<span class="sho"[^>]*>(.*?)</span>',base.group(2)).group(1)
@@ -83,11 +86,14 @@ def build(lang):
         fl=w['film'].format(l=lang); dr='/assets/scroll/' if fl.startswith(('ese','verminord')) else PIC+'/'; film=f'{dr}f-{fl}'; ext='target="_blank" rel="noopener" ' if c['href'].startswith('http') else ''
         bars='<div class="bars" aria-hidden="true">'+''.join(f'<i style="--j:{j}"></i>' for j in range(n))+'</div>'
         nm='<span>'+' '.join(f'<span>{x}</span>' for x in c['name'].split())+'</span>'
-        wd='' if not w.get('pic') else ('<picture class="wd" aria-hidden="true">'+''.join(f'<source media="{m}" type="image/{e}" sizes="{z}" data-srcset="'+', '.join(f'{PIC}/w-{w["k"]}-{v}-{q}.{e} {q}w' for q in qs)+'">' for m,v,z,qs in (('(max-aspect-ratio:4/5)','p','114vw',(780,1240)),('(min-aspect-ratio:4/5)','d','114vw',(1600,2880))) for e in ('avif','webp'))+f'<img alt="" decoding="async" data-src="{PIC}/w-{w["k"]}-d-1600.webp"></picture>')
-        P.append(f'<article class="pn wk w-{w["k"]}" style="--g:{w["g"]};--f:{w["f"]}">{wd}<div class="pt g"><p class="pk lb"><span><b>{k+1:02d}</b></span><i>/ {n:02d}</i><span class="tg">{c["tag"]}</span></p><h3 class="nm"{" data-m="+chr(34)+str(w["m"])+chr(34) if "m" in w else ""} style="font-family:T-{w["k"]},Manrope">{nm}</h3><p class="t1">{c["txt"]}</p>'
+        # the place, in two states. The one underneath is only seen while the coat goes on, so the smaller file does
+        src=lambda a,v,qs,m:''.join(f'<source media="{m}" type="image/{e}" sizes="114vw" data-srcset="'+', '.join(f'{PIC}/w-{w["k"]}-{a}{v}-{q}.{e} {q}w' for q in qs)+'">' for e in ('avif','webp'))
+        pic=lambda a,c_,p_,d_:f'<picture class="{c_}">{src(a,"p",p_,"(max-aspect-ratio:4/5)")}{src(a,"d",d_,"(min-aspect-ratio:4/5)")}<img alt="" decoding="async" data-src="{PIC}/w-{w["k"]}-{a}d-1600.webp"></picture>'
+        two=os.path.exists(f'{SITE}{PIC}/w-{w["k"]}-bd-1600.avif'); wd=f'<div class="wd{"" if two else " up"}" aria-hidden="true">{pic("b","w0",(780,),(1600,)) if two else ""}{pic("","w1",(780,1240),(1600,2880))}</div>'
+        P.append(f'<article class="pn wk w-{w["k"]}{" ab" if w.get("at")=="b" else ""}{" pl_" if w.get("ph")=="l" else ""}" data-k="{w.get("k1",1)}" style="--g:{w["g"]};--f:{w["f"]}">{wd}<div class="pt g"><p class="pk lb"><span><b>{k+1:02d}</b></span><i>/ {n:02d}</i><span class="tg">{c["tag"]}</span></p><h3 class="nm"{" data-m="+chr(34)+str(w["m"])+chr(34) if "m" in w else ""} style="font-family:T-{w["k"]},Manrope">{nm}</h3><p class="t1">{c["txt"]}</p>'
                  f'<a class="opn" {ext}href="{c["href"]}"><span class="a bare">{opn}<span class="vh">: {c["name"]}</span></span><span class="ar" aria-hidden="true">→</span></a>'
                  f'<img class="still" data-src="{film}.x" width="786" height="1690" alt="{c["alt"]}" decoding="async"><noscript><img class="still" src="{film}.webp" width="786" height="1690" alt="{c["alt"]}"></noscript></div>{bars}</article>')
-        F.append(f'<div class="fr" style="--g:{w["g"]}"><img data-src="{film}.x" width="786" height="1690" alt="" decoding="sync"><video muted playsinline preload="none" tabindex="-1" data-v="{film}"></video></div>')
+        F.append(f'<div class="fr" style="--g:{w["sb"]}"><img data-src="{film}.x" width="786" height="1690" alt="" decoding="sync"><video muted playsinline preload="none" tabindex="-1" data-v="{film}"></video></div>')
     tl,fo=d['line'],iter(d['faces'].split()); let=''; q=0
     for word in tl.split():
         let+='<span class="lw">'
@@ -99,9 +105,10 @@ def build(lang):
     hd_=one(r'<section class="sheet night work cv" id="work"><div class="hd g">.*?</div>\s*(?=<div class="stack">)',h).group(0)
     h=h.replace(hd_+st.group(0),'<section class="sheet night work" id="work">'+show+'</section>\n<section class="sheet how"',1); assert 'class="stack"' not in h
     # ---- the questions get a line of their own, like every other section
-    kh=one(r'(<section class="know g cv" id="know">)<h2 class="vh">(.*?)</h2>',h); h=h.replace(kh.group(0),f'{kh.group(1)}<h2 class="kh" data-coat><span class="vh">{d["ask"]}?</span><span aria-hidden="true">{d["ask"]}<span class="qm"><b>?</b></span></span></h2>',1)
+    a1,a2=d['ask']; kh=one(r'(<section class="know g cv" id="know">)<h2 class="vh">(.*?)</h2>',h)
+    h=h.replace(kh.group(0),f'{kh.group(1)}<h2 class="kh" data-coat style="--kw:{d["kw"][0]};--kp:{d["kw"][1]}"><span class="vh">{a1} {a2}?</span><span aria-hidden="true">{a1} <span class="kl">{a2}<span class="qm"><b>?</b></span></span></span></h2>',1)
     # ---- footer: the language link stays in this version
-    ft=one(r'<footer class="ft g cv">.*?</footer>',h).group(0); n=re.sub(r'(<li><a href=")(/no/|/)(" hreflang="(?:nb|en)" lang="(?:nb|en)">)',lambda m:m.group(1)+d['other']+m.group(3),ft); assert n!=ft,'footer language link'; h=h.replace(ft,n)
+    ft=one(r'<footer class="ft g cv">.*?</footer>',h).group(0); n=re.sub(r'(<li><a href=")(/no/|/)(" hreflang="(?:nb|en)" lang="(?:nb|en)">)',lambda m:m.group(1)+d['other']+m.group(3),ft); assert n!=ft and n.count('© 2026 ')==1,'footer'; n=n.replace('© 2026 ','© '); h=h.replace(ft,n)
     # ---- script
     i=h.rindex('<script>'); j=h.rindex('</script>'); h=h[:i]+'<script>'+js+h[j:]
     o=f"{SITE}/{d['out']}"; os.makedirs(os.path.dirname(o),exist_ok=True); open(o,'w',encoding='utf-8').write(h); print(f"{o}  {len(h)//1024} KB")

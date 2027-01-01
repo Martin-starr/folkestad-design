@@ -395,13 +395,20 @@
       h1.append(i1);
       i1.append(cam);
       $(".wetp", c2)?.remove();
+      const t1 = $(".tin .t", cam);
+      $(".tin .t", c2).removeAttribute("onload");
+      cam.classList.contains("in") ||
+        ["load", "error"].forEach((k) =>
+          t1.addEventListener(k, () => [cam, c2].forEach((e) => e.classList.add("in"))),
+        );
+      setTimeout(() => [cam, c2].forEach((e) => e.classList.add("in")), 3200);
       c2.setAttribute("aria-hidden", "true");
       $$("img", c2).forEach((i) => (i.alt = ""));
       h2.append(i2);
       i2.append(c2);
       /* the copy comes in step with the first: whatever is still settling on one half is at the same place on the other */
       requestAnimationFrame(() =>
-        [".tin .t", ".tin .sh"].forEach((q) => {
+        [".tin .t", ".tin .sh", "h1"].forEach((q) => {
           const x = $(q, cam).getAnimations?.() || [],
             y = $(q, c2).getAnimations?.() || [];
           x.forEach((n, i) => y[i] && (y[i].currentTime = n.currentTime));
@@ -484,7 +491,7 @@
       let f1, f2;
       if (T) {
         const top = Math.max(20, vh * 0.035);
-        s2[0].style.cssText = "font-weight:800;letter-spacing:-.078em";
+        s2[0].style.cssText = "font-weight:800;letter-spacing:-.062em";
         f2 = Math.min(fit(s2[0], G * 0.985), vh * 0.15);
         f1 = Math.min(fit(s1[0], G * 0.62), f2 * 0.62);
         all(
@@ -506,7 +513,7 @@
           Math.max(0, (vh - y - 14 - vh * 0.035 - (b.h + 46) * c) * 0.4);
       } else if (W / vh < 1.42) {
         const bot = vh - Math.max(26, vh * 0.045);
-        s2[0].style.cssText = "font-weight:800;letter-spacing:-.078em";
+        s2[0].style.cssText = "font-weight:800;letter-spacing:-.062em";
         f2 = Math.min(fit(s2[0], G * 1.0), vh * 0.27);
         f1 = f2 * 0.36;
         all(
@@ -530,7 +537,7 @@
           wr = 7 * q + 6 * gap,
           bot = vh - Math.max(30, vh * 0.055);
         f1 = fit(s1[0], wl * 0.97);
-        s2[0].style.cssText = "font-weight:800;letter-spacing:-.078em";
+        s2[0].style.cssText = "font-weight:800;letter-spacing:-.062em";
         f2 = Math.min(fit(s2[0], wr * 0.985), vh * 0.2);
         f1 = Math.min(f1, f2 * 0.56);
         all(
@@ -575,7 +582,7 @@
       const s = c01(sv),
         g = calm ? 800 : Math.round(lerp(800, 200, map(s, 0.12, 1)) / 4) * 4;
       s2.forEach((e) =>
-        css(e, { fontWeight: g, letterSpacing: lerp(-0.05, -0.078, (g - 200) / 600).toFixed(4) + "em" }),
+        css(e, { fontWeight: g, letterSpacing: lerp(-0.046, -0.062, (g - 200) / 600).toFixed(4) + "em" }),
       );
       if (T) {
         const y = Y0 + b.h * c * (1 - sv);
@@ -660,7 +667,7 @@
       used();
     });
     /* K screens of scroll. 0 to 1: the plates part. Then the offer stands still, the table comes up over it, and the roller does its work */
-    const K = 4.05,
+    const K = 4.45,
       PAR = 0.1,
       fn = (p) => {
         const S_ = p * K,
@@ -713,7 +720,7 @@
           const w = Math.round(lerp(200, 800, ease(map(sp, 0.12, 0.96))) / 4) * 4;
           css(ch, {
             fontWeight: w,
-            letterSpacing: lerp(-0.05, -0.082, (w - 200) / 600).toFixed(4) + "em",
+            letterSpacing: lerp(-0.046, -0.062, (w - 200) / 600).toFixed(4) + "em",
             filter: up > 0.02 ? `blur(${(up * 9).toFixed(1)}px)` : "none",
           });
         }
@@ -741,14 +748,14 @@
         css(ex, { opacity: map(S_, 2.25, 2.45).toFixed(2) });
         if (T) {
           side = (1 - out(map(S_, 1.97, 2.45))) * W * 1.25;
-          au = lerp(1.055, 0.1, ease(map(S_, 2.41, 3.6)));
+          au = lerp(1.055, 0.1, ease(map(S_, 2.41, 3.95)));
         } else
           au = lerp(
             (W + 590 * c - X0) / (b.w * c),
             0.1,
-            ease(map(S_, 1.95, 3.6)),
+            ease(map(S_, 1.95, 4.0)),
           );
-        ok = !T && S_ > 3.15;
+        ok = !T && S_ > 3.45;
         rl.classList.toggle("ask", ok && !rl.used);
         cmp.style.cursor = ok && fine ? "none" : "";
         if (o.still) {
@@ -856,6 +863,8 @@
     ).observe(el);
     return { size, fn };
   };
+  /* screens of scroll from one of the three words to the next */
+  const STEP = 0.98;
   /* 3. the work. First one line of type: every letter of it changes into the typeface of another site as the sheet comes up. Then the sites go by sideways, each in its own place and its own typeface, behind one phone that shows the site it stands on. The line and every site are stops */
   const reel = (el) => {
     const pin = $(".spin", el),
@@ -872,6 +881,10 @@
       F = $$(".fr", fs).map((e) => ({ e, v: $("video", e) })),
       bars = P.map((e) => $(".bars", e)),
       N = P.map((e) => $(".nm", e)),
+      /* every place lies there in two states. The upper one, with its coat on, is uncovered from the left */
+      W1 = P.map((e) => $(".w1", e)),
+      K1 = P.map((e) => +e.dataset.k),
+      LE = P.map((e) => e.classList.contains("pl_")),
       nx = $(".how"),
       /* screens of scroll: the line rests for P0, a site rests for PD, and it takes TD to get to the next. After the last one the stage stays for TAIL, while the next section comes up over it */
       P0 = 0.42,
@@ -888,6 +901,7 @@
       cur = -1,
       gut = 0,
       xx = 0,
+      mv = 0,
       on = 0;
     el.style.setProperty("--len", LL.toFixed(3));
     /* the handset and the first picture of every film are unpacked as soon as they are here, so the phone never stands without its body or with an empty screen */
@@ -945,6 +959,9 @@
       /* all the names get the same measure, so the edges stand still while everything else changes. Upright the phone stands right below the longest text */
       const r1 = scr.getBoundingClientRect().left - pin.getBoundingClientRect().left,
         M = T ? W - 2 * gut : r1 - gut - W * 0.035;
+      /* wide: where the phone stands on the left, the words stand on the right, with the same measure */
+      mv = T ? 0 : W - 2 * r1 - scr.offsetWidth;
+      css(pin, { "--tl": T ? "" : px(W - gut - M) });
       N.forEach((e) => {
         e.style.fontSize = "100px";
         const q = e.firstElementChild;
@@ -962,11 +979,12 @@
       const at_ = (s) => top + (s / LL) * this.len;
       st = [at_(P0 * 0.3), ...P.map((_, i) => at_(P0 + i * (TD + PD) + TD + PD / 2))];
       pin._s = trk._s = fs._s = ph._s = p0._s = lv._s = null;
-      P.forEach((e) => (e._s = null));
+      P.forEach((e, i) => (e._s = W1[i]._s = null));
       if (calm) return;
       const h = nx.getBoundingClientRect().top + scrollY;
+      /* wide: the three words that follow are stops too */
       RAIL.set(
-        [...st.map((y, i) => [y, i ? st[2] - st[1] : H]), [h, h - st[n]]],
+        [...st.map((y, i) => [y, i ? st[2] - st[1] : H]), [h, h - st[n]], ...(T ? [] : [1, 2].map((i) => [h + i * H * STEP, H * STEP]))],
         0,
         0,
       );
@@ -1024,14 +1042,16 @@
         w = Math.max(0, x - 1),
         i = Math.min(n - 2, Math.floor(w)),
         f = w - i,
+        /* from one side to the other, where the next site wants it there */
+        m = lerp(LE[i] ? mv : 0, LE[i + 1] ? mv : 0, f),
         /* the join between two sites follows the edge between their panels for as long as that edge is behind the glass */
-        J = Math.max(x0, Math.min(x0 + sw, (1 - f) * W));
+        J = Math.max(x0 + m, Math.min(x0 + m + sw, (1 - f) * W));
       css(trk, { transform: `translate3d(${px(-x * W)},0,0)` });
-      /* the phone comes in with the first site, and from there on it stands still */
-      css(ph, { transform: x < 1 ? `translate3d(${px((1 - x) * W)},0,0)` : "none" });
+      /* the phone comes in with the first site */
+      css(ph, { transform: x < 1 || m ? `translate3d(${px(Math.max(0, 1 - x) * W + m)},0,0)` : "none" });
       vis(ph, x > 0);
       css(fs, {
-        transform: `translate3d(${px(J - x0 - (i + 1) * sw)},0,0)`,
+        transform: `translate3d(${px(J - x0 - m - (i + 1) * sw)},0,0)`,
       });
       css(pin, { "--x": w.toFixed(4) });
       /* the line goes soft as it leaves, and no two of its letters leave at the same pace */
@@ -1047,6 +1067,11 @@
           "--bl": (Math.abs(o) < 0.03 ? 0 : Math.abs(o) * (fine ? 9 : 5)).toFixed(1),
           opacity: o > -1 && o < 1 ? "" : "0",
         });
+        /* the coat goes on while the place lands, and where it stops half-way it goes on as the place leaves */
+        const s0 = P0 + j * (TD + PD) + TD,
+          s = p * LL,
+          k = lerp(0, K1[j], ease(map(s, s0 - TD * 0.46, s0 + PD * 0.46))) + (1 - K1[j]) * ease(map(s, s0 + PD * 0.6, s0 + PD + TD * 0.5));
+        css(W1[j], { "--k": k.toFixed(4) });
         /* the bars lie in every panel and are held still on the screen, so each panel draws them in its own colour */
         css(bars[j], { transform: `translate3d(${px(-o * W)},0,0)` });
       });
@@ -1110,7 +1135,7 @@
       );
     return { size, fn, near, top: () => top, x: () => xx };
   };
-  /* 4. three words, and a thing on the table for each. The drop of paint walks from one word to the next. Wide: the scene is held and the things land on a pile. Upright: they come one after the other */
+  /* 4. three words. Wide: one stage. The word you have come to stands as large as the stage allows, in its full coat, and the two others wait, thin. Upright: every word fills the page, one after the other. The drop of paint is the full stop of the word that counts */
   const how = (el) => {
     const st = $(".hst", el),
       rows = $$(".stp", st),
@@ -1120,6 +1145,9 @@
       ob = rows.map((r) => $(".ob", r)),
       hot = $(".hot", st),
       dot = $(".dot", st),
+      CAP = 0.72,
+      TOP = 0.113,
+      SB = 0.045,
       F = [
         [24, 30, 14, "%"],
         [95, 16, 26, "svh"],
@@ -1128,32 +1156,69 @@
       R = [-6, 7, -3];
     let P = [],
       Y = [],
+      G = [],
       d = 0,
       H = 0,
       T = 0,
-      A = 1,
-      fl = 0;
+      fl = 0,
+      g1 = 0,
+      big = [];
     const size = () => {
-      const b = st.getBoundingClientRect(),
-        y = el.getBoundingClientRect().top + scrollY;
+      const y = el.getBoundingClientRect().top + scrollY;
       H = innerHeight;
       T = y;
-      A = Math.max(1, el.offsetHeight - H);
-      fl = tall.matches;
-      h.forEach((e) => {
-        e.style.fontWeight = 800;
-        e.style.letterSpacing = "-.078em";
+      fl = calm || tall.matches;
+      /* how wide every word is, full stop and all, in the size of its own letters */
+      const em = h.map((e, i) => {
+          e.style.cssText = "font-size:100px;font-weight:800;letter-spacing:-.062em";
+          dt[i].style.transform = "";
+          return sp[i].getBoundingClientRect().width / 100;
+        }),
+        vh = Math.min(H, svh()),
+        gut = parseFloat(getComputedStyle(rows[0]).paddingLeft) || parseFloat(getComputedStyle(h[0]).left) || 0,
+        M = st.clientWidth - 2 * gut;
+      if (fl) {
+        h.forEach((e, i) => (e.style.fontSize = tall.matches ? px(Math.min((M * 0.985) / em[i], vh * 0.3)) : ""));
+      } else {
+        const B = dt.map((e) => e.offsetHeight),
+          sm = Math.min(vh * 0.13, M * 0.082),
+          g2 = vh * 0.056,
+          g3 = vh * 0.046,
+          hd = Math.max(86, vh * 0.105),
+          lo = Math.max(24, vh * 0.045);
+        g1 = vh * 0.034;
+        big = em.map((v, i) =>
+          Math.min((M * 0.555) / v, vh * 0.43, (vh - hd - lo - g1 - B[i] - g2 - g3 - 2 * CAP * sm) / CAP),
+        );
+        /* the three states of the stage: where every word stands, and how large it is, when one of them counts */
+        const tot = [];
+        G = h.map((_, j) => {
+          let q = 0;
+          const l = h.map((_, i) => {
+            const f = i === j ? big[i] : sm,
+              o = [q, f];
+            q += CAP * f + (i === j ? g1 + B[i] + g2 : g3);
+            return o;
+          });
+          tot.push(q - (j === h.length - 1 ? g2 : g3));
+          return l;
+        });
+        const t0 = hd + Math.max(0, (vh - hd - lo - Math.max(...tot)) / 2);
+        G.forEach((l) => l.forEach((o) => (o[0] += t0)));
+        h.forEach((e, i) => (e.style.fontSize = px(big[i])));
+      }
+      const b = st.getBoundingClientRect();
+      P = h.map((e, i) => {
+        const q = $(".st", e).getBoundingClientRect(),
+          r = e.getBoundingClientRect();
+        return fl ? [q.left - b.left, q.top - b.top, q.width] : [q.left - b.left - SB * big[i], G[i][i][0] - TOP * big[i] + q.top - r.top, q.width];
       });
-      P = h.map((e) => {
-        const s = $(".st", e).getBoundingClientRect();
-        d = s.width;
-        return [s.left - b.left, s.top - b.top];
-      });
+      d = P[0][2];
       Y = h.map((e) => {
         const r = e.getBoundingClientRect();
-        return r.top + r.height / 2 + scrollY - H * (fl ? 0.3 : 0.56);
+        return r.top + r.height / 2 + scrollY - H * 0.3;
       });
-      h.forEach((e) => (e._s = null));
+      h.forEach((e, i) => (e._s = dt[i]._s = sp[i]._s = null));
       ob.forEach((o, i) => {
         o._s = null;
         o.style.transform = `rotate(${R[i]}deg)`;
@@ -1195,26 +1260,39 @@
           ? y < Y[1]
             ? (y - Y[0]) / (Y[1] - Y[0])
             : 1 + (y - Y[1]) / (Y[2] - Y[1])
-          : map(y, T + A * 0.05, T + A * 0.95) * 2.6 - 0.3,
-        w = (i) => {
-          const q = Math.abs(a - i);
-          return ease(c01(1.45 - q * 1.9));
-        };
+          : Math.max(0, Math.min(2, (y - T) / (H * STEP))),
+        c = Math.max(0, Math.min(2, a)),
+        i0 = Math.min(1, Math.floor(c)),
+        s = ease(map(c - i0, 0.14, 0.86)),
+        /* the sheet comes up with the first word still thin */
+        u0 = fl ? 1 : ease(map(y, T - H * 0.62, T - H * 0.06)),
+        w = (i) => (fl ? ease(c01(1.45 - Math.abs(a - i) * 1.9)) : i === i0 ? 1 - s : i === i0 + 1 ? s : 0);
       rows.forEach((r, i) => {
-        const t = w(i);
+        const t = w(i),
+          g = i ? t : t * u0;
         css(h[i], {
-          fontWeight: Math.round(lerp(200, 800, t)),
-          letterSpacing: lerp(-0.046, -0.078, t).toFixed(4) + "em",
+          fontWeight: Math.round(lerp(200, 800, g) / 4) * 4,
+          letterSpacing: lerp(-0.046, -0.062, g).toFixed(4) + "em",
         });
         css(sp[i], { "--o": lerp(0.62, 1, t).toFixed(3) });
-        css(dt[i], { "--o": lerp(0.7, 1, t).toFixed(3) });
+        if (!fl) {
+          const q = lerp(G[i0][i][0], G[i0 + 1][i][0], s),
+            f = lerp(G[i0][i][1], G[i0 + 1][i][1], s),
+            v = map(t, 0.62, 1);
+          css(h[i], { transform: `translate3d(${px(-SB * f)},${px(q - TOP * f)},0) scale(${(f / big[i]).toFixed(5)})` });
+          css(dt[i], {
+            transform: `translate3d(0,${px(q + CAP * f + g1 + (1 - v) * 18)},0)`,
+            "--o": v.toFixed(3),
+            pointerEvents: v > 0.5 ? "" : "none",
+          });
+        } else css(dt[i], { "--o": i ? lerp(0.7, 1, t).toFixed(3) : "1" });
         const e =
             1 -
             out(
               fl
                 ? map(y, Y[i] - H * 0.8, Y[i] - H * 0.12)
                 : i
-                  ? map(a, i - 0.78, i - 0.12)
+                  ? map(a, i - 0.78, i - 0.1)
                   : map(y, T - H * 0.7, T),
             ),
           q = F[i],
@@ -1224,24 +1302,29 @@
           visibility: e < 1 || fl ? "visible" : "hidden",
         });
       });
-      const z = 1 - ease(fl ? map(a, 0.78, 1.3) : map(a, 1, 1.55));
+      const z = 1 - ease(fl ? map(a, 0.78, 1.3) : map(a, 1, 1.5));
       css(hot, {
         clipPath: z > 0 ? `inset(${(z * 100).toFixed(2)}% 0 0 0)` : "none",
       });
-      const c = Math.max(0, Math.min(2, a)),
-        i = Math.min(1, Math.floor(c)),
-        f = map(c - i, 0.4, 0.66),
+      const f = map(c - i0, 0.4, 0.66),
         q = f > 0 && f < 1 ? Math.sin(f * Math.PI) * 0.22 : 0,
         k = fl
           ? map(a, -0.7, -0.45) *
             (f > 0 && f < 1 ? Math.max(0, Math.abs(2 * f - 1) * 2 - 1) : 1)
           : map(y, T - H * 0.3, T - H * 0.05),
-        X = fl ? P[i + (f > 0.5)][0] : lerp(P[i][0], P[i + 1][0], ease(f)),
-        V = fl ? P[i + (f > 0.5)][1] : lerp(P[i][1], P[i + 1][1], f * f);
+        n = i0 + (f > 0.5),
+        X = fl ? P[n][0] : lerp(P[i0][0], P[i0 + 1][0], ease(f)),
+        V = fl ? P[n][1] : lerp(P[i0][1], P[i0 + 1][1], f * f),
+        m = (fl ? P[n][2] : lerp(P[i0][2], P[i0 + 1][2], f)) / d;
       css(dot, {
-        transform: `translate3d(${px(X)},${px(V)},0) scale(${((1 - q) * k).toFixed(3)},${((1 + q) * k).toFixed(3)})`,
+        transform: `translate3d(${px(X + ((m - 1) * d) / 2)},${px(V + ((m - 1) * d) / 2)},0) scale(${((1 - q) * k * m).toFixed(3)},${((1 + q) * k * m).toFixed(3)})`,
       });
     };
+    /* the keyboard reaches the field while another word counts: the stage goes back to it */
+    calm ||
+      $("input", el).addEventListener("focus", () => {
+        if (!fl && Math.abs(scrollY - T) > H * 0.2) travel(T);
+      });
     return { size, fn };
   };
   /* 6. the last full stop. It swells, moves to where the tin stands, and floods the floor */
@@ -1382,20 +1465,21 @@
       un = gl.getUniformLocation(pr, "n");
     const tex = async () => {
       if (!img.complete || !img.naturalWidth) return;
-      /* the paint in the picture of the tin: a circle round the middle of the tin, .3008 of the picture's width */
-      const k = +/-(\d+)\.\w+$/.exec(img.currentSrc)[1],
-        w = 0.6016 * k;
+      /* the paint in the picture of the tin: an ellipse, measured in the picture's width */
+      const k = +/-(\d+)\.\w+$/.exec(img.currentSrc)[1];
       try {
         const bm = await createImageBitmap(
           await (await fetch(img.currentSrc, { cache: "force-cache" })).blob(),
-          Math.round(0.5 * k - w / 2),
-          Math.round(0.41667 * k - w / 2),
-          Math.round(w),
-          Math.round(w),
+          Math.round(0.1906 * k),
+          Math.round(0.1219 * k),
+          Math.round(0.6182 * k),
+          Math.round(0.5656 * k),
         );
-        const s = Math.min(1100, Math.round(cv.offsetWidth * devicePixelRatio));
-        cv.width = cv.height = s;
-        gl.viewport(0, 0, s, s);
+        const s = Math.min(1100, Math.round(cv.offsetWidth * devicePixelRatio)),
+          h = Math.round((s * cv.offsetHeight) / cv.offsetWidth);
+        cv.width = s;
+        cv.height = h;
+        gl.viewport(0, 0, s, h);
         gl.bindTexture(3553, gl.createTexture());
         gl.texImage2D(3553, 0, 6407, 6407, 5121, bm);
         [
@@ -1447,7 +1531,12 @@
     img.complete && img.naturalWidth ? tex() : 0;
     img.addEventListener("load", tex);
     /* the tin has just been put down: the paint in it moves */
-    setTimeout(() => drop(0.04, -0.02), 1150);
+    const dn = () =>
+      requestAnimationFrame(() => {
+        const a = img.getAnimations?.()[0];
+        a ? a.finished.then(() => drop(0.04, -0.02), () => {}) : setTimeout(() => drop(0.04, -0.02), 1150);
+      });
+    img.closest(".cam").classList.contains("in") ? dn() : img.addEventListener("load", dn);
     return {
       on: (v) => {
         on = v;
@@ -1581,6 +1670,7 @@
         A.fn(0);
         W.size();
         W.fn(1);
+        Hw.size();
       });
       const p2 = pin.cloneNode(true),
         b2 = $(".base", p2);
@@ -1658,8 +1748,9 @@
             q = ease(map(t, 0.16, 0.62)),
             b = 1 - map(t, 0.1, 0.42);
           css(e, {
+            "--dt": out(map(t, 0.5, 0.8)).toFixed(3),
             fontWeight: Math.round(lerp(200, 800, q) / 4) * 4,
-            letterSpacing: lerp(-0.05, -0.078, q).toFixed(4) + "em",
+            letterSpacing: lerp(-0.046, -0.062, q).toFixed(4) + "em",
             filter: b > 0.02 ? `blur(${(b * (fine ? 10 : 6)).toFixed(1)}px)` : "none",
           });
         },
@@ -1796,11 +1887,9 @@
     const s = S.L,
       on =
         s &&
-        y > S.wk() - innerHeight * 0.06 &&
-        y <
-          (innerWidth < 768
-            ? s.top + s.len * 0.42
-            : s.top - innerHeight * 0.45);
+        (innerWidth < 768
+          ? y > S.wk() - innerHeight * 0.06 && y < s.top + s.len * 0.42
+          : y > S.A.top + S.A.len * S.A.fn.rest * 0.8);
     hd.classList.toggle("pill", y > innerHeight * 0.35);
     hd.classList.toggle("away", d > 0 && y > 40 && !on);
   };
@@ -2258,6 +2347,8 @@
       name(n.value);
       F.forEach((o) => {
         if (o !== f) $("input", o).value = n.value;
+        /* in the large field a long address gets smaller letters, so it can be read whole */
+        o.style.setProperty("--fq", Math.max(0.4, Math.min(1, 15.5 / Math.max(1, n.value.length))).toFixed(3));
       });
       say.textContent = "";
     });

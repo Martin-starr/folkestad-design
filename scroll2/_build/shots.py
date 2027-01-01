@@ -9,7 +9,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 if not BASE: s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=os.environ.get('SITE',os.path.join(HERE,'out')))); threading.Thread(target=s.serve_forever,daemon=True).start(); BASE=f'http://127.0.0.1:{s.server_address[1]}'
 VIEW=dict(desktop=(1440,900,'light',0,0,'c'),laptop=(1280,720,'light',0,0,'c'),wide=(1920,1080,'light',0,0,'c'),tablet=(820,1180,'light',1,0,'c'),phone=(390,844,'light',1,0,'c'),short=(393,659,'light',1,0,'c'),small=(360,640,'light',1,0,'c'),dark=(393,659,'dark',1,0,'c'),calm=(393,659,'light',1,1,'c'),calmd=(1440,900,'light',0,1,'c'),iphone=(393,659,'light',1,0,'w'))
-AT="(y)=>{if(y[0]==='#'){const[a,f]=y.split(':'),e=document.querySelector(a),r=e.getBoundingClientRect(),t=r.top+scrollY;return t+(f===undefined?0:Math.max(0,r.height-innerHeight)*f)}return +y}"
+AT="(y)=>{if(y[0]==='#'||y[0]==='.'){const[a,f]=y.split(':'),e=document.querySelector(a),r=e.getBoundingClientRect(),t=r.top+scrollY;return t+(f===undefined?0:Math.max(0,r.height-innerHeight)*f)}return +y}"
 async def main(path,out,mode,spots,full,cols,ev,wait):
     w,h,cs,mob,calm,eng=VIEW[mode]
     async with async_playwright() as p:
@@ -20,8 +20,8 @@ async def main(path,out,mode,spots,full,cols,ev,wait):
         await g.goto(BASE+path,wait_until='load'); await g.wait_for_timeout(1800); H=await g.evaluate('document.documentElement.scrollHeight'); ims=[]
         for i,y in enumerate(spots):
             t=await g.evaluate(AT,y); cur=await g.evaluate('scrollY')
-            await g.evaluate('window.scrollTo=window.__st;document.documentElement.style.scrollSnapType="none"')
-            for k in range(1,7): await g.evaluate(f'scrollTo({{top:{cur+(t-cur)*k/6},behavior:"instant"}})'); await g.wait_for_timeout(40)
+            await g.evaluate('window.scrollTo=()=>{};document.documentElement.style.scrollSnapType="none"')
+            for k in range(1,7): await g.evaluate(f'__st({{top:{cur+(t-cur)*k/6},behavior:"instant"}})'); await g.wait_for_timeout(40)
             await g.evaluate('window.scrollTo=()=>{};document.documentElement.style.setProperty("scroll-snap-type","none","important")'); await g.wait_for_timeout(wait); f=f'/tmp/shot_{i}.png'; await g.screenshot(path=f); ims.append(Image.open(f).convert('RGB'))
         if ev: print('eval:',await g.evaluate(ev))
         await b.close()
