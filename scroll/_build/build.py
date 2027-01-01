@@ -7,9 +7,9 @@ HERE=os.path.dirname(os.path.abspath(__file__)); SITE=os.environ.get('SITE',os.p
 JS=open(HERE+'/src/scroll.js',encoding='utf-8').read(); CSS=open(HERE+'/src/scroll.css',encoding='utf-8').read()
 MIN='--min' in sys.argv
 L=dict(
- en=dict(src='index.html',out=f'{SLUG}/index.html',home='/',here=f'/{SLUG}/',other=f'/{SLUG}/no/',films=dict(ESE='f-ese-en',Verminord='f-verminord-en',Pellaby='f-pellaby',Brackling='f-brackling'),
+ en=dict(s1a='The link to your website:',s1b='That is all I need.',words=[('>Compost from Norway. My own company.<','>Vermicompost from Norway. My own company.<')],src='index.html',out=f'{SLUG}/index.html',home='/',here=f'/{SLUG}/',other=f'/{SLUG}/no/',films=dict(ESE='f-ese-en',Verminord='f-verminord-en',Pellaby='f-pellaby',Brackling='f-brackling'),
    start='Start here',c1='First coat',c2='free',cs='A new design comes back in two to three days. Then from £1,900, paid once.',of='of'),
- no=dict(src='no/index.html',out=f'{SLUG}/no/index.html',home='/no/',here=f'/{SLUG}/no/',other=f'/{SLUG}/',films=dict(ESE='f-ese-no',Verminord='f-verminord-no',Pellaby='f-pellaby',Brackling='f-brackling'),
+ no=dict(s1a='Lenken til nettsiden din:',s1b='Det er alt jeg trenger.',words=[('>Kompost fra Jæren. Mitt eget selskap.<','>Vermikompost fra Jæren. Mitt eget selskap.<'),('<h3><span>Se<i class="st"></i></span></h3>','<h3><span>Se selv<i class="st"></i></span></h3>'),('<p class="t1">Et nytt design. Åpne det på din egen telefon. Det koster ingenting.</p>','<p class="t1">Et nytt design. Åpne det på din egen telefon.</p>'),('<p>Martin Folkestad, på Klepp. Ett års','<p>Martin Folkestad. Ett års')],src='no/index.html',out=f'{SLUG}/no/index.html',home='/no/',here=f'/{SLUG}/no/',other=f'/{SLUG}/',films=dict(ESE='f-ese-no',Verminord='f-verminord-no',Pellaby='f-pellaby',Brackling='f-brackling'),
    start='Start her',c1='Første strøk',c2='gratis',cs='Du får et nytt design etter to til tre dager. Så fra 24 000 kr, én gang.',of='av'))
 def one(pat,s,flags=re.S):
     m=re.search(pat,s,flags); assert m,pat[:70]; return m
@@ -48,6 +48,14 @@ def build(lang):
     cta=(f'<div class="cta g" id="free"><p class="lb">{d["start"]}</p><h2 class="ch"><span class="cw"><span>{d["c1"]}</span> <span>{d["c2"]}<i class="st"></i><span class="vh">.</span></span></span></h2>'
          f'<div class="cb"><form class="ask" id="f1" novalidate>{form}</form><p class="cs">{d["cs"]}</p></div></div>')
     h=h.replace(hole.group(0),f'<div class="hole">{hole.group(2)}{cta}</div>',1)
+    # ---- Martin's notes, 1 Jan 2027: the words he marked, a field in the first step in place of the old page, and "Se selv"
+    def swap(a,b,n=1):
+        nonlocal h
+        assert h.count(a)==n,(lang,h.count(a),a[:80]); h=h.replace(a,b)
+    f3=form.replace('"u1"','"u3"').replace('"s1"','"s3"')
+    step=one(r'<div class="wt"><p class="wn">[^<]*</p><p class="t1">[^<]*</p></div><div class="ob ob1" aria-hidden="true">.*?</div>',h)
+    h=h.replace(step.group(0),f'<div class="wt wf"><p class="t1">{d["s1a"]}</p><form class="ask" id="f3" novalidate>{f3}</form><p class="t1">{d["s1b"]}</p></div><div class="ob ob1" aria-hidden="true" hidden></div>',1)
+    for a,b in d['words']: swap(a,b)
     h=sub1(r'(</div></section>\s*<section class="wall")',lambda m:'</div><i class="sn" aria-hidden="true"></i><i class="sn" aria-hidden="true"></i></section>\n<section class="wall"',h)
     # ---- work: the cards become panels in a row, with one phone in front
     st=one(r'<div class="stack">(.*)</div></section>\s*<section class="sheet how"',h); cards=re.findall(r'<(?:a|div) class="card(?: live)?"(?: href="([^"]*)")? style="([^"]*)">(.*?)<i class="dm"></i></div></(?:a|div)>',st.group(1),re.S)
