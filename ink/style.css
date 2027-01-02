@@ -8,7 +8,7 @@
 
 /* ------------------------------------------------ RULES: change here, never inside a section */
 :root{
-  --ink:#1e2027;--paper:#edeae3;--ice:#e9e6df;--raise:#2c2e36;--line:#d2cec4;--qd:#a5a4a3;--ql:#5f5d5c;--serif:NR,Georgia,serif;--read:NT,Georgia,serif;--track:0em;
+  --ink:#1e2027;--paper:#edeae3;--ice:#e9e6df;--raise:#2c2e36;--line:#d2cec4;--qd:#a5a4a3;--ql:#5f5d5c;--serif:NR,Georgia,serif;--read:NT,Georgia,serif;--track:0em;--tint:var(--ink);--w:url(img/worn-l.webp);
   
   --expo:cubic-bezier(.16,1,.3,1);          /* quick start, long soft landing: fills, slides */
   --pull:cubic-bezier(.45,0,.2,1);          /* someone pulls it: the menu panel */
@@ -31,7 +31,9 @@ svg,img{display:block;width:100%;height:100%;object-fit:cover}
 .h1{font-size:var(--h1);line-height:.88}.h2{font-size:var(--h2);line-height:.96}
 .lead{font:380 1.375rem/1.24 var(--serif);letter-spacing:-.022em;text-wrap:pretty}
 .mo{font:400 .8125rem/1.4 MO,monospace;letter-spacing:0;text-transform:uppercase}.mo i{font-style:normal;color:var(--qn,var(--ql))}
-.dark{background:var(--ink);color:var(--ice);--line:var(--raise);--qn:var(--qd)}
+.dark{--tint:var(--ice);--w:url(img/worn-d.webp);background:var(--ink);color:var(--ice);--line:var(--raise);--qn:var(--qd)}
+/* big type is printed: here and there the paper shows through the ink (img/worn-*.webp, made by press_tools/wear.py). The drawn letters have the same holes in the same places */
+.h1,.h2,.ph h3,.qt h2,.ph h2 [data-h],.s1 h1{color:transparent;background:var(--w) 0 0/320px,var(--tint);-webkit-background-clip:text;background-clip:text}.h1,.h2{padding-bottom:.24em;margin-bottom:-.24em}.ph h2 [data-h],.sn span{padding-inline:.07em;margin-inline:-.07em}
 p{text-wrap:pretty}.nt{margin-bottom:28px}
 
 /* small text is printed from left to right, once */
@@ -106,30 +108,35 @@ p{text-wrap:pretty}.nt{margin-bottom:28px}
 .ct{grid-column:10/12;place-self:start}
 .hd.a1 .nav a:not(.hot){opacity:.5}.hd.a1 .logo,.hd.a1 .ct,.hd.a2 .logo,.hd.a2 .nav a{opacity:0}
 
-/* ------------------------------------------------ ONE SHEET: clean warm paper. What makes it old is drawn once for the whole page by move.js (lay), never as a pattern */
-.age{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none;background:var(--grain,none) 0 0/96px}.age canvas{position:absolute;left:0;width:100%}.ph>.age{z-index:0}
-.view:not(#home)>.in0{position:relative}
-/* rings in the paper: behind everything in a section, as big as the window, and only there while they move */
-.s1,.s2,.ph,.s5,.s6,.view:not(#home)>.in0{isolation:isolate}.tide{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:clip}.tide canvas{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;visibility:hidden}
+/* ------------------------------------------------ ONE NEWSPAPER: seven sheets of it, one under every room. They lie still in the page and move with it, all of it at once. Light rooms are the paper, dark rooms the same paper soaked in ink */
+.gr{position:absolute;inset:0;z-index:-1;pointer-events:none;background:0 var(--at,0)/100% auto repeat-y}
+.on.g1{background-image:url(img/g1-d.webp)}.on.g2{background-image:url(img/g2-d.webp)}.on.g3{background-image:url(img/g3-d.webp)}.on.g4{background-image:url(img/g4-d.webp)}.on.g5{background-image:url(img/g5-d.webp)}.on.g6{background-image:url(img/g6-d.webp)}.on.g8{background-image:url(img/g8-d.webp)}
+@media(max-width:767px){.on.g1{background-image:url(img/g1-p.webp)}.on.g2{background-image:url(img/g2-p.webp)}.on.g3{background-image:url(img/g3-p.webp)}.on.g4{background-image:url(img/g4-p.webp)}.on.g5{background-image:url(img/g5-p.webp)}.on.g6{background-image:url(img/g6-p.webp)}.on.g8{background-image:url(img/g8-p.webp)}}
+.q,.sn,.rw .f{background-image:url(img/g9-d.webp);background-size:100vw auto;background-blend-mode:multiply}.q2,.sn-b,.rw li:nth-child(2) .f{background-position:0 -60vw}.q3,.sn-c,.rw li:nth-child(3) .f{background-position:0 -95vw}.q4,.rw li:nth-child(4) .f{background-position:0 -130vw}   /* coloured ink, printed on that newspaper too: the sheet shows through */
+@media(max-width:767px){.q,.sn,.rw .f{background-image:url(img/g9-p.webp)}.q2,.sn-b,.rw li:nth-child(2) .f{background-position:0 -120vw}.q3,.sn-c,.rw li:nth-child(3) .f{background-position:0 -215vw}.q4,.rw li:nth-child(4) .f{background-position:0 -300vw}}
+.q::before,.rw .f::after{content:"";position:absolute;inset:0;background:var(--c);opacity:.66}.rw .f::after{opacity:.8}   /* where small words stand, the old print steps back */
+.s1,.s2,.ph,.s5,.qt,.s6,.s8,.view:not(#home)>.in0{isolation:isolate}.view:not(#home)>.in0{position:relative}
+.flow{position:absolute;pointer-events:none;z-index:2;max-width:none}
 /* a header that is drawn: the drawing lies over the real words */
-[data-h]{position:relative}[data-h]>canvas{position:absolute;pointer-events:none;z-index:2;max-width:none;display:none}[data-h].lit{color:transparent}[data-h].lit>canvas{display:block}
-.h2,.ph h3,.dg{position:relative}.hand{position:absolute;pointer-events:none;z-index:2;max-width:none;visibility:hidden}.hand.on{visibility:visible}.inhand{color:transparent}   /* plain type, drawn while your hand is on it */
+[data-h]{position:relative}[data-h]>canvas{position:absolute;pointer-events:none;z-index:2;max-width:none;display:none}[data-h].lit,.ph h2 [data-h].lit,.inhand.inhand{color:transparent;background:none}[data-h].lit>canvas{display:block}
+.h2,.ph h3,.dg{position:relative}.hand{position:absolute;pointer-events:none;z-index:2;max-width:none;visibility:hidden}.hand.on{visibility:visible}   /* plain type, drawn while your hand is on it */
 .ph h2{box-sizing:content-box;padding-block:.2em;margin-block:-.2em}   /* the box is as tall as the tails of y and g, or they are cut off */
 .reg{position:absolute;z-index:1;width:15px;height:23px;color:var(--ink);opacity:.6;pointer-events:none;background:linear-gradient(currentColor,currentColor) 50% 0/1px 100% no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 1px no-repeat}
 .drop{position:absolute;z-index:5;pointer-events:none;mix-blend-mode:difference}
 
 /* ------------------------------------------------ 1 first screen: it stays put while the next one burns up over it */
-.s1{background:var(--paper);position:sticky;top:0;height:100vh;height:100svh;min-height:500px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(16px,3.2svh,30px);overflow:hidden;touch-action:pan-y}
+.s1{background:var(--paper);position:relative;height:275vh;height:275svh;min-height:1370px}
+.s1 .st{position:sticky;top:0;height:100vh;height:100svh;min-height:500px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(16px,3.2svh,30px);overflow:hidden;touch-action:pan-y}
 .s1 .hd{position:absolute;left:0;right:0;top:0}.s1 .melt{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .s1 h1{grid-column:1/-1;position:relative;z-index:1;font:800 var(--h0)/.86 MR,sans-serif;letter-spacing:var(--track);font-kerning:normal;margin-left:-.052em;padding-bottom:.17em;white-space:nowrap}.s1 .a{display:block}
-.gl .s1 h1{color:transparent}
+.gl .s1 h1{color:transparent;background:none}
 .s1 .sub{grid-column:1/6;position:relative;z-index:1;font-size:1.3125rem;line-height:1.18;letter-spacing:-.012em;margin-top:clamp(18px,3.4svh,34px);text-wrap:balance}
 .s1 .hint{white-space:nowrap;grid-column:10/13;justify-self:end;align-self:end;color:var(--ql)}
 main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
 /* the ink between two sections lies on top of the end of the one before */
-.edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(300px,44svh,420px);z-index:4;pointer-events:none}.nogl .edge{display:none}
+.edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(300px,44svh,420px);z-index:4;pointer-events:none}.edge[data-lite="0"]{width:auto;height:auto;max-width:none}.nogl .edge[data-lite="1"]{display:none}
 /* ------------------------------------------------ 2 who */
-.s2{position:relative;padding:0 0 clamp(150px,24svh,230px);margin-top:36svh}   /* room below, so the names can be read before the ink takes them */
+.s2{position:relative;padding:0 0 clamp(150px,24svh,230px);margin-top:-60svh}   /* room below, so the names can be read before the ink takes them */
 .fw{height:345vh;height:345svh}.pg{position:sticky;top:0;height:100vh;height:100svh;padding:clamp(64px,11svh,96px) var(--side) 20px;display:flex;flex-direction:column}
 .fw .hl{display:flex;justify-content:space-between;padding:0 76px 14px 0}.fw .hl .no{color:var(--ice);font-style:normal}
 .fld{position:relative;flex:1;--n:6}
@@ -137,7 +144,8 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
 .fld::before{content:"";position:absolute;inset:0;border:solid #ffffff1f;border-width:1px 0;background:repeating-linear-gradient(90deg,#ffffff1a 0 1px,transparent 1px calc((100% - 1px)/var(--n))),repeating-linear-gradient(0deg,#ffffff0d 0 1px,transparent 1px calc((100% - 1px)/12))}
 .say{position:absolute;inset:8px 0 0;font:380 min(3.3vw,5.6svh)/1.08 var(--serif);letter-spacing:-.03em}.say b{font-family:MR;font-weight:800;letter-spacing:.004em;font-size:.86em}.say sup{font:400 .5em/1 var(--serif);vertical-align:0}
 .set .w{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
-.cut{position:absolute;left:0;top:0;overflow:hidden;background:var(--raise);will-change:transform}.cut .pic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.set b .w{padding-inline:.1em;margin-left:-.1em}   /* the letters stand closer than their own boxes: without this an iPhone cuts the last one off */
+.type{position:absolute;left:0;top:0;pointer-events:none}
 .s3{display:grid;grid-template-columns:repeat(5,1fr);height:176px;margin-top:40px}
 .s3>div{position:relative;overflow:hidden;display:grid;place-items:center}
 .s3 span{grid-area:1/1;display:flex;gap:10px;align-items:center;font-weight:700;font-size:1.25rem;letter-spacing:-.045em}.s3 span svg{width:30px;height:30px;flex:none}
@@ -152,15 +160,15 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
 .ph .t0{left:6.7vw;top:8.4svh}.ph .t1{left:65.9vw;top:20.1svh}.ph .t2{left:6.7vw;top:27.4svh}.ph .t3{left:65.9vw;top:36.9svh}.ph .t4{left:6.7vw;top:46.4svh}
 .ph .phone{left:31.2vw;top:13.7svh;width:28vw;height:72.8svh;will-change:transform}
 .fm{position:absolute;left:50%;top:50%;height:100%;aspect-ratio:1/2.13;transform:translate(-50%,-50%);background:#10141c;padding:1.1svh;border-radius:5svh;touch-action:manipulation}
-.sc{position:relative;display:block;height:100%;border-radius:4svh;overflow:hidden;background:#10141c}.sc img,.sc canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.sc img{will-change:transform}.sc canvas{z-index:20;display:none}.sc.lit canvas{display:block}.sc.lit img{visibility:hidden}
+.sc{position:relative;display:block;height:100%;border-radius:4svh;overflow:hidden;background:#10141c}.sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.sc img{will-change:transform}
 /* ------------------------------------------------ 4 what we do: coloured rows */
-.s5{position:relative;padding-top:clamp(40px,7svh,90px)}
+.s5{position:relative;padding:clamp(290px,46svh,420px) 0 76svh}
 .s5 .tx{grid-column:2/10}.s5 .tx .h2+.h2{margin-top:.8em}
 .rw{margin-top:112px;padding-bottom:0}
 .rw li{position:relative;overflow:hidden;isolation:isolate}.rw li::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--raise)}
 .rw .tb{position:relative;display:flex;align-items:center;width:100%;height:112px;padding-inline:var(--side);font-size:var(--h2);letter-spacing:-.05em;line-height:1;transition:color .5s var(--expo)}
 .rw .tb b{font-family:MR;font-weight:800;letter-spacing:var(--track)}.rw .tb em{font-style:normal;font-weight:400;margin-left:.22em}.rw .tb u{margin-left:auto;text-decoration:none;transition:transform .5s var(--expo),color .3s}
-.rw .f{position:absolute;inset:-1px 0;z-index:-2;background:var(--c);transform:translateY(102%);transition:transform .5s var(--expo)}
+.rw .f{position:absolute;inset:-1px 0;z-index:-2;background-color:var(--c);transform:translateY(102%);transition:transform .5s var(--expo)}
 .rw .px{position:absolute;right:0;top:0;width:100%;z-index:-1;opacity:0;transition:opacity .5s var(--expo);pointer-events:none}.rw .open .px{opacity:1;transition-duration:.15s}
 .rw li.hot .tb,.rw li.open .tb{color:var(--o)}.rw li.open .f{transform:none!important}.rw li.open u{transform:rotate(45deg)}.rw li.open.inked u{color:var(--c)}
 .rw .pn{display:grid;grid-template-rows:0fr;visibility:hidden;color:var(--o);transition:grid-template-rows .25s cubic-bezier(.4,0,.2,1),visibility 0s .25s}.rw .open .pn{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .25s cubic-bezier(.4,0,.2,1),visibility 0s}
@@ -169,7 +177,7 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
 .rw .go .sw{animation:sw 1s both;animation-delay:calc(var(--i)*84ms)}
 @keyframes sw{0%{transform:scaleX(0);transform-origin:0 50%;animation-timing-function:cubic-bezier(.7,0,.3,1)}44%{transform:scaleX(1);transform-origin:0 50%}45%{transform:scaleX(1);transform-origin:100% 50%;animation-timing-function:cubic-bezier(.7,0,.3,1)}100%{transform:scaleX(0);transform-origin:100% 50%}}
 /* ------------------------------------------------ 5 how we work: quarter turns */
-.qt{position:relative;height:440vh;height:440svh;background:var(--ink)}.qt .st,.wr .st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.qt{position:relative;height:440vh;height:440svh;background:var(--ink);color:var(--ice);--line:var(--raise);--qn:var(--qd)}.qt .st,.wr .st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .qt .st{--x1:27vw;--d:min(50vw,55svh);--t:.66s;--k:0}
 .dial{position:absolute;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);transform:translate(50vw,73svh);transition:transform var(--t) var(--turn)}
 .st[data-k="1"] .dial{transform:translate(var(--x1),50svh)}.st[data-k="2"] .dial{transform:translate(50vw,27svh)}.st[data-k="3"] .dial{transform:translate(calc(100vw - var(--x1)),50svh)}
@@ -177,7 +185,7 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
 .dial b{position:absolute;inset:0;display:flex;align-items:flex-end;font:800 calc(var(--d)*.27)/.74 MR,sans-serif;letter-spacing:var(--track);transform:rotate(calc(var(--a)*-90deg));color:#3c3e47;transition:color var(--t) var(--turn)}
 .dial b span{display:block;padding:0 0 .05em .02em}.dial b.on{color:transparent}
 .dial em{position:absolute;inset:0;display:grid;place-content:center;grid-auto-flow:column;font-style:normal;color:var(--qd)}.dial em i{color:var(--ice);margin-left:.6ch}
-.q{position:absolute;overflow:hidden;background:var(--c);color:var(--o);transition:transform var(--t) var(--turn);will-change:transform}
+.q{position:absolute;overflow:hidden;background-color:var(--c);color:var(--o);transition:transform var(--t) var(--turn);will-change:transform}
 .q1,.q3{left:0;right:0;height:44svh}.q1{top:0;transform:translateY(-101%)}.q3{bottom:0;transform:translateY(101%)}
 .q2,.q4{top:0;bottom:0;width:46vw}.q2{right:0;transform:translateX(101%)}.q4{left:0;transform:translateX(-101%)}
 .q.on{transform:none}
@@ -196,10 +204,10 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
 /* ------------------------------------------------ 7 rows of giant words */
 .wr{position:relative;height:380vh;height:380svh}
 .sn{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;visibility:hidden}.sn.on{visibility:visible}
-.sn p{border-top:2px solid;white-space:nowrap}.sn p:nth-child(3),.sn-c p:first-child{border-bottom:2px solid}.sn .x{display:none}.sn span{display:inline-block;position:relative;will-change:transform;padding-inline:.04em}.sn canvas{position:absolute;pointer-events:none}.sn .wetted{color:transparent}
-.sn-a{background:#ff5a4a;color:var(--ink);font:800 min(25vw,36svh)/.80 MR,sans-serif;letter-spacing:var(--track)}.sn-a span{padding-bottom:.05em}
-.sn-b{background:#ffc54d;color:var(--ink);font:800 min(25vw,36svh)/.80 MR,sans-serif;letter-spacing:var(--track)}.sn-b span{padding-bottom:.04em}
-.sn-c{background:#7ea6ff;color:var(--ink);font:500 min(36vw,58svh)/.82 var(--serif);letter-spacing:-.055em}.sn-c span{padding-bottom:.02em}
+.sn p{border-top:2px solid;white-space:nowrap}.sn p:nth-child(3),.sn-c p:first-child{border-bottom:2px solid}.sn .x{display:none}.sn span{display:inline-block;position:relative;will-change:transform}.sn canvas{position:absolute;pointer-events:none}.sn .wetted{color:transparent}
+.sn-a{background-color:#ff5a4a;color:var(--ink);font:800 min(25vw,36svh)/.80 MR,sans-serif;letter-spacing:var(--track)}.sn-a span{padding-bottom:.05em}
+.sn-b{background-color:#ffc54d;color:var(--ink);font:800 min(25vw,36svh)/.80 MR,sans-serif;letter-spacing:var(--track)}.sn-b span{padding-bottom:.04em}
+.sn-c{background-color:#7ea6ff;color:var(--ink);font:500 min(36vw,58svh)/.82 var(--serif);letter-spacing:-.055em}.sn-c span{padding-bottom:.02em}
 /* ------------------------------------------------ 8 end */
 .s8{min-height:100svh;position:relative;z-index:1;overflow:clip;padding-top:16px;display:flex}.s8>.g{width:100%;grid-template-rows:auto 1fr}
 .ad{grid-column:1/5;grid-row:1/3;background:var(--raise);padding:16px;display:flex;flex-direction:column;position:relative}
@@ -233,7 +241,7 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
   .nav,.ct{display:none}.logo{grid-column:1/-1}
   .s1 .sub,.s5 .tx,.rw .pn p,.rw .pn .btn,.s6 h2,.r3,.cd,.ad,.li,.wm,.p0 .h1,.p0 .lead,.bg,.sd,.pj section,.nx .h1,.nx .shot,.nx .mo{grid-column:1/-1;grid-row:auto}
   .s1 .a>span{display:block}.s1 .sub{grid-column:1/10;font-size:1.125rem}.s1 .hint{grid-column:10/13}
-  .s2{margin-top:30svh}.say{font-size:min(5.7vw,3.55svh);line-height:1.13}.fw .hl{padding-right:64px}.lead{font-size:1.25rem}
+  .s2{margin-top:-60svh}.say{font-size:min(5.7vw,3.55svh);line-height:1.13}.fw .hl{padding-right:64px}.lead{font-size:1.25rem}
   .s3{grid-template-columns:1fr 1fr;height:120px;margin-top:24px}.s3>div:nth-child(n+3){display:none}
   .ph{padding:7.9svh 0}.ph .stage{top:8svh;height:103.3svh;margin:0 .5vw}.ph h2{left:calc(16px - .5vw);top:0;width:calc(100vw - 92px);height:9.3svh;justify-content:flex-start;font-size:min(13.6vw,8.4svh)}
   .ph h2 i{text-align:left;bottom:calc(100% - 4px)}
@@ -249,7 +257,7 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
   .s8>.g{grid-template-rows:none}.li{order:1;padding-bottom:56px}.ad{order:2;min-height:620px}.ad .sm{width:96px;height:118px;top:64px}.wm{order:3;font-size:20.5vw;padding-top:2.1em}
   .p0{padding-top:96px}.p0 .lead{margin-top:18px}.pj{margin-top:32px}.bg{margin-inline:-16px}.bg .wide{aspect-ratio:390/470}.bg .shot{width:47%;right:26.5%;bottom:-13%}.sd{position:static;margin-top:96px}.pj section{margin-top:88px}.nx .shot{width:60%;margin-top:32px;aspect-ratio:4/5}
 }
-@media(prefers-reduced-motion:reduce){.fw{height:auto}.pg{position:relative}
+@media(prefers-reduced-motion:reduce){.fw{height:auto}.pg{position:relative}.s1{height:100svh;min-height:500px}.s2,.s2.s2{margin-top:0}.s5{padding-bottom:0}.edge{display:none}
   *,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}
   .ph .stage{position:static;height:auto;padding:4svh 0}.ph .stage>*,.ph .main>*,.ph .track>*{position:static;width:auto;height:auto}.ph h2{padding:.2em var(--side);justify-content:flex-start}.ph .t{padding:24px var(--side);width:auto}.ph .phone{height:80svh;position:relative}
-  .qt,.wr{height:auto}.qt .st,.wr .st{position:static;height:auto}.dial{display:none}.q,.q.on{position:relative;width:auto;height:auto;min-height:44svh;transform:none}.qi{position:static;transform:none!important;min-height:44svh}.q2 h2,.q4 h2{writing-mode:horizontal-tb;transform:none;justify-self:start;align-self:end}.sn{position:static;visibility:visible;padding:12svh 0}}
+  .qt,.wr{height:auto}.qt .st,.wr .st{position:static;height:auto}.dial{display:none}.q,.q.on{position:relative;width:auto;height:auto;min-height:44svh;transform:none}.qi{position:relative;z-index:1;transform:none!important;min-height:44svh}.q2 h2,.q4 h2{writing-mode:horizontal-tb;transform:none;justify-self:start;align-self:end}.sn{position:static;visibility:visible;padding:12svh 0}}

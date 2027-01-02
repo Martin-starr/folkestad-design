@@ -34,8 +34,10 @@ const mine=new WeakSet,give=o=>{if(o&&mine.has(o))return o;const t=gl.createText
 const tex=(src,old,mip)=>{const t=give(old);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);if(mip)gl.generateMipmap(gl.TEXTURE_2D);par(gl.CLAMP_TO_EDGE,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);return t};
 const grid=(w,h,d,old)=>{const t=give(old);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,d);par(gl.CLAMP_TO_EDGE);return t};
 const field=(w,h,d,old)=>{const t=give(old);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.FLOAT,d);par(gl.CLAMP_TO_EDGE);return t};
+/* the print itself: one tile of where old letterpress ink has not taken (press_tools/wear.py) */
+let holes=null;const worn=im=>{const t=give(null);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);par(gl.REPEAT,gl.LINEAR_MIPMAP_LINEAR);holes=t};
 /* cut: only this part of the drawing is new, [x, y from below, width, height] in dots */
-const draw=(make,U,w,h,x,cut)=>{if(gl.isContextLost())return;const P=make();if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}gl.viewport(0,0,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(...(cut||[0,0,w,h]));gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(P.p);let k=0;const V={N:noise,E:eddies,R:[w,h],t:0,...U};
+const draw=(make,U,w,h,x,cut)=>{if(gl.isContextLost())return;const P=make();if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}gl.viewport(0,0,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(...(cut||[0,0,w,h]));gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(P.p);let k=0;const V={N:noise,E:eddies,Q:holes||noise,R:[w,h],t:0,...U,wo:[...(U.wo||[0,0]),holes?1:0]};
   for(const n in V){const l=P.u[n];if(!l)continue;const a=V[n],T=l[1];if(n==='acc')gl.uniform3fv(l[0],a);else if(T===gl.SAMPLER_2D){gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,a);gl.uniform1i(l[0],k++)}else if(T===gl.FLOAT)gl.uniform1f(l[0],a);else if(T===gl.FLOAT_VEC2)gl.uniform2fv(l[0],a);else if(T===gl.FLOAT_VEC3)gl.uniform3fv(l[0],a);else gl.uniform4fv(l[0],a)}
   gl.drawArrays(gl.TRIANGLES,0,3);if(cut){const[a,b,k,l]=cut;if(k>0&&l>0){x.clearRect(a,h-b-l,k,l);x.drawImage(c,a,c.height-b-l,k,l,a,h-b-l,k,l)}return}x.globalCompositeOperation='copy';x.drawImage(c,0,c.height-h,w,h,0,0,w,h);x.globalCompositeOperation='source-over'};
 /* ---------------------------------------------------------------- chance: two kinds of clouds, bubbles, dust. The same every time */
@@ -66,19 +68,19 @@ vec4 sea(vec2 u){vec2 z=vec2(textureSize(W,0)),p=(u*sw.xy+sw.zw)*z-.5,i=floor(p)
    melt: paint that runs. Every lane of a letter has its own amount of paint, so its own length, width and speed (m)
    T the words as drawn (red one, green two) · D distances · em size of the letters · sw where this drawing lies on the water · dk light letters on a dark ground · rim fades out towards the end of the drawing · dry 1 printed letters, 0 plain type, dot for dot */
 const TYPE=prog(`uniform sampler2D T,D,E;uniform vec3 col;uniform vec4 box;uniform float m,ab,dir,dev,em,seed,liq,dk,rim,dry;
-float ch;
+float ch;vec2 gq;uniform sampler2D Q;uniform vec3 wo;   /* Q where the paper shows through old print, wo where that lies and how much */
 float F(vec2 p,float k){vec4 a=texture(D,vec2(p.x*S/R.x,1.-p.y*S/R.y));vec2 s=mix(a.xy,a.zw,k);return mix(s.x,s.y,ch);}
 float cv(vec2 p,float l){vec2 a=textureLod(T,p*S/R,l).rg;return mix(a.x,a.y,ch);}
 /* is this place in squares right now (1; 2 nothing printed yet), and which of the two words stands there */
 vec2 state(vec2 id,float C){float r=hs(id.x+id.y*37.,seed+3.);vec2 c=(id+.5)*C;if(dev>0.){float z=(1.-dev)*1.45-r*.45*.9-.25*clamp(id.x*C/(R.x/S),0.,1.);return vec2(z<.0?2.:z<.55?1.:0.,0.);}
  if(ab<=0.||c.x<box.x||c.x>box.z||c.y<box.y||c.y>box.w)return vec2(0.);float z=clamp((dir>0.?ab:1.-ab)*1.75-clamp((c.x-box.x)/(box.z-box.x),0.,1.)*.5-r*.25,0.,1.),w=step(.5,z);return vec2(step(.12,z)*step(z,.88),dir>0.?w:1.-w);}
 `+SEA+`vec4 over(vec4 a,vec4 b){return a+b*(1.-a.a);}
-void main(){vec2 p=v*R/S;float C=max(5.,em*.105);vec4 wa=texture(W,v*sw.xy+sw.zw);
+void letters(){vec2 p=v*R/S;gq=p;float C=max(5.,em*.105);vec4 wa=texture(W,v*sw.xy+sw.zw);
 /* dry and still: most of the drawing, most of the time. Ink has crept a hair into the paper: corners fill up, edges are not quite straight */
  if(abs(wa.x)+abs(wa.y)<.2&&wa.z<.010&&liq<=0.&&m<=.004&&dev<=0.&&(ab<=0.||ab>=1.||p.x<box.x-C||p.x>box.z+C||p.y<box.y-C||p.y>box.w+C)){ch=step(.5,ab);float c=cv(p,dry*(log2(S)+.45)),y=c;
   if(dry>.5){c+=(nl(p,46.).r-.5)*.10+(nl(p,19.).g-.5)*.07;y=smoothstep(.47-.20/S-.07,.47+.20/S+.07,c);}o=vec4(col*y,y);return;}
  float Z=em/96.,ZP=Z*mix(1.9,1.,smoothstep(60.,190.,em)),a0=nl(p+seed*.17*em*4.3,em*4.3).r;wa=sea(v);float push=length(wa.xy),h=max(clamp(wa.z,0.,1.),liq>0.?smoothstep(0.,1.,liq*1.75-.75*(a0*1.3-.15)-.10*v.y):0.),h2=h*h;
- vec2 q=p-wa.xy;q+=texture(E,p/(700.*ZP)+t*.008+seed*.07).xy*h2*300.*Z;q+=texture(E,q/(300.*ZP)-t*.011+.3).xy*h2*mix(95.,150.,smoothstep(60.,190.,em))*Z;
+ vec2 q=p-wa.xy;q+=texture(E,p/(700.*ZP)+t*.008+seed*.07).xy*h2*300.*Z;q+=texture(E,q/(300.*ZP)-t*.011+.3).xy*h2*mix(95.,150.,smoothstep(60.,190.,em))*Z;gq=q;
 vec2 id=floor(q/C),now=state(id,C);float sq=now.x;ch=now.y;
  float d;
  if(sq>1.5)d=-9.;
@@ -107,7 +109,8 @@ vec2 id=floor(q/C),now=state(id,C);float sq=now.x;ch=now.y;
   if(dk>.5){vec3 K=col*I+vec3(.52,.40,.36)*fa*(.75+.55*ro)+vec3(.20,.32,.74)*fb*(1.2+.6*ro)+vec3(.30,.38,.52)*rg*.85;K=min(K,vec3(1.));k=vec4(K,max(max(K.r,K.g),K.b));}
   else{float a=rg*.55;k=vec4(vec3(.22,.27,.42)*a,a);a=min(1.,fa*(.75+.55*ro));k=over(vec4(vec3(.56,.36,.27)*a,a),k);a=min(1.,fb*(1.2+.6*ro));k=over(vec4(vec3(.16,.29,.84)*a,a),k);k=over(vec4(col*I,I),k);}
   vec2 g=min(p,R/S-p);o=mix(o,k,L)*(rim>0.?mix(1.,smoothstep(0.,rim,min(g.x,g.y)),L):1.);}
- }`);
+ }
+void main(){letters();if(wo.z>0.)o*=1.-wo.z*texture(Q,(vec2(gq.x,R.y/S-gq.y)+wo.xy)/320.).r;}`);
 /* ---------------------------------------------------------------- 2 squares of ink that run together
    mode 0: a dark section prints itself over the one before, square by square · 1 into a coloured row from the right · 2 from page to page, out from "at" · 3 one tap */
 const BLOCK=prog(`uniform float mode,p,C,seed,rad;uniform vec2 at;uniform vec3 acc[5];
@@ -141,32 +144,6 @@ void main(){vec2 q=v*R/S,k=q+seed*vec2(137.,291.);float h=texture(H,v).r;vec2 qq
  l=mix(l,.80-.5*pow(1.-l,2.)+g2*.3,h*.55);
  float a=smoothstep(0.,1.,dev*1.7-.7*(hs(floor(k.y/3.),seed+4.)*.35+.65*(1.-v.y)));l=mix(.95,l,a);
  vec3 c=mix(I0*1.05,P0*.985,clamp(l,0.,1.));o=vec4(c,1.);}`);
-/* ---------------------------------------------------------------- 5 five websites on the phone: the next one is poured over the last, like fresh paint */
-const SITE=prog(`uniform sampler2D A,B;uniform vec4 fa,fb;uniform float p,seed;`+RUNS+`
-void main(){vec2 q=v*R/S;float H1=R.y/S,W=R.x/S,Z=clamp(W/300.,.55,1.25);vec3 c=texture(A,v*fa.xy+fa.zw).rgb;
- if(p>0.){float f=mix(H1+46.*Z,-H1*.62,p),d=run(q,f,H1*.60,smoothstep(0.,.45,p),seed,Z),e=smoothstep(-.6/S,.6/S,d),s=max(f-q.y,0.);
-  /* inside a run the picture is stretched, as paint is */
-  vec2 u=vec2(v.x,clamp((q.y+s*.72)/H1,0.,1.));vec3 b=texture(B,u*fb.xy+fb.zw).rgb;b*=1.-.16*exp(-max(d,0.)/2.5)*step(.5,s);c*=1.-.30*exp(min(d+1.,0.)/5.);c=mix(c,b,e);}
- o=vec4(c,1.);}`);
-/* ---------------------------------------------------------------- 6 age. One long sheet, and no two places alike: it yellows at the rims and in patches, the roller leaves stripes in some stretches, the ink is thinner here and there
-   y0 how far down the sheet · the same recipe works on paper, ink and colour */
-const AGE=prog(`uniform vec2 box;uniform float y0,deep,seed,dk,top,full;
-void main(){vec2 q=vec2(v.x*box.x,y0+(1.-v.y)*box.y);float X=v.x*2.-1.;
- float a=n(q/vec2(1510.,1970.)+seed).r,b=n(q/vec2(2330.,1230.)+.41).g,c=n(q/vec2(610.,530.)+.17).r,e=n(q/vec2(233.,271.)+.63).g;
- float rim=pow(abs(X),5.)*(.35+1.3*b)+smoothstep(.55,.86,a*.6+b*.5)*.9,warm=clamp(rim*.62+(c-.5)*.16,0.,1.)*mix(.085,.012,dk);
- float zone=smoothstep(.50,.72,n(vec2(q.x/3100.,q.y/1430.)+.7).r)*smoothstep(.30,.62,n(vec2(q.x/900.,q.y/2900.)+.2).g),y=q.y*.8,s=mix(hs(floor(y),9.),hs(floor(y)+1.,9.),fract(y)),s2=n(vec2(q.x/2300.,q.y/74.)).g,len=smoothstep(.34,.66,n(vec2(q.x/760.,q.y/17.)).r);
- float stripe=zone*(smoothstep(.55,1.,s)*len*.11+max(0.,s2-.5)*.16),thin=max(0.,c*.45+e*.35+a*.2-.50)*mix(.13,.05,dk),pale=clamp(stripe+thin,0.,.16);
- float dark=zone*smoothstep(.72,1.,1.-s)*(1.-len)*.035;
- vec3 K=vec3(.50,.36,.16)*warm+vec3(.93,.915,.88)*pale+I0*dark;float in0=top+(1.-v.y)*box.y;o=vec4(K,warm+pale+dark)*mix(1.,smoothstep(0.,260.,in0)*smoothstep(0.,260.,full-in0),deep);}`);
-/* ---------------------------------------------------------------- 7 the same water, seen in the paper itself: faint rings behind the words, here and there, while you scroll (amp) and where your hand has been
-   y0 how far down the sheet · full how long the section is: it sinks towards both ends · dk 1 on a dark ground */
-const TIDE=prog(SEA+`uniform float y0,full,amp,dk,seed;
-void main(){vec2 p=v*R/S,P=vec2(p.x,y0+R.y/S-p.y);
- float here=amp*smoothstep(.50,.68,nl(P+(.11+seed)*2300.,2300.).g),hand=smoothstep(.02,.45,texture(W,v*sw.xy+sw.zw).z),up=max(here,hand)*smoothstep(0.,150.,P.y)*smoothstep(0.,150.,full-P.y);if(up<.01){o=vec4(0.);return;}
- vec4 w=sea(v);vec2 q=P-vec2(w.x,-w.y)*1.1;q+=vec2(n(q/1900.+t*.004).g-.5,n(q/1700.+.31-t*.003).r-.5)*260.;
- float x=(n(q/1650.+seed).r*.72+n(q/690.+.2).g*.28)*30.,li=smoothstep(.50,.97,.5+.5*cos(6.2832*x))*(1.-smoothstep(.10,.34,fwidth(x)*S));
- float a=li*up;
- vec3 c=dk>.5?vec3(.42,.47,.62):mix(vec3(.20,.30,.62),vec3(.54,.37,.28),smoothstep(.38,.62,n(P/900.).r));a*=dk>.5?.20:.135;o=vec4(c*a,a);}`);
 /* ---------------------------------------------------------------- 4 the big name through broken, liquid glass
    lay: a point on the cut and the way it looks. amt how thick the glass is */
 const GLASS=prog(`uniform sampler2D T,D,H,U;uniform vec4 lay;uniform float amt,lit;uniform vec3 ink;
@@ -225,4 +202,4 @@ const map=(W,H,cell=13)=>{const w=Math.max(8,Math.round(W/cell)),h=Math.max(6,Ma
 const cold=grid(2,2,new Uint8Array(4)),calmly=field(2,2,new Float32Array(16));
 /* a phone may take the drawing board away while the page sleeps; the page then asks for a new one */
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();dispatchEvent(new Event('inklost'))});
-return{gl,draw,tex,field,grid,dist,map,push,sea,at,cold,still:calmly,dice:(i,r)=>cloud[((r&255)*Z+(i&255))*4+3]/255,TYPE,BLOCK,PAINT,PHOTO,SITE,GLASS,AGE,TIDE}};
+return{gl,draw,worn,tex,field,grid,dist,map,push,sea,at,cold,still:calmly,dice:(i,r)=>cloud[((r&255)*Z+(i&255))*4+3]/255,TYPE,BLOCK,PAINT,PHOTO,GLASS}};
