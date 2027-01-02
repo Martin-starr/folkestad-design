@@ -9,6 +9,7 @@ const VS='#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Positio
 const HEAD=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;uniform sampler2D N;uniform vec2 R;uniform float S,t;
 vec4 n(vec2 p){return texture(N,p);}
+vec4 nl(vec2 p,float k){return textureLod(N,p/k,max(0.,log2(256./(k*S))));}   /* the same, k px wide, where a branch may not ask for its neighbours */
 /* the sheet, the ink on it, and what the ink swallows of the light: thin ink is grey and blue, thick ink is almost black. A little blue dye always runs ahead */
 const vec3 P0=vec3(.929,.918,.890),I0=vec3(.118,.125,.153),K0=vec3(2.305,2.10,1.778),K1=vec3(1.62,1.16,.68);
 vec3 left(float d,float b){return exp(-K0*max(d,0.)-K1*max(b,0.));}
@@ -33,15 +34,19 @@ const mine=new WeakSet,give=o=>{if(o&&mine.has(o))return o;const t=gl.createText
 const tex=(src,old,mip)=>{const t=give(old);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);if(mip)gl.generateMipmap(gl.TEXTURE_2D);par(gl.CLAMP_TO_EDGE,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);return t};
 const grid=(w,h,d,old)=>{const t=give(old);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,d);par(gl.CLAMP_TO_EDGE);return t};
 const field=(w,h,d,old)=>{const t=give(old);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.FLOAT,d);par(gl.CLAMP_TO_EDGE);return t};
-const draw=(make,U,w,h,x)=>{if(gl.isContextLost())return;const P=make();if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}gl.viewport(0,0,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(P.p);let k=0;const V={N:noise,R:[w,h],t:0,...U};
+/* cut: only this part of the drawing is new, [x, y from below, width, height] in dots */
+const draw=(make,U,w,h,x,cut)=>{if(gl.isContextLost())return;const P=make();if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}gl.viewport(0,0,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(...(cut||[0,0,w,h]));gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(P.p);let k=0;const V={N:noise,E:eddies,R:[w,h],t:0,...U};
   for(const n in V){const l=P.u[n];if(!l)continue;const a=V[n],T=l[1];if(n==='acc')gl.uniform3fv(l[0],a);else if(T===gl.SAMPLER_2D){gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,a);gl.uniform1i(l[0],k++)}else if(T===gl.FLOAT)gl.uniform1f(l[0],a);else if(T===gl.FLOAT_VEC2)gl.uniform2fv(l[0],a);else if(T===gl.FLOAT_VEC3)gl.uniform3fv(l[0],a);else gl.uniform4fv(l[0],a)}
-  gl.drawArrays(gl.TRIANGLES,0,3);x.globalCompositeOperation='copy';x.drawImage(c,0,c.height-h,w,h,0,0,w,h);x.globalCompositeOperation='source-over'};
+  gl.drawArrays(gl.TRIANGLES,0,3);if(cut){const[a,b,k,l]=cut;if(k>0&&l>0){x.clearRect(a,h-b-l,k,l);x.drawImage(c,a,c.height-b-l,k,l,a,h-b-l,k,l)}return}x.globalCompositeOperation='copy';x.drawImage(c,0,c.height-h,w,h,0,0,w,h);x.globalCompositeOperation='source-over'};
 /* ---------------------------------------------------------------- chance: two kinds of clouds, bubbles, dust. The same every time */
 const Z=256;let cloud;const noise=(()=>{let s=7;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},d=new Uint8ClampedArray(Z*Z*4);
   const layer=F=>{const g=Array.from({length:F*F},()=>{const a=R()*6.2832;return[Math.cos(a),Math.sin(a)]});return(x,y)=>{x*=F/Z;y*=F/Z;const X=x|0,Y=y|0,a=x-X,b=y-Y,q=(i,j)=>{const v=g[(Y+j)%F*F+(X+i)%F];return v[0]*(a-i)+v[1]*(b-j)},u=a*a*a*(a*(a*6-15)+10),w=b*b*b*(b*(b*6-15)+10);return(q(0,0)*(1-u)+q(1,0)*u)*(1-w)+(q(0,1)*(1-u)+q(1,1)*u)*w}};
   const A=[4,8,16,32].map(layer),B=[6,12,24,48].map(layer),K=14,P=Array.from({length:K*K},()=>[R(),R(),R()]);
   for(let y=0;y<Z;y++)for(let x=0;x<Z;x++){let a=0,b=0,m=1;for(let i=0;i<4;i++){a+=A[i](x,y)*m;b+=B[i](x,y)*m;m*=.5}const cx=x*K/Z,cy=y*K/Z;let f=9;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=P[((cy|0)+j+K)%K*K+((cx|0)+i+K)%K];f=Math.min(f,Math.hypot((cx|0)+i+q[0]-cx,(cy|0)+j+q[1]-cy)/(.45+q[2]*.6))}const k=(y*Z+x)*4;d[k]=128+a*150;d[k+1]=128+b*150;d[k+2]=f*190;d[k+3]=R()*255}
   cloud=d;const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,Z,Z,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer));gl.generateMipmap(gl.TEXTURE_2D);par(gl.REPEAT,gl.LINEAR_MIPMAP_LINEAR);return t})();
+/* the slow whirls of whirl(), worked out once for the letters: which way the ink is carried at every point of the clouds */
+const eddies=(()=>{const g=new Float32Array(Z*Z),b=new Float32Array(Z*Z),o=new Float32Array(Z*Z*4),m=Z-1;for(let i=0;i<Z*Z;i++)g[i]=cloud[i*4+1]/255;for(let k=0;k<2;k++){for(let y=0;y<Z;y++)for(let x=0;x<Z;x++)b[y*Z+x]=(g[y*Z+(x-1&m)]+2*g[y*Z+x]+g[y*Z+(x+1&m)])/4;for(let y=0;y<Z;y++)for(let x=0;x<Z;x++)g[y*Z+x]=(b[(y-1&m)*Z+x]+2*b[y*Z+x]+b[(y+1&m)*Z+x])/4}
+  for(let y=0;y<Z;y++)for(let x=0;x<Z;x++){const i=(y*Z+x)*4;o[i]=g[(y+4&m)*Z+x]-g[(y-4&m)*Z+x];o[i+1]=g[y*Z+(x-4&m)]-g[y*Z+(x+4&m)]}const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,Z,Z,0,gl.RGBA,gl.FLOAT,o);par(gl.REPEAT);return t})();
 /* the same clouds, asked from the page: ch 0 or 1, place in parts of the tile */
 const at=(x,y,ch)=>{x=x*Z-.5;y=y*Z-.5;const i=Math.floor(x),j=Math.floor(y),u=x-i,w=y-j,q=(a,b)=>cloud[((b&255)*Z+(a&255))*4+ch]/255;return(q(i,j)*(1-u)+q(i+1,j)*u)*(1-w)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*w};
 /* ---------------------------------------------------------------- how far is every point from the edge of the letters, in css px, + inside. Two drawings at once: red and green; sharp, and softened */
@@ -50,40 +55,59 @@ const box=(a,w,h,r)=>{const b=new Float32Array(a.length),d=2*r+1;for(let y=0;y<h
 const dist=(img,w,h,ch,scale,out,soft=7,lim=90)=>{const n=w*h,M=Math.max(w,h),F=new Float64Array(M),V=new Uint16Array(M),Y=new Float64Array(M+1),O=new Float64Array(n),I=new Float64Array(n);for(let i=0;i<n;i++){const a=img[i*4+ch]/255;O[i]=a>=1?0:a<=0?INF:Math.max(0,.5-a)**2;I[i]=a<=0?0:a>=1?INF:Math.max(0,a-.5)**2}
   for(const G of[O,I]){for(let x=0;x<w;x++)pass(G,x,w,h,F,V,Y);for(let y=0;y<h;y++)pass(G,y*w,1,w,F,V,Y)}
   const s=new Float32Array(n);for(let i=0;i<n;i++){s[i]=Math.max(-lim,Math.min(90,(Math.sqrt(I[i])-Math.sqrt(O[i]))*scale));out[i*4+ch]=s[i]}const r=Math.max(1,Math.round(soft/scale/1.9));box(s,w,h,r);box(s,w,h,r);box(s,w,h,r);for(let i=0;i<n;i++)out[i*4+2+ch]=s[i];return out};
-/* ---------------------------------------------------------------- 1 letters, printed. Two things can happen to them
-   melt: paint that runs. Every lane of a letter has its own amount of paint, so its own length, width and speed. Gravity does the rest (m, or the finger: H)
+/* the water (see sea), smooth between its points. sw: where this drawing lies on it */
+const SEA=`uniform sampler2D W;uniform vec4 sw;
+vec4 sea(vec2 u){vec2 z=vec2(textureSize(W,0)),p=(u*sw.xy+sw.zw)*z-.5,i=floor(p),f=p-i,a=1.-f,w0=a*a*a/6.,w1=2./3.-.5*f*f*(2.-f),w3=f*f*f/6.,g0=w0+w1,g1=1.-g0,h0=(i-.5+w1/g0)/z,h1=(i+1.5+w3/g1)/z;
+ return(texture(W,h0)*g0.x+texture(W,vec2(h1.x,h0.y))*g1.x)*g0.y+(texture(W,vec2(h0.x,h1.y))*g0.x+texture(W,h1)*g1.x)*g1.y;}
+`;
+/* ---------------------------------------------------------------- 1 letters, printed. They float on the water (W, see sea). Three things can happen to them
+   liquid: the hand pushes the water, the letters go with it, swirl, and split into dark ink, blue and brown, with rings around them like marbled paper (liq: the whole word at once)
    blocks: the letters stand as squares of ink first, and the squares run together into type (dev), also from one word to the next (ab, inside box)
-   T the words as drawn (red one, green two) · D distances · em size of the letters */
-const TYPE=prog(`uniform sampler2D T,D,H,U;uniform vec3 col;uniform vec4 box;uniform float m,ab,dir,dev,em,seed;
+   melt: paint that runs. Every lane of a letter has its own amount of paint, so its own length, width and speed (m)
+   T the words as drawn (red one, green two) · D distances · em size of the letters · sw where this drawing lies on the water · dk light letters on a dark ground · rim fades out towards the end of the drawing · dry 1 printed letters, 0 plain type, dot for dot */
+const TYPE=prog(`uniform sampler2D T,D,E;uniform vec3 col;uniform vec4 box;uniform float m,ab,dir,dev,em,seed,liq,dk,rim,dry;
 float ch;
 float F(vec2 p,float k){vec4 a=texture(D,vec2(p.x*S/R.x,1.-p.y*S/R.y));vec2 s=mix(a.xy,a.zw,k);return mix(s.x,s.y,ch);}
 float cv(vec2 p,float l){vec2 a=textureLod(T,p*S/R,l).rg;return mix(a.x,a.y,ch);}
-void main(){vec2 p=v*R/S;float C=max(5.,em*.105),hot=texture(H,v).r;
-/* which word stands here, and is it in squares right now */
- vec2 id=floor(p/C);float r=hs(id.x+id.y*37.,seed+3.),sq=0.;ch=0.;
- if(dev>0.){float z=(1.-dev)*1.45-r*.45*.9-.25*clamp(id.x*C/(R.x/S),0.,1.);sq=z<.0?2.:(z<.55?1.:0.);}
- else if(ab>0.){float inb=step(box.x,p.x)*step(p.x,box.z)*step(box.y,p.y)*step(p.y,box.w),u=clamp((p.x-box.x)/(box.z-box.x),0.,1.),z=clamp((dir>0.?ab:1.-ab)*1.75-u*.5-r*.25,0.,1.);if(inb>.5){ch=step(.5,z);if(dir<0.)ch=1.-ch;sq=step(.12,z)*step(z,.88);}else ch=0.;}
+/* is this place in squares right now (1; 2 nothing printed yet), and which of the two words stands there */
+vec2 state(vec2 id,float C){float r=hs(id.x+id.y*37.,seed+3.);vec2 c=(id+.5)*C;if(dev>0.){float z=(1.-dev)*1.45-r*.45*.9-.25*clamp(id.x*C/(R.x/S),0.,1.);return vec2(z<.0?2.:z<.55?1.:0.,0.);}
+ if(ab<=0.||c.x<box.x||c.x>box.z||c.y<box.y||c.y>box.w)return vec2(0.);float z=clamp((dir>0.?ab:1.-ab)*1.75-clamp((c.x-box.x)/(box.z-box.x),0.,1.)*.5-r*.25,0.,1.),w=step(.5,z);return vec2(step(.12,z)*step(z,.88),dir>0.?w:1.-w);}
+`+SEA+`vec4 over(vec4 a,vec4 b){return a+b*(1.-a.a);}
+void main(){vec2 p=v*R/S;float C=max(5.,em*.105);vec4 wa=texture(W,v*sw.xy+sw.zw);
+/* dry and still: most of the drawing, most of the time. Ink has crept a hair into the paper: corners fill up, edges are not quite straight */
+ if(abs(wa.x)+abs(wa.y)<.2&&wa.z<.010&&liq<=0.&&m<=.004&&dev<=0.&&(ab<=0.||ab>=1.||p.x<box.x-C||p.x>box.z+C||p.y<box.y-C||p.y>box.w+C)){ch=step(.5,ab);float c=cv(p,dry*(log2(S)+.45)),y=c;
+  if(dry>.5){c+=(nl(p,46.).r-.5)*.10+(nl(p,19.).g-.5)*.07;y=smoothstep(.47-.20/S-.07,.47+.20/S+.07,c);}o=vec4(col*y,y);return;}
+ float Z=em/96.,ZP=Z*mix(1.9,1.,smoothstep(60.,190.,em)),a0=nl(p+seed*.17*em*4.3,em*4.3).r;wa=sea(v);float push=length(wa.xy),h=max(clamp(wa.z,0.,1.),liq>0.?smoothstep(0.,1.,liq*1.75-.75*(a0*1.3-.15)-.10*v.y):0.),h2=h*h;
+ vec2 q=p-wa.xy;q+=texture(E,p/(700.*ZP)+t*.008+seed*.07).xy*h2*300.*Z;q+=texture(E,q/(300.*ZP)-t*.011+.3).xy*h2*mix(95.,150.,smoothstep(60.,190.,em))*Z;
+vec2 id=floor(q/C),now=state(id,C);float sq=now.x;ch=now.y;
  float d;
  if(sq>1.5)d=-9.;
- else if(sq>.5){d=-99.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 c=id+vec2(float(i),float(j));float on=cv((c+.5)*C,log2(max(1.,C*S)))-.34-.22*(hs(c.x+c.y*37.,seed+9.)-.5);if(on>0.)d=smx(d,sbox(p-(c+.5)*C,C*.5-.15,C*.10),C*.12);}}
+ else if(sq>.5){d=-99.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 c=id+vec2(float(i),float(j)),w=state(c,C);if(abs(w.x-1.)>.5)continue;vec2 a=textureLod(T,(c+.5)*C*S/R,log2(max(1.,C*S))).rg;if(mix(a.x,a.y,w.y)>.34+.22*(hs(c.x+c.y*37.,seed+9.)-.5))d=smx(d,sbox(q-(c+.5)*C,C*.5+.5,C*.10),C*.12);}ch=now.y;}
  else{
-  vec2 q=p-texture(U,v).xy*.7;float wet=max(m,hot);
-  d=F(q,.22+.5*wet);
-  if(wet>.004){float A=-99.,Lmax=em*1.5;
+  d=F(q,.10+.5*max(m,h));
+  if(m>.004){float A=-99.,Lmax=em*1.5;
    for(int l=0;l<2;l++){float sp=em*(l==0?.185:.093);
     for(int j=-1;j<2;j++){float i=floor(q.x/sp)+float(j),a=hs(i,seed+float(l)*11.),b=hs(i,seed+float(l)*11.+1.),c=hs(i,seed+float(l)*11.+2.),x0=(i+.5+(a-.5)*.66)*sp,w=em*(l==0?mix(.018,.050,c):mix(.008,.019,c)),s=0.,e=-1.;
      if(w<.8||abs(q.x-x0)>w*3.4)continue;
      for(int k=0;k<15;k++){e=F(vec2(x0,q.y+s),.2);if(e>-.8||s>Lmax)break;s+=max(-e*.96,1.);}
-     if(e>-.8&&s<Lmax&&(s>0.||F(vec2(x0,q.y+1.5),.2)>e+.4)){float h=texture(H,vec2(x0,q.y+s)*S/R).r,g=max(smoothstep(a*.42,a*.42+.62,m),smoothstep(.03+a*.15,.62,h)*.95),L=em*(l==0?.03+1.32*b*b*b:.50*b*b*b*b)*g;
+     if(e>-.8&&s<Lmax&&(s>0.||F(vec2(x0,q.y+1.5),.2)>e+.4)){float g=smoothstep(a*.42,a*.42+.62,m),L=em*(l==0?.03+1.32*b*b*b:.50*b*b*b*b)*g;
       if(L>1.){float up=q.y+s-e;up-=F(vec2(x0,up),.2);float fx=F(vec2(x0+1.5,up),.2)-F(vec2(x0-1.5,up),.2),rm=max(.6,min(F(vec2(x0,up+em*.022),.2),em*.022)/.022*.030);w=min(w,rm*1.1)*(1.-smoothstep(1.5,2.4,abs(fx)));float z=L/max(w,.01);w*=smoothstep(1.2,4.,z);if(w<.08)continue;
        A=smx(A,drop(q.x-x0-(sin(q.y/em*7.+a*40.)+.5*sin(q.y/em*17.+b*40.))*w*.28*smoothstep(0.,w*6.,s),max(0.,up-q.y),L,w,min(w*1.5,max(0.,rm-w)*.8)*smoothstep(2.,6.5,z),b)-.6*(1.-smoothstep(.1,.85,w)),w*.35+.1);}}}}
-   d=smx(d,A,em*.022*min(1.,wet*3.)+.01);}
+   d=smx(d,A,em*.022*min(1.,m*3.)+.01);}
  }
- float e=smoothstep(-.55,.55,d/clamp(length(vec2(dFdx(d),dFdy(d))),.25/S,1.2/S));vec2 pu=texture(U,v).xy;if(sq<.5){
-/* dry ink has crept a hair into the paper: corners fill up, edges are not quite straight */
-  float c=cv(p,log2(S)+.45)+(n(p/46.).r-.5)*.10+(n(p/19.).g-.5)*.07,y=smoothstep(.47-.20/S-.07,.47+.20/S+.07,c),w=smoothstep(0.,.05,max(m,hot)+(abs(pu.x)+abs(pu.y))*.02);e=mix(y,e,w);d=mix(-9.,d,w);}
-/* the ink creeps a hair into the paper */
- float o1=e+(1.-e)*.10*exp(min(d,0.)/.8);o=vec4(col*o1,o1);}`);
+ float e=smoothstep(-.55,.55,d/clamp(length(vec2(dFdx(d),dFdy(d))),.25/S,mix(1.2,40.,step(.004,max(h,push*.01)))/S));
+/* the same hair where it is almost still */
+ if(sq<.5){float c=cv(q,log2(S)+.45)+(nl(p,46.).r-.5)*.10+(nl(p,19.).g-.5)*.07,y=smoothstep(.47-.20/S-.07,.47+.20/S+.07,c),w=max(smoothstep(0.,.05,m),smoothstep(.01,.10,max(h,push*.004)));e=mix(mix(cv(q,0.),y,dry),e,w);d=mix(-9.,d,w);}
+ float o1=e+(1.-e)*.10*exp(min(d,0.)/.8);o=vec4(col*o1,o1);
+/* wet ink comes apart: what it is mixed from runs ahead and lags behind, and rings grow around it */
+ float L=smoothstep(.015,.14,max(h,push*.0045)),dd=F(q,.10+.5*h),j=a0*2.6,ro=rings(max(-dd,0.),j+t*.1),ri=rings(max(dd,0.),j-t*.1);
+ if(L>.002&&sq<.5){float b=.6+h*1.3,sp=h*15.*sqrt(Z)+push*.24,near=smoothstep(1.,14.,push),A=0.,B=0.;vec2 ax=normalize(mix(vec2(.34,.94),wa.xy/max(push,.01),near));float c0=max(smoothstep(-b,b*.8,dd),e*smoothstep(0.,.05,m));
+  if(abs(dd)<sp+b+7.*sqrt(Z)){for(int i=0;i<6;i++){float k=(float(i)+.6)/6.*sp;A+=smoothstep(-b*1.3,b,F(q-ax*k,.3));B+=smoothstep(-b*1.3,b,F(q+ax*k*.9,.3));}A/=6.;B/=6.;}   /* only near an edge is there anything to see */
+  float fa=max(A-c0,0.),fb=max(B-c0,0.),rg=exp(-max(-dd,0.)/(7.+30.*h))*ro*h*(1.-c0),I=c0*mix(1.,.45+.62*ri,h*.85);vec4 k;
+  if(dk>.5){vec3 K=col*I+vec3(.52,.40,.36)*fa*(.75+.55*ro)+vec3(.20,.32,.74)*fb*(1.2+.6*ro)+vec3(.30,.38,.52)*rg*.85;K=min(K,vec3(1.));k=vec4(K,max(max(K.r,K.g),K.b));}
+  else{float a=rg*.55;k=vec4(vec3(.22,.27,.42)*a,a);a=min(1.,fa*(.75+.55*ro));k=over(vec4(vec3(.56,.36,.27)*a,a),k);a=min(1.,fb*(1.2+.6*ro));k=over(vec4(vec3(.16,.29,.84)*a,a),k);k=over(vec4(col*I,I),k);}
+  vec2 g=min(p,R/S-p);o=mix(o,k,L)*(rim>0.?mix(1.,smoothstep(0.,rim,min(g.x,g.y)),L):1.);}
+ }`);
 /* ---------------------------------------------------------------- 2 squares of ink that run together
    mode 0: a dark section prints itself over the one before, square by square · 1 into a coloured row from the right · 2 from page to page, out from "at" · 3 one tap */
 const BLOCK=prog(`uniform float mode,p,C,seed,rad;uniform vec2 at;uniform vec3 acc[5];
@@ -134,6 +158,15 @@ void main(){vec2 q=vec2(v.x*box.x,y0+(1.-v.y)*box.y);float X=v.x*2.-1.;
  float stripe=zone*(smoothstep(.55,1.,s)*len*.11+max(0.,s2-.5)*.16),thin=max(0.,c*.45+e*.35+a*.2-.50)*mix(.13,.05,dk),pale=clamp(stripe+thin,0.,.16);
  float dark=zone*smoothstep(.72,1.,1.-s)*(1.-len)*.035;
  vec3 K=vec3(.50,.36,.16)*warm+vec3(.93,.915,.88)*pale+I0*dark;float in0=top+(1.-v.y)*box.y;o=vec4(K,warm+pale+dark)*mix(1.,smoothstep(0.,260.,in0)*smoothstep(0.,260.,full-in0),deep);}`);
+/* ---------------------------------------------------------------- 7 the same water, seen in the paper itself: faint rings behind the words, here and there, while you scroll (amp) and where your hand has been
+   y0 how far down the sheet · full how long the section is: it sinks towards both ends · dk 1 on a dark ground */
+const TIDE=prog(SEA+`uniform float y0,full,amp,dk,seed;
+void main(){vec2 p=v*R/S,P=vec2(p.x,y0+R.y/S-p.y);
+ float here=amp*smoothstep(.50,.68,nl(P+(.11+seed)*2300.,2300.).g),hand=smoothstep(.02,.45,texture(W,v*sw.xy+sw.zw).z),up=max(here,hand)*smoothstep(0.,150.,P.y)*smoothstep(0.,150.,full-P.y);if(up<.01){o=vec4(0.);return;}
+ vec4 w=sea(v);vec2 q=P-vec2(w.x,-w.y)*1.1;q+=vec2(n(q/1900.+t*.004).g-.5,n(q/1700.+.31-t*.003).r-.5)*260.;
+ float x=(n(q/1650.+seed).r*.72+n(q/690.+.2).g*.28)*30.,li=smoothstep(.50,.97,.5+.5*cos(6.2832*x))*(1.-smoothstep(.10,.34,fwidth(x)*S));
+ float a=li*up;
+ vec3 c=dk>.5?vec3(.42,.47,.62):mix(vec3(.20,.30,.62),vec3(.54,.37,.28),smoothstep(.38,.62,n(P/900.).r));a*=dk>.5?.20:.135;o=vec4(c*a,a);}`);
 /* ---------------------------------------------------------------- 4 the big name through broken, liquid glass
    lay: a point on the cut and the way it looks. amt how thick the glass is */
 const GLASS=prog(`uniform sampler2D T,D,H,U;uniform vec4 lay;uniform float amt,lit;uniform vec3 ink;
@@ -158,6 +191,32 @@ const push=(W,H,cell=12)=>{const w=Math.max(8,Math.round(W/cell)),h=Math.max(6,M
   add(x,y,r,vx,vy){const l=Math.hypot(vx,vy),k=l>46?46/l:1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=(i+.5)*W/w-x,z=(j+.5)*H/h-y,e=Math.exp(-(u*u+z*z)/(r*r));if(e>.02){const q=((h-1-j)*w+i)*4;a[q]=Math.max(-90,Math.min(90,a[q]-vx*k*e));a[q+1]=Math.max(-90,Math.min(90,a[q+1]+vy*k*e))}}top=1},
   cool(dt,ms=900){if(!top)return;const f=Math.exp(-dt/ms);top=0;for(let i=0;i<a.length;i+=4){a[i]*=f;a[i+1]*=f;const m=Math.abs(a[i])+Math.abs(a[i+1]);if(m>top)top=m}if(top<.25){a.fill(0);top=0}},
   get tex(){return T=field(w,h,a,T)}}};
+/* ---------------------------------------------------------------- one basin of water under the whole window. The hand pushes it; it gives way, swirls, and comes to rest by itself. Headers and paper float on it
+   x, y how far the ink is carried, in px, y upwards · z how wet it is there */
+const sea=()=>{let w=0,h=0,W=1,H=1,X,Y,Z,A,B,C,P,Q,out,T=null,top=0,fx=null,fy=0,tx=0,ty=0,r=80;
+  const splat=(x,y,ux,uy,z)=>{const cx=W/w,cy=H/h,i0=Math.max(0,Math.floor((x-r*2.2)/cx)),i1=Math.min(w-1,Math.ceil((x+r*2.2)/cx)),j0=Math.max(0,Math.floor((y-r*2.2)/cy)),j1=Math.min(h-1,Math.ceil((y+r*2.2)/cy));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const a=(i+.5)*cx-x,b=(j+.5)*cy-y,e=Math.exp(-(a*a+b*b)/(r*r)),k=j*w+i,s=e*.62;X[k]+=(ux-X[k])*s;Y[k]+=(uy-Y[k])*s;Z[k]+=(1-Z[k])*e*z}};
+  return{get top(){return top},get r(){return r},
+  fit(a,b){W=a;H=b;const c=Math.max(10,Math.sqrt(a*b/6000));w=Math.max(12,Math.round(a/c));h=Math.max(10,Math.round(b/c));[X,Y,Z,A,B,C,P,Q]=Array.from({length:8},()=>new Float32Array(w*h));out=new Float32Array(w*h*4);top=0;fx=null;r=Math.max(46,Math.min(118,a*.047))},
+  /* where the hand is, in px of the window */
+  hand(x,y){tx=x;ty=y;if(fx==null||Math.hypot(x-fx,y-fy)>r*7){fx=x;fy=y}},lift(){fx=null},
+  /* one moment further. up: how far the page has moved up under the water */
+  step(dt,up){const k=Math.min(3,dt/16.7),cx=W/w,cy=H/h;
+    if(fx!=null&&(tx!==fx||ty!==fy)){const dx=tx-fx,dy=ty-fy,l=Math.hypot(dx,dy),s=Math.min(r*1.9,l/k*9),n=Math.min(10,Math.ceil(l/(r*.45)));for(let i=1;i<=n;i++)splat(fx+dx*i/n,H-(fy+dy*i/n),dx/l*s,-dy/l*s,Math.min(1,s/(r*1.1))*.5);fx=tx;fy=ty;top=1}
+    if(!top)return;
+    const a=.12*k,f=Math.exp(-dt/210),g=Math.exp(-dt/640),su=up/cy;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*w+i,x=i-X[o]*a/cx,y=j-Y[o]*a/cy-su;let u=0,v=0,z=0;if(x>-1&&y>-1&&x<w&&y<h){const I=Math.floor(x),J=Math.floor(y),p=x-I,q=y-J;for(let e=0;e<4;e++){const m=I+(e&1),n=J+(e>>1);if(m<0||n<0||m>=w||n>=h)continue;const c=(e&1?p:1-p)*(e>>1?q:1-q),t=n*w+m;u+=X[t]*c;v+=Y[t]*c;z+=Z[t]*c}}A[o]=u*f;B[o]=v*f;C[o]=z*g}
+    [X,A]=[A,X];[Y,B]=[B,Y];[Z,C]=[C,Z];
+    /* water cannot be squeezed together: what comes in has to go out again. That makes the swirls */
+    for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const o=j*w+i;Q[o]=.5*(X[o+1]-X[o-1]+Y[o+w]-Y[o-w]);P[o]*=.7}
+    for(let t=0;t<9;t++)for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const o=j*w+i;P[o]+=1.5*((P[o-1]+P[o+1]+P[o-w]+P[o+w]-Q[o])*.25-P[o])}
+    let m=0;for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const o=j*w+i;X[o]-=.5*(P[o+1]-P[o-1]);Y[o]-=.5*(P[o+w]-P[o-w]);const e=Math.max((Math.abs(X[o])+Math.abs(Y[o]))*.01,Z[o]);if(e>m)m=e}
+    top=m;if(top<.008){X.fill(0);Y.fill(0);Z.fill(0);P.fill(0);top=0}},
+  /* how much is going on under this box, and where the box lies on the water */
+  at(b){if(!top)return 0;const cx=W/w,cy=H/h,i0=Math.max(0,Math.floor(b.left/cx)-1),i1=Math.min(w-1,Math.ceil(b.right/cx)),j0=Math.max(0,Math.floor((H-b.bottom)/cy)-1),j1=Math.min(h-1,Math.ceil((H-b.top)/cy));let m=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=j*w+i,e=Math.max((Math.abs(X[o])+Math.abs(Y[o]))*.01,Z[o]);if(e>m)m=e}return m},
+  /* the part of this box where the ink is carried at all: [x0, y0, x1, y1], in px from its lower left corner */
+  hot(b){const cx=W/w,cy=H/h,i0=Math.max(0,Math.floor(b.left/cx)-1),i1=Math.min(w-1,Math.ceil(b.right/cx)),j0=Math.max(0,Math.floor((H-b.bottom)/cy)-1),j1=Math.min(h-1,Math.ceil((H-b.top)/cy));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=j*w+i;if(Math.abs(X[o])+Math.abs(Y[o])>.16||Z[o]>.008){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}return x1<0?null:[(x0-.8)*cx-b.left,(y0-.8)*cy-H+b.bottom,(x1+1.8)*cx-b.left,(y1+1.8)*cy-H+b.bottom]},
+  lies:b=>[b.width/W,b.height/H,b.left/W,(H-b.bottom)/H],
+  get tex(){for(let i=0,k=0;i<w*h;i++,k+=4){out[k]=X[i];out[k+1]=Y[i];out[k+2]=Z[i]}return T=field(w,h,out,T)}}};
 /* ---------------------------------------------------------------- a small map of where it is hot. It cools by itself */
 const map=(W,H,cell=13)=>{const w=Math.max(8,Math.round(W/cell)),h=Math.max(6,Math.round(H/cell)),a=new Float32Array(w*h),d=new Uint8Array(w*h);let T=null,top=0;return{get top(){return top},
   add(x,y,r,v){for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=(i+.5)*W/w-x,z=(j+.5)*H/h-y,e=v*Math.exp(-(u*u+z*z)/(r*r));if(e>.01){const k=(h-1-j)*w+i;a[k]=Math.min(1.15,a[k]+e)}}top=1},
@@ -166,4 +225,4 @@ const map=(W,H,cell=13)=>{const w=Math.max(8,Math.round(W/cell)),h=Math.max(6,Ma
 const cold=grid(2,2,new Uint8Array(4)),calmly=field(2,2,new Float32Array(16));
 /* a phone may take the drawing board away while the page sleeps; the page then asks for a new one */
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();dispatchEvent(new Event('inklost'))});
-return{gl,draw,tex,field,grid,dist,map,push,at,cold,still:calmly,dice:(i,r)=>cloud[((r&255)*Z+(i&255))*4+3]/255,TYPE,BLOCK,PAINT,PHOTO,SITE,GLASS,AGE}};
+return{gl,draw,tex,field,grid,dist,map,push,sea,at,cold,still:calmly,dice:(i,r)=>cloud[((r&255)*Z+(i&255))*4+3]/255,TYPE,BLOCK,PAINT,PHOTO,SITE,GLASS,AGE,TIDE}};
