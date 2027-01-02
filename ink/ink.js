@@ -17,6 +17,8 @@ vec4 soak(vec3 P,float d,float b){vec3 T=left(d,b);return vec4(P*(T-T.r),1.-T.r)
 float hs(float i,float r){return texelFetch(N,ivec2(int(mod(i,256.)),int(mod(r,256.))),0).a;}
 float smx(float a,float b,float k){float h=clamp(.5+.5*(a-b)/k,0.,1.);return mix(b,a,h)+k*h*(1.-h);}
 float sbox(vec2 p,float h,float r){vec2 k=abs(p)-h+r;return -(length(max(k,0.))+min(max(k.x,k.y),0.)-r);}
+/* one run of paint: broad where it hangs, thin on its way, heavy at the end. x beside it, s how far down, L how long, w how thick, f how broad it starts */
+float drop(float x,float s,float L,float w,float f,float b){float e=w*(.80+.26*b),c=L-e,r=mix(w,w*.60,smoothstep(0.,.42*L,s))+f*exp(-max(s,0.)/(w*1.9));r=mix(r,e,smoothstep(c-6.5*w,c-.2*w,s));x=abs(x);return s<c?r-x:e-length(vec2(x,s-c));}
 /* ink creeps along the threads of the paper */
 float weave(vec2 p){return max(n(p/vec2(300.,38.)).r,n(p/vec2(38.,300.)+.37).g)-.56;}
 /* where it dries it leaves rings, close together first, then wider */
@@ -68,14 +70,16 @@ void main(){vec2 p=v*R/S;float C=max(5.,em*.105),hot=texture(H,v).r;
   vec2 q=p-texture(U,v).xy*.7;float wet=max(m,hot);
   d=F(q,.22+.5*wet);
   if(wet>.004){float A=-99.,Lmax=em*1.5;
-   for(int l=0;l<2;l++){float sp=em*(l==0?.150:.071);
-    for(int j=-1;j<2;j++){float i=floor(q.x/sp)+float(j),a=hs(i,seed+float(l)*11.),b=hs(i,seed+float(l)*11.+1.),c=hs(i,seed+float(l)*11.+2.),x0=(i+.5+(a-.5)*.66)*sp,w=em*(l==0?mix(.016,.050,c):mix(.007,.018,c)),s=0.,e=-1.;
-     for(int k=0;k<10;k++){e=F(vec2(x0,q.y+s),.2);if(e>-.8||s>Lmax)break;s+=max(-e*.96,1.);}
-     if(e>-.8&&s>.4&&s<Lmax){float h=texture(H,vec2(x0,q.y+s)*S/R).r,g=max(smoothstep(a*.42,a*.42+.62,m),smoothstep(.03+a*.15,.62,h)*.95),L=(l==0?em*(.05+1.30*b*b*b):em*.42*b*b)*g;
-      if(L>1.){float y=s/L,bd=min(w*(mix(1.,.50,smoothstep(0.,.55,y))+1.5*exp(-s/(w*1.7)))*smoothstep(0.,.2,g)-abs(q.x-x0),L-s),tip=w*(1.06+.25*b)*smoothstep(0.,.3,g)-length(vec2(q.x-x0,s-L));A=smx(A,max(bd,tip),w*.35+.1);}}}}
+   for(int l=0;l<2;l++){float sp=em*(l==0?.185:.093);
+    for(int j=-1;j<2;j++){float i=floor(q.x/sp)+float(j),a=hs(i,seed+float(l)*11.),b=hs(i,seed+float(l)*11.+1.),c=hs(i,seed+float(l)*11.+2.),x0=(i+.5+(a-.5)*.66)*sp,w=em*(l==0?mix(.018,.050,c):mix(.008,.019,c)),s=0.,e=-1.;
+     if(w<.8||abs(q.x-x0)>w*3.4)continue;
+     for(int k=0;k<15;k++){e=F(vec2(x0,q.y+s),.2);if(e>-.8||s>Lmax)break;s+=max(-e*.96,1.);}
+     if(e>-.8&&s<Lmax&&(s>0.||F(vec2(x0,q.y+1.5),.2)>e+.4)){float h=texture(H,vec2(x0,q.y+s)*S/R).r,g=max(smoothstep(a*.42,a*.42+.62,m),smoothstep(.03+a*.15,.62,h)*.95),L=em*(l==0?.03+1.32*b*b*b:.50*b*b*b*b)*g;
+      if(L>1.){float up=q.y+s-e;up-=F(vec2(x0,up),.2);float fx=F(vec2(x0+1.5,up),.2)-F(vec2(x0-1.5,up),.2),rm=max(.6,min(F(vec2(x0,up+em*.022),.2),em*.022)/.022*.030);w=min(w,rm*1.1)*(1.-smoothstep(1.5,2.4,abs(fx)));float z=L/max(w,.01);w*=smoothstep(1.2,4.,z);if(w<.08)continue;
+       A=smx(A,drop(q.x-x0-(sin(q.y/em*7.+a*40.)+.5*sin(q.y/em*17.+b*40.))*w*.28*smoothstep(0.,w*6.,s),max(0.,up-q.y),L,w,min(w*1.5,max(0.,rm-w)*.8)*smoothstep(2.,6.5,z),b)-.6*(1.-smoothstep(.1,.85,w)),w*.35+.1);}}}}
    d=smx(d,A,em*.022*min(1.,wet*3.)+.01);}
  }
- float e=smoothstep(-.55/S,.55/S,d);vec2 pu=texture(U,v).xy;if(sq<.5){
+ float e=smoothstep(-.55,.55,d/clamp(length(vec2(dFdx(d),dFdy(d))),.25/S,1.2/S));vec2 pu=texture(U,v).xy;if(sq<.5){
 /* dry ink has crept a hair into the paper: corners fill up, edges are not quite straight */
   float c=cv(p,log2(S)+.45)+(n(p/46.).r-.5)*.10+(n(p/19.).g-.5)*.07,y=smoothstep(.47-.20/S-.07,.47+.20/S+.07,c),w=smoothstep(0.,.05,max(m,hot)+(abs(pu.x)+abs(pu.y))*.02);e=mix(y,e,w);d=mix(-9.,d,w);}
 /* the ink creeps a hair into the paper */
@@ -96,7 +100,7 @@ void main(){vec2 q=v*R/S;float d=pix(q,0.)+(n(q/120.).r-.5)*2.2+(n(q/41.).g-.5)*
 const RUNS=`float run(vec2 q,float f,float room,float g,float seed,float Z){float y=f+(n(vec2(q.x/900./Z,seed*.13)).g-.5)*70.*Z,d=q.y-y,s=-d;
  for(int l=0;l<2;l++){float sp=(l==0?56.:21.)*Z;for(int j=-1;j<2;j++){float i=floor(q.x/sp)+float(j),a=hs(i,seed+float(l)*13.),b=hs(i,seed+float(l)*13.+1.),c=hs(i,seed+float(l)*13.+2.),w=(l==0?mix(3.2,10.5,c*c):mix(1.3,3.2,c))*Z,
   L=room*(l==0?.06+.94*b*b*b:.34*b*b)*smoothstep(a*.30,a*.30+.45,g),x=q.x-(i+.5+(a-.5)*.7)*sp;if(L<2.)continue;
-  float u=s/L,bd=min(w*(mix(1.,.46,smoothstep(0.,.6,u))+1.7*exp(-max(s,0.)/(w*2.1)))-abs(x),L-s),tip=w*(1.05+.3*b)-length(vec2(x,s-L));d=smx(d,max(bd,tip),w*.4);}}return d;}`;
+d=smx(d,drop(x,s,L,w,w*1.5,b),w*.4);}}return d;}`;
 const PAINT=prog(`uniform float p,seed;`+RUNS+`
 void main(){vec2 q=v*R/S;float H1=R.y/S,f=mix(-46.,H1+70.,p),d=run(q,f,min(max(f,0.)*.92,300.)*(1.-.35*p),smoothstep(0.,.45,p),seed,1.),e=smoothstep(-.55/S,.55/S,d);
  vec3 c=P0*left(.14*exp(min(d,0.)/.9),0.);o=vec4(c,1.)*(1.-e);}`);
