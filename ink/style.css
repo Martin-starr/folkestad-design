@@ -8,7 +8,6 @@
   
   --expo:cubic-bezier(.16,1,.3,1);          /* quick start, long soft landing: fills, slides */
   --pull:cubic-bezier(.45,0,.2,1);          /* someone pulls it: the menu panel */
-  --wipe:cubic-bezier(.726,-.078,.272,1.075); /* slow, fast, slow: the bars over text */
   --soft:cubic-bezier(.234,.884,.418,1.028);  /* pictures settling, numbers */
   --turn:cubic-bezier(.68,0,.12,1);           /* a quarter turn: waits, snaps, lands */
   --air:160px;--side:16px;
@@ -30,11 +29,9 @@ svg,img{display:block;width:100%;height:100%;object-fit:cover}
 .dark{background:var(--ink);color:var(--ice);--line:var(--raise);--qn:var(--qd)}
 .nt{margin-bottom:28px}
 
-/* text lies under bars, one per line; each bar leaves to the right, 90 ms after the one above */
+/* small text is printed from left to right, once */
 [data-t]{position:relative}
-.bar{position:absolute;background:var(--line);transform-origin:100% 50%;pointer-events:none}
-.js [data-t]:not(.ok),.js [data-t]:not(.ok) i{color:transparent!important}
-.js [data-t].go>.bar{transform:scaleX(0);transition:transform .6s var(--wipe) calc(var(--n)*90ms)}
+.js [data-t]:not(.ok){opacity:0}.js [data-t].ok{animation:print .7s var(--expo) backwards}@keyframes print{from{clip-path:inset(-.15em 100% -.3em -.05em)}to{clip-path:inset(-.15em -.05em -.3em -.05em)}}
 
 /* a fill comes in from the side you enter, and leaves on the side you leave */
 .fx{position:absolute;inset:-1px;z-index:-1;background:var(--f,var(--ink));transform:translateY(102%);transition:transform .45s var(--expo);pointer-events:none}
@@ -75,7 +72,7 @@ svg,img{display:block;width:100%;height:100%;object-fit:cover}
 #menu .vt span{writing-mode:vertical-rl;transform:rotate(180deg);line-height:1;white-space:pre}
 #menu.sm .vt,#menu.op .vt{visibility:hidden}
 /* the menu is the same paper */
-#menu .pa,#menu .mp::after{content:"";position:absolute;pointer-events:none;background:var(--grain,none) 0 0/96px}#menu .mp::after{z-index:5;inset:0}#menu .pa{z-index:3;left:0;top:0;width:44px;height:calc(var(--mh) + 220px)}
+#menu .pa,#menu .mp::after{content:"";position:absolute;pointer-events:none;background:var(--grain,none) 0 0/96px}#menu .mp::after{z-index:5;inset:0}#menu .pa{z-index:3;left:0;top:0;width:44px;height:calc(var(--mh) + 220px);box-shadow:0 0 0 2px var(--paper);transition:box-shadow .2s}#menu.op .pa{box-shadow:0 0 0 0 var(--paper)}   /* a label with a paper edge: it never drowns in dark or in its own colours */
 /* the panel is pulled out from behind the bar */
 #menu .mp{position:absolute;z-index:2;right:44px;top:0;width:calc(var(--mw) - 44px);height:100%;pointer-events:auto;visibility:hidden;clip-path:inset(-1px -48px -1px 100%);transition:clip-path .4s var(--pull),visibility 0s .4s}
 #menu.op .mp{visibility:visible;clip-path:inset(-1px -48px -1px 0%);transition:clip-path .4s var(--pull) var(--wait),visibility 0s var(--wait)}
@@ -192,7 +189,7 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
 .sn{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;visibility:hidden}.sn.on{visibility:visible}
 .sn p{border-top:2px solid;white-space:nowrap}.sn p:nth-child(3),.sn-c p:first-child{border-bottom:2px solid}.sn .x{display:none}.sn span{display:inline-block;position:relative;will-change:transform;padding-inline:.04em}.sn canvas{position:absolute;pointer-events:none}.sn .wetted{color:transparent}
 .sn-a{background:#ff5a4a;color:var(--ink);font:800 min(25vw,36svh)/.74 SG,sans-serif;letter-spacing:-.06em}.sn-a span{padding-bottom:.06em}
-.sn-b{background:#ffc54d;color:var(--ink);font:400 min(25vw,36svh)/.84 MO,monospace;letter-spacing:-.07em;text-transform:uppercase}
+.sn-b{background:#ffc54d;color:var(--ink);font:800 min(25vw,36svh)/.80 SG,sans-serif;letter-spacing:-.06em}.sn-b span{padding-bottom:.04em}
 .sn-c{background:#7ea6ff;color:var(--ink);font:500 min(36vw,58svh)/.82 var(--serif);letter-spacing:-.055em}.sn-c span{padding-bottom:.02em}
 /* ------------------------------------------------ 8 end */
 .s8{min-height:100svh;position:relative;z-index:1;overflow:clip;padding-top:16px;display:flex}.s8>.g{width:100%;grid-template-rows:auto 1fr}
@@ -234,7 +231,7 @@ main{position:relative;z-index:1}.in0>.ed{position:relative;z-index:1}
   .ph .t{width:64.1vw}.ph .t:nth-child(n){top:0}.ph .t:nth-child(n+3){top:1.3svh}.ph .t h3{font-size:min(12vw,6.4svh);margin:6px 0 calc(8px - .2em)}.ph .t p:not(.mo){font-size:1rem;line-height:1.3}.ph .see{display:none}
   .ph .t0{left:-55.7vw}.ph .t1{left:39.1vw}.ph .t2{left:125vw}.ph .t3{left:217.4vw}.ph .t4{left:312.2vw}
   .ph .phone{left:0;top:33.9svh;width:91.3vw;height:52.6svh}
-  .s5 .tx .h2{font-size:min(9.4vw,40px)}.rw{margin-top:88px}.rw .tb{height:104px}.rw .pn p{font-size:1.125rem;grid-column:1/10}.rw .pn .btn{margin-top:48px}
+  .s5 .tx .h2{font-size:min(9.4vw,40px)}.s5 .tx,.s6 h2{padding-right:52px}.rw{margin-top:88px}.rw .tb{height:104px}.rw .pn p{font-size:1.125rem;grid-column:1/10}.rw .pn .btn{margin-top:48px}
   .qt .st{--x1:50vw;--d:min(92vw,50svh)}.q1,.q3{height:47svh}.q2,.q4{width:70vw}.qi h2,.q2 h2,.q4 h2{font-size:min(32vw,19svh)}.qi .tx{font-size:1.125rem;margin-top:16px}.q1 .qi{padding-top:24px}
   .cl{grid-template-columns:1fr 1fr;margin-top:56px;border-bottom:0}.cl li{min-height:200px;border-bottom:1px solid var(--line)}.r3{margin-top:24px}
   .cd{margin-top:72px;padding:24px 20px}
